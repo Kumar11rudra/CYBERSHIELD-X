@@ -41,7 +41,25 @@ export default function GoogleSignInButton({
   const containerRef = useRef(null);
   const [gsiReady, setGsiReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const clientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '';
+  const [clientId, setClientId] = useState(() => (process.env.REACT_APP_GOOGLE_CLIENT_ID || '').trim());
+
+  // Resolve public Google Client ID from backend runtime config if not baked into build env
+  useEffect(() => {
+    if (clientId) return undefined;
+    let cancelled = false;
+    api
+      .get('/auth/google/config')
+      .then((res) => {
+        const fetchedId = res?.data?.clientId;
+        if (!cancelled && typeof fetchedId === 'string' && fetchedId.trim()) {
+          setClientId(fetchedId.trim());
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [clientId]);
 
   useEffect(() => {
     if (!clientId || !containerRef.current) return undefined;
@@ -91,7 +109,7 @@ export default function GoogleSignInButton({
   const handleFallbackClick = () => {
     if (disabled || submitting) return;
     if (!clientId) {
-      toast('Google Sign-In requires REACT_APP_GOOGLE_CLIENT_ID & GOOGLE_CLIENT_ID in deployment settings.', {
+      toast('Google Sign-In is not enabled yet on this server. Please sign in with Credentials or CyberPass™.', {
         icon: '🔐',
       });
       return;

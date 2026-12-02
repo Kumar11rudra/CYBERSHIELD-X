@@ -49,6 +49,22 @@ describe('Zero-Trust Auth & Founder Hardening', () => {
     expect([401, 403]).toContain(res.status);
   });
 
+  it('returns public Google OAuth availability status cleanly on GET /api/auth/google/config', async () => {
+    const prev = process.env.GOOGLE_CLIENT_ID;
+    process.env.GOOGLE_CLIENT_ID = '12345-test.apps.googleusercontent.com';
+    const resOn = await request(app).get('/api/auth/google/config');
+    expect(resOn.status).toBe(200);
+    expect(resOn.body.enabled).toBe(true);
+    expect(resOn.body.clientId).toBe('12345-test.apps.googleusercontent.com');
+
+    delete process.env.GOOGLE_CLIENT_ID;
+    const resOff = await request(app).get('/api/auth/google/config');
+    expect(resOff.status).toBe(200);
+    expect(resOff.body.enabled).toBe(false);
+    expect(resOff.body.clientId).toBeNull();
+    if (prev !== undefined) process.env.GOOGLE_CLIENT_ID = prev;
+  });
+
   it('returns 503 when POST /api/auth/google is called without GOOGLE_CLIENT_ID configured', async () => {
     const prev = process.env.GOOGLE_CLIENT_ID;
     delete process.env.GOOGLE_CLIENT_ID;

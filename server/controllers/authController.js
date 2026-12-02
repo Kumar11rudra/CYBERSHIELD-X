@@ -648,6 +648,18 @@ class AuthController {
     };
 
     /**
+     * Public non-secret Google Identity Services client availability check
+     */
+    getGoogleConfig = (req, res) => {
+        const clientId = process.env.GOOGLE_CLIENT_ID ? String(process.env.GOOGLE_CLIENT_ID).trim() : '';
+        return res.json({
+            success: true,
+            enabled: Boolean(clientId),
+            clientId: clientId || null,
+        });
+    };
+
+    /**
      * Verified Google Identity Services (OAuth 2.0 / OIDC ID Token) Authentication
      */
     googleAuth = async (req, res) => {

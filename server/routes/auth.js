@@ -11,6 +11,7 @@ const { authController } = getAuthModule({ storageManager, eventPublisher, activ
 // Registration & Login
 router.post('/signup', authValidationRules.signup, handleValidationErrors, authController.register);
 router.post('/login', authValidationRules.login, handleValidationErrors, authController.login);
+router.get('/google/config', authController.getGoogleConfig);
 router.post('/google', authController.googleAuth);
 router.post('/admin-login', authValidationRules.login, handleValidationErrors, authController.adminLogin);
 router.post('/cyberpass-login', authController.cyberpassLogin);

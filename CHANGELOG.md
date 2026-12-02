@@ -13,7 +13,7 @@ All notable changes to this project will be documented in this file.
   - Added `"license": "MIT"` in `client/package.json` and `server/package.json`, removed `"Full-Stack"` wording from root `package.json` & docs, and upgraded `nodemailer` + server production deps to clear critical/high advisories.
 - **Unified Sign-In, Admin Portal & Google Auth (`LoginPage.jsx`, `SignupPage.jsx`, `GoogleSignInButton.jsx`, `AuthShowcasePanel.jsx`, `BrandLogo.jsx`, `App.jsx`, `HomePage.jsx`)**:
   - Merged Admin login into `/login` (`Sign In` | `CyberPass™` | `Admin Panel` tabs), redirected `/nexus-admin` -> `/login?tab=admin`, removed standalone `AdminLoginPage.jsx`, and removed the public `Admin Portal` footer link.
-  - Added real **Continue with Google** flow backed by `google-auth-library` verification on `POST /api/auth/google`.
+  - Added real **Continue with Google** flow backed by `google-auth-library` verification on `POST /api/auth/google` and runtime discovery `GET /api/auth/google/config` (`Cross-Origin-Opener-Policy: same-origin-allow-popups` in `_headers`).
   - Expanded `BrandLogo.jsx` `viewBox` (`-14 -14 128 128`) with `overflow="visible"`, unique `useId()` SVG IDs, and pure circular glow / falling shields to eliminate square clipping corners.
 - **Dashboard Compact UI, Dropdown Arrow & SVG Faces (`DashboardPage.jsx`, `ToolGrid.jsx`, `CyberToolCard.jsx`, `AnimatedToolAvatar.jsx`)**:
   - Fixed the domain `<select>` dropdown arrow (`appearance-none pr-9` + `<ChevronDown />`), tightened spacing & card sizing (`min-h-[225px]`, `2xl:grid-cols-5`), and redrew all 8 avatar SVG faces cleanly.
