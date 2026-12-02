@@ -48,25 +48,6 @@ function Counter({ to, suffix = '' }) {
   );
 }
 
-// ─── Scan line overlay ────────────────────────────────────────────────────────
-function ScanLine() {
-  return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        background:
-          'repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,191,255,0.015) 2px,rgba(0,191,255,0.015) 4px)',
-        pointerEvents: 'none',
-        zIndex: 1,
-      }}
-    />
-  );
-}
-
 // ─── Threat ticker ────────────────────────────────────────────────────────────
 const FALLBACK_TICKER = [
   '⚠ CISA KEV: Critical RCE in Ivanti Connect Secure',
@@ -219,32 +200,8 @@ export default function HomePage() {
           0%,100%{border-color:rgba(0,191,255,0.3)}
           50%{border-color:rgba(0,191,255,0.8)}
         }
-        @keyframes neonBreathing {
-          0%, 100% {
-            color: #00d2ff;
-            text-shadow: 0 0 35px rgba(0,210,255,0.85), 0 0 70px rgba(0,191,255,0.45);
-          }
-          50% {
-            color: #818cf8;
-            text-shadow: 0 0 50px rgba(129,140,248,0.9), 0 0 90px rgba(168,85,247,0.5);
-          }
-        }
-        @keyframes xNeonPulse {
-          0%, 100% {
-            color: #00ff88;
-            text-shadow: 0 0 20px rgba(0,255,136,0.9), 0 0 40px rgba(0,255,136,0.5);
-            transform: scale(1);
-          }
-          50% {
-            color: #00ffff;
-            text-shadow: 0 0 35px rgba(0,255,255,0.95), 0 0 60px rgba(0,255,255,0.6);
-            transform: scale(1.08);
-          }
-        }
-        @keyframes gridFade { from{opacity:0} to{opacity:1} }
-
         .hero-title { font-family:'Orbitron',monospace; }
-        .glow-text { text-shadow: 0 0 20px rgba(0,191,255,0.6), 0 0 40px rgba(0,191,255,0.3); }
+        .glow-text { text-shadow: 0 0 18px rgba(0,191,255,0.35); }
         .card-hover { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
         .card-hover:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 15px 40px rgba(0,191,255,0.2); }
         .btn-primary {
@@ -252,10 +209,10 @@ export default function HomePage() {
           border: none; border-radius: 8px; color: #fff;
           padding: 12px 28px; font-size: 13px; font-weight: 700;
           letter-spacing: 1.5px; cursor: pointer; font-family: inherit;
-          box-shadow: 0 0 24px rgba(0,191,255,0.35);
+          box-shadow: 0 4px 16px rgba(0,191,255,0.22);
           transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .btn-primary:hover { box-shadow: 0 0 36px rgba(0,191,255,0.55); transform: translateY(-3px) scale(1.05); }
+        .btn-primary:hover { box-shadow: 0 6px 24px rgba(0,191,255,0.38); transform: translateY(-2px); }
         .btn-secondary {
           background: transparent;
           border: 1px solid rgba(0,191,255,0.4); border-radius: 8px; color: #00bfff;
@@ -270,8 +227,7 @@ export default function HomePage() {
         ::-webkit-scrollbar-thumb { background: rgba(0,191,255,0.3); border-radius: 3px; }
       `}</style>
 
-      <BinaryMatrixRain className="fixed inset-0 z-0 pointer-events-none opacity-30" />
-      <ScanLine />
+      <BinaryMatrixRain className="fixed inset-0 z-0 pointer-events-none opacity-20" />
       <LiveTicker />
 
       {/* ── HERO ── */}
@@ -288,57 +244,14 @@ export default function HomePage() {
           textAlign: 'center',
         }}
       >
-        {/* Animated Grid background */}
+        {/* Clean Grid background */}
         <div
           style={{
             position: 'absolute',
             inset: 0,
             backgroundImage:
-              'linear-gradient(rgba(0,191,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,191,255,0.04) 1px,transparent 1px)',
+              'linear-gradient(rgba(0,191,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,191,255,0.035) 1px,transparent 1px)',
             backgroundSize: '48px 48px',
-            animation: 'gridFade 1.5s ease both',
-            pointerEvents: 'none',
-          }}
-        />
-
-        {/* Glow orbs */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '15%',
-            left: '8%',
-            width: 400,
-            height: 400,
-            background: 'radial-gradient(circle,rgba(0,191,255,0.07),transparent 70%)',
-            borderRadius: '50%',
-            animation: 'float 8s ease-in-out infinite',
-            pointerEvents: 'none',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '15%',
-            right: '8%',
-            width: 320,
-            height: 320,
-            background: 'radial-gradient(circle,rgba(0,255,136,0.06),transparent 70%)',
-            borderRadius: '50%',
-            animation: 'float 10s ease-in-out infinite reverse',
-            pointerEvents: 'none',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%,-50%)',
-            width: 700,
-            height: 700,
-            background: 'radial-gradient(circle,rgba(0,191,255,0.04),transparent 65%)',
-            borderRadius: '50%',
-            animation: 'float 14s ease-in-out infinite',
             pointerEvents: 'none',
           }}
         />
@@ -377,9 +290,6 @@ export default function HomePage() {
                 color: '#00bfff',
                 marginLeft: '0.18em',
                 display: 'inline-block',
-                animation: 'neonBreathing 4s ease-in-out infinite',
-                textShadow:
-                  '0 0 40px rgba(0,191,255,0.8), 0 0 80px rgba(0,191,255,0.4)',
               }}
             >
               {' '}
@@ -392,8 +302,6 @@ export default function HomePage() {
                 marginLeft: '0.2em',
                 verticalAlign: 'middle',
                 display: 'inline-block',
-                animation: 'xNeonPulse 3s ease-in-out infinite',
-                textShadow: '0 0 20px rgba(0,255,136,0.8)',
               }}
             >
               X
@@ -1186,47 +1094,18 @@ export default function HomePage() {
         >
           <div
             style={{
-              position: 'relative',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginBottom: 24,
+              width: 72,
+              height: 72,
+              background: 'rgba(10, 22, 44, 0.8)',
+              border: '1px solid rgba(0,212,255,0.28)',
+              borderRadius: '50%',
+              margin: '0 auto 24px',
             }}
           >
-            <motion.div
-              animate={{
-                boxShadow: [
-                  '0 0 20px rgba(0,212,255,0.2)',
-                  '0 0 45px rgba(0,212,255,0.5)',
-                  '0 0 20px rgba(0,212,255,0.2)',
-                ],
-              }}
-              transition={{ duration: 2.5, repeat: Infinity }}
-              style={{
-                width: 84,
-                height: 84,
-                background:
-                  'linear-gradient(135deg, rgba(0,51,102,0.6), rgba(0,102,153,0.4))',
-                backdropFilter: 'blur(12px)',
-                border: '1px solid rgba(0,212,255,0.3)',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto',
-              }}
-            >
-              <BrandLogo size={46} />
-            </motion.div>
-            <div
-              style={{
-                position: 'absolute',
-                inset: -8,
-                borderRadius: '50%',
-                border: '1px solid rgba(0,212,255,0.3)',
-                animation: 'pulse-ring 2s infinite',
-              }}
-            />
+            <BrandLogo size={42} />
           </div>
           <h2
             className="hero-title"

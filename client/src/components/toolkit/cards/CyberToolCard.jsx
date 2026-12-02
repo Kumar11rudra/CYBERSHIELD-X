@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Link2, ShieldCheck, AlertCircle, ArrowUpRight, ArrowRight } from 'lucide-react';
+import { Link2, ShieldCheck, AlertCircle, ArrowUpRight, Flame, Zap } from 'lucide-react';
 import { getCategoryTheme, CATEGORY_ARCHETYPE_MAP } from './toolThemes';
 import AnimatedToolAvatar from './AnimatedToolAvatar';
 import { getAlternativesForTool, isToolOnline, getOfficialRepository } from './externalAlternatives';
@@ -118,20 +118,20 @@ function CyberToolCard({
           {(safeTool.isHighDemand || safeTool.badge === 'HIGH DEMAND') && (
             <span
               data-testid="high-demand-badge"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase text-amber-950 bg-gradient-to-r from-amber-400 to-orange-400 shadow-sm border border-amber-500/40 animate-pulse"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase text-amber-950 bg-amber-300/90 border border-amber-500/40"
               title="High Demand Security Tool"
             >
-              <span className="text-[10px]">🔥</span>
+              <Flame size={10} strokeWidth={2.3} className="shrink-0" />
               <span>High Demand</span>
             </span>
           )}
           {(safeTool.isTrending || safeTool.badge === 'TRENDING') && (
             <span
               data-testid="trending-badge"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase text-cyan-950 bg-gradient-to-r from-cyan-400 to-emerald-400 shadow-sm border border-cyan-500/40 animate-pulse"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase text-cyan-950 bg-cyan-300/90 border border-cyan-500/40"
               title="Trending Security Tool"
             >
-              <span className="text-[10px]">⚡</span>
+              <Zap size={10} strokeWidth={2.3} className="shrink-0" />
               <span>Trending</span>
             </span>
           )}

@@ -3,8 +3,15 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased — Branch `feat/unslop-quick-wins`] - 2026-12-02
-### Unslop Step 1: Copy, Emoji, Contrast & Navigation Quick Wins
+### Unslop Step 1 & Step 2: Copy, Icons, Contrast & Visual Restraint
 > **Isolated on branch `feat/unslop-quick-wins` (zero impact on `main` / live site pending review).**
+
+- **Step 2 — Visual Restraint & Lucide Iconography (`NexusCategoryGrid.jsx`, `CyberToolCard.jsx`, `DashboardPage.jsx`, `HomePage.jsx`)**:
+  - Replaced all 24 raw OS category emojis (`🌐`, `🧪`, `☣️`, etc.) and `🔥`/`⚡` badge emojis with crisp `lucide-react` icons while preserving `data-testid="high-demand-badge"` and `data-testid="trending-badge"` test contracts.
+  - Removed continuous `animate-pulse` blinking from category dots and tool card badges.
+  - Replaced rainbow 4-color shifting Gemini border/glow & RGB flowing headline in `DashboardPage.jsx` with a precision single-accent cyan focus ring and static cyan-to-emerald headline gradient; removed corner blur orbs.
+  - Calmed `HomePage.jsx` hero (`neonBreathing` purple shadow, pulsing `X`, floating radial orbs, scanline overlay, and pulsing CTA ring).
+- **Step 1 — Locale Copy, Contrast & Link Fixes (`en.json`, `hi.json`, `HomePage.jsx`, `DashboardPage.jsx`)**:
 
 - **Locale Copy & Emoji Cleanup (`client/src/locales/en.json`, `client/src/locales/hi.json`)**:
   - Removed CTA and badge emojis (`🚀`, `🔒`, `🔓`) from `ctaCreate`, `ctaLaunch`, `loginRequired`, and `unlockFullAccess`.

@@ -4,33 +4,61 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { CATEGORIES, getAllTools } from '../toolkit/toolConfig';
 import { getCategoryTheme, CATEGORY_ARCHETYPE_MAP } from '../toolkit/cards/toolThemes';
 import AnimatedToolAvatar from '../toolkit/cards/AnimatedToolAvatar';
-import { ChevronRight } from 'lucide-react';
+import {
+  ChevronRight,
+  Globe,
+  Radio,
+  ShieldAlert,
+  Bug,
+  Radar,
+  Search,
+  Cloud,
+  KeyRound,
+  Lock,
+  Smartphone,
+  Box,
+  Package,
+  Biohazard,
+  HardDrive,
+  Cpu,
+  Wifi,
+  Mail,
+  Fish,
+  Bot,
+  EyeOff,
+  Siren,
+  Activity,
+  ClipboardCheck,
+  Binary,
+  Wrench,
+  Flame,
+} from 'lucide-react';
 
-const CATEGORY_ICONS = {
-  [CATEGORIES.RECON]: '🌐',
-  [CATEGORIES.DNS_NET]: '📡',
-  [CATEGORIES.WEB]: '🌍',
-  [CATEGORIES.VULN]: '🧪',
-  [CATEGORIES.INTEL]: '☣️',
-  [CATEGORIES.OSINT]: '🕵️',
-  [CATEGORIES.CLOUD]: '☁️',
-  [CATEGORIES.API]: '🔑',
-  [CATEGORIES.AUTH_IDENTITY]: '🛡️',
-  [CATEGORIES.MOBILE]: '📱',
-  [CATEGORIES.CONTAINER]: '🐳',
-  [CATEGORIES.DEVSECOPS]: '📦',
-  [CATEGORIES.MALWARE]: '👾',
-  [CATEGORIES.FORENSICS]: '💾',
-  [CATEGORIES.REVERSE]: '⚙️',
-  [CATEGORIES.WIRELESS]: '📶',
-  [CATEGORIES.EMAIL]: '📧',
-  [CATEGORIES.SOCIAL_PHISHING]: '🎣',
-  [CATEGORIES.AI]: '🤖',
-  [CATEGORIES.PRIVACY]: '🔒',
-  [CATEGORIES.INCIDENT]: '🚨',
-  [CATEGORIES.MONITORING]: '👁️',
-  [CATEGORIES.COMPLIANCE]: '📋',
-  [CATEGORIES.UTILITIES]: '🔢',
+const CATEGORY_ICON_COMPONENTS = {
+  [CATEGORIES.RECON]: Globe,
+  [CATEGORIES.DNS_NET]: Radio,
+  [CATEGORIES.WEB]: ShieldAlert,
+  [CATEGORIES.VULN]: Bug,
+  [CATEGORIES.INTEL]: Radar,
+  [CATEGORIES.OSINT]: Search,
+  [CATEGORIES.CLOUD]: Cloud,
+  [CATEGORIES.API]: KeyRound,
+  [CATEGORIES.AUTH_IDENTITY]: Lock,
+  [CATEGORIES.MOBILE]: Smartphone,
+  [CATEGORIES.CONTAINER]: Box,
+  [CATEGORIES.DEVSECOPS]: Package,
+  [CATEGORIES.MALWARE]: Biohazard,
+  [CATEGORIES.FORENSICS]: HardDrive,
+  [CATEGORIES.REVERSE]: Cpu,
+  [CATEGORIES.WIRELESS]: Wifi,
+  [CATEGORIES.EMAIL]: Mail,
+  [CATEGORIES.SOCIAL_PHISHING]: Fish,
+  [CATEGORIES.AI]: Bot,
+  [CATEGORIES.PRIVACY]: EyeOff,
+  [CATEGORIES.INCIDENT]: Siren,
+  [CATEGORIES.MONITORING]: Activity,
+  [CATEGORIES.COMPLIANCE]: ClipboardCheck,
+  [CATEGORIES.UTILITIES]: Binary,
 };
 
 const CATEGORY_DESCS = {
@@ -80,7 +108,7 @@ export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) 
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
       {Object.values(CATEGORIES).map((catName, index) => {
         const catTools = tools.filter((t) => t.category === catName);
-        const icon = CATEGORY_ICONS[catName] || '🔧';
+        const CategoryIcon = CATEGORY_ICON_COMPONENTS[catName] || Wrench;
         const desc = CATEGORY_DESCS[catName] || 'Security diagnostic tools and automated analysis.';
         const theme = getCategoryTheme(catName);
         const archetype = CATEGORY_ARCHETYPE_MAP[catName] || 'Cyber Scout';
@@ -127,10 +155,10 @@ export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) 
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-center gap-2">
                   <span
-                    className="text-2xl p-2 rounded-xl bg-slate-900/70 border border-slate-800 group-hover:scale-105 transition-transform"
+                    className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 group-hover:scale-105 transition-transform inline-flex items-center justify-center"
                     aria-hidden="true"
                   >
-                    {icon}
+                    <CategoryIcon size={20} strokeWidth={1.8} style={{ color: theme.accent }} />
                   </span>
                   <div className="flex flex-col gap-1 items-start">
                     <span
@@ -143,15 +171,15 @@ export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) 
                     >
                       <span
                         style={{ background: theme.accent }}
-                        className="w-1.5 h-1.5 rounded-full animate-pulse"
+                        className="w-1.5 h-1.5 rounded-full"
                       />
                       <span>
                         {catTools.length} {catTools.length === 1 ? 'MODEL' : 'MODELS'}
                       </span>
                     </span>
                     {isHighDemand && (
-                      <span className="text-[8px] font-mono font-extrabold px-1.5 py-0.2 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-300 border border-amber-500/40 uppercase tracking-wider flex items-center gap-1 shadow-xs">
-                        <span>🔥</span>
+                      <span className="text-[8px] font-mono font-extrabold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 uppercase tracking-wider flex items-center gap-1">
+                        <Flame size={9} strokeWidth={2.2} className="shrink-0" />
                         <span>HIGH DEMAND</span>
                       </span>
                     )}
