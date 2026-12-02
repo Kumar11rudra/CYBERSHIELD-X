@@ -74,6 +74,30 @@ describe('Zero-Trust Auth & Founder Hardening', () => {
     if (prev) process.env.GOOGLE_CLIENT_ID = prev;
   });
 
+  it('rejects password reset attempts without a valid unexpired reset token', async () => {
+    const resNoToken = await request(app)
+      .post('/api/auth/reset-password')
+      .send({ email: 'victim@cybershieldx.in', password: 'StrongPassword1!' });
+    expect(resNoToken.status).toBe(400);
+
+    const resInvalidToken = await request(app)
+      .post('/api/auth/reset-password')
+      .send({ token: 'forged_invalid_token_123', password: 'StrongPassword1!' });
+    expect(resInvalidToken.status).toBe(400);
+  });
+
+  it('rejects unauthenticated founder-setup in production even if no admin exists yet', async () => {
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    const res = await request(app).post('/api/auth/founder-setup').send({
+      username: 'rogue_admin',
+      email: 'rogue@evil.com',
+      password: 'Password123!',
+    });
+    expect(res.status).toBe(403);
+    process.env.NODE_ENV = prevEnv;
+  });
+
   it('fails closed in production when CyberPassService has no ADMIN_PASSKEY_SECRET env var', () => {
     const origNodeEnv = process.env.NODE_ENV;
     const origPasskey = process.env.ADMIN_PASSKEY_SECRET;

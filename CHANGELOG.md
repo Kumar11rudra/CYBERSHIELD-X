@@ -20,6 +20,9 @@ All notable changes to this project will be documented in this file.
 - **Legal Pages & CI Fixes (`TermsOfServicePage.jsx`, `PrivacyPolicyPage.jsx`, `CookiePolicyPage.jsx`, `AcceptableUsePolicyPage.jsx`, `SecurityInformationPage.jsx`, `.github/workflows/main.yml`, `seo_and_repository_standards.test.js`, `phase80_step3/9`)**:
   - Replaced `@YOUR-DOMAIN.com` and `UrlEngine` placeholders, fixed `SameSite` cookie documentation, removed `dangerouslySetInnerHTML`, added MongoDB 7 + JWT test env vars to `.github/workflows/main.yml`, and fixed OpenSSL temp-key compatibility.
 
+  - Fixed Google Sign-In button container to use `shape: 'rectangular'` inside `rounded-xl overflow-hidden bg-[#131314]` with measured wrapper width (eliminating white cross-origin iframe corner borders on dark UI).
+  - Closed critical unauthenticated password-reset bypass (`AuthService.js`, `authController.js`, `routes/auth.js`): implemented cryptographic SHA-256 OTP (`POST /api/auth/verify-reset-otp`) + single-use 15m resetToken validation on `POST /api/auth/reset-password` with session revocation, plus fail-closed `founder-setup` protection in production (`ADMIN_PASSKEY_SECRET`), `AdminPage.jsx` logout redirect -> `/login?tab=admin`, and cleaned `emailAlerts.js` default sender address.
+
 ## [v63.5.3] - 2026-12-03
 ### Zero-Trust Homepage Tool Gate, `100+` Global Unification & Dashboard Available/Coming Soon Filter
 > **Closes unauthenticated tool discovery bypasses, fixes Homepage stats animation, implements Option B Dashboard status filtering, and unifies all public/AI/GitHub counts to `100+`.**

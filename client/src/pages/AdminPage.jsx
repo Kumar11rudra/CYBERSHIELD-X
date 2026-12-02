@@ -207,7 +207,7 @@ export default function AdminPage() {
   };
 
   const handleLogout = async () => {
-    await logout({ redirectTo: '/nexus-admin' });
+    await logout({ redirectTo: '/login?tab=admin' });
   };
 
   if (loading) {

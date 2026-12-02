@@ -38,6 +38,7 @@ export default function GoogleSignInButton({
   disabled = false,
   className = '',
 }) {
+  const wrapperRef = useRef(null);
   const containerRef = useRef(null);
   const [gsiReady, setGsiReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -86,12 +87,15 @@ export default function GoogleSignInButton({
             }
           },
         });
+        const parentWidth = wrapperRef.current?.offsetWidth || 360;
+        const targetWidth = Math.min(Math.max(parentWidth, 260), 400);
         containerRef.current.innerHTML = '';
+        // Rectangular shape prevents white corners inside Google's cross-origin iframe on dark surfaces
         window.google.accounts.id.renderButton(containerRef.current, {
           theme: 'filled_black',
           size: 'large',
-          shape: 'pill',
-          width: Math.min(containerRef.current.offsetWidth || 340, 380),
+          shape: 'rectangular',
+          width: targetWidth,
           text: 'continue_with',
           logo_alignment: 'left',
         });
@@ -118,15 +122,23 @@ export default function GoogleSignInButton({
   };
 
   return (
-    <div className={`w-full ${className}`} data-testid="google-signin-wrapper">
-      {clientId && <div ref={containerRef} className={`w-full flex justify-center ${gsiReady ? '' : 'hidden'}`} />}
+    <div ref={wrapperRef} className={`w-full ${className}`} data-testid="google-signin-wrapper">
+      {clientId && (
+        <div
+          className={`w-full rounded-xl overflow-hidden border border-white/15 bg-[#131314] flex items-center justify-center ${
+            gsiReady ? '' : 'hidden'
+          }`}
+        >
+          <div ref={containerRef} className="flex items-center justify-center w-full" />
+        </div>
+      )}
       {(!clientId || !gsiReady) && (
         <button
           type="button"
           onClick={handleFallbackClick}
           disabled={disabled || submitting}
           data-testid="google-signin-button"
-          className="w-full py-2.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 hover:border-cyan-400/50 text-slate-100 font-mono text-xs font-semibold flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50"
+          className="w-full py-2.5 px-4 rounded-xl bg-[#131314] hover:bg-[#1f2023] border border-white/15 hover:border-cyan-400/50 text-slate-100 font-mono text-xs font-semibold flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path

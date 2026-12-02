@@ -229,16 +229,28 @@ class AuthController {
 
     requestPasswordReset = async (req, res) => {
         try {
-            await this.authService.requestPasswordReset(req.body.email);
+            await this.authService.requestPasswordReset(req.body.identity || req.body.email);
             res.json({ success: true, message: 'If an account exists, a reset code was generated.' });
         } catch (err) {
             res.status(400).json({ success: false, error: err.message });
         }
     }
 
+    verifyResetOtp = async (req, res) => {
+        try {
+            const { resetToken } = await this.authService.verifyResetOtp(
+                req.body.identity || req.body.email,
+                req.body.otp
+            );
+            res.json({ success: true, resetToken });
+        } catch (err) {
+            res.status(400).json({ success: false, error: err.message || 'Invalid or expired reset code.' });
+        }
+    }
+
     resetPassword = async (req, res) => {
         try {
-            await this.authService.resetPassword(req.body.email, req.body.password);
+            await this.authService.resetPassword(req.body.token, req.body.password);
             res.json({ success: true, message: 'Password reset successful' });
         } catch (err) {
             res.status(400).json({ success: false, error: err.message });
@@ -520,23 +532,27 @@ class AuthController {
             const crypto = require('crypto');
             const cyberPassService = require('../services/cyberPassService');
 
-            // Verify authorization: Allowed if no admin exists yet, OR requester is an authenticated admin,
-            // OR a valid configured Founder Master Passkey is presented.
+            // Verify authorization:
+            // - In production, require either an authenticated admin OR a valid configured ADMIN_PASSKEY_SECRET (even on fresh DB)
+            // - Outside production, allow bootstrapping if no admin exists yet or passkey matches
             const existingAdminCount = await User.countDocuments({ role: 'admin' });
-            if (existingAdminCount > 0) {
-                const isAuthenticatedAdmin = req.user?.role === 'admin';
-                const hasConfiguredPasskey = Boolean(cyberPassService.founderPasskeySecret);
-                const isPasskeyValid = founderPasskey && hasConfiguredPasskey && (
+            const isAuthenticatedAdmin = req.user?.role === 'admin';
+            const hasConfiguredPasskey = Boolean(cyberPassService.founderPasskeySecret);
+            const isPasskeyValid = Boolean(
+                founderPasskey &&
+                hasConfiguredPasskey &&
+                (
                     cyberPassService._safeCompare(founderPasskey, cyberPassService.founderPasskeySecret) ||
                     cyberPassService.verifyPass(founderPasskey).role === 'admin'
-                );
-                if (!isAuthenticatedAdmin && !isPasskeyValid) {
-                    return res.status(403).json({
-                        success: false,
-                        error: 'Admin account already exists. Please sign in as admin or provide Founder Master Passkey to update credentials.',
-                        code: 'AUTH_FOUNDER_PASSKEY_REQUIRED'
-                    });
-                }
+                )
+            );
+            const requireGate = process.env.NODE_ENV === 'production' || existingAdminCount > 0;
+            if (requireGate && !isAuthenticatedAdmin && !isPasskeyValid) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Admin authorization or configured Founder Master Passkey is required.',
+                    code: 'AUTH_FOUNDER_PASSKEY_REQUIRED'
+                });
             }
 
             if (!password || password.length < 8) {

@@ -24,6 +24,7 @@ router.post('/refresh', authController.refresh);
 
 // Password Reset
 router.post('/request-password-reset', authValidationRules.requestPasswordReset, handleValidationErrors, authController.requestPasswordReset);
+router.post('/verify-reset-otp', authValidationRules.verifyResetOtp, handleValidationErrors, authController.verifyResetOtp);
 router.post('/reset-password', authValidationRules.resetPassword, handleValidationErrors, authController.resetPassword);
 
 // Profile

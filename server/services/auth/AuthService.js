@@ -118,6 +118,24 @@ class AuthService {
         return userDTO;
     }
 
+    async _findUserByIdentity(rawIdentity) {
+        const raw = String(rawIdentity || '').trim();
+        if (!raw) return null;
+        const normalized = raw.toLowerCase();
+        const digits = raw.replace(/\D/g, '');
+
+        const emailHash = crypto.createHash('sha256').update(normalized).digest('hex');
+        let user = await this.userRepo.findOne({ emailHash });
+        if (!user) user = await this.userRepo.findOne({ email: normalized });
+        if (!user) user = await this.userRepo.findOne({ username: normalized });
+        if (!user && digits.length >= 7) {
+            const mobileHash = crypto.createHash('sha256').update(digits).digest('hex');
+            user = await this.userRepo.findOne({ mobileHash });
+            if (!user) user = await this.userRepo.findOne({ mobileNumber: new RegExp(digits + '$') });
+        }
+        return user;
+    }
+
     /**
      * Login user (Universal 3-Way Lookup: Username, Email, or Mobile Number)
      */
@@ -127,31 +145,7 @@ class AuthService {
             throw new Error('Username, Email, or Mobile Number and password are required');
         }
 
-        const loginIdentifier = rawLogin.toLowerCase();
-        const digits = rawLogin.replace(/\D/g, '');
-
-        let user = null;
-
-        // 1. Lookup by SHA-256 emailHash or raw email
-        const emailHash = crypto.createHash('sha256').update(loginIdentifier).digest('hex');
-        user = await this.userRepo.findOne({ emailHash });
-        if (!user) {
-            user = await this.userRepo.findOne({ email: loginIdentifier });
-        }
-
-        // 2. Fallback: Lookup by username (case-insensitive)
-        if (!user) {
-            user = await this.userRepo.findOne({ username: loginIdentifier });
-        }
-
-        // 3. Fallback: Lookup by mobile number (hash or clean digits regex)
-        if (!user && digits.length >= 7) {
-            const mobileHash = crypto.createHash('sha256').update(digits).digest('hex');
-            user = await this.userRepo.findOne({ mobileHash });
-            if (!user) {
-                user = await this.userRepo.findOne({ mobileNumber: new RegExp(digits + '$') });
-            }
-        }
+        const user = await this._findUserByIdentity(rawLogin);
 
         if (!user) {
             await this.eventPublisher.publish({
@@ -247,39 +241,117 @@ class AuthService {
     }
 
     /**
-     * Request Password Reset (mock implementation for scope)
+     * Request Password Reset — issues cryptographically hashed 6-digit OTP (15 min TTL)
      */
-    async requestPasswordReset(email) {
-        const normalizedEmail = email.toLowerCase().trim();
-        const user = await this.userRepo.findOne({ email: normalizedEmail });
-        if (!user) return; // Fail silently to prevent email enumeration
+    async requestPasswordReset(rawIdentity) {
+        const user = await this._findUserByIdentity(rawIdentity);
+        if (!user) return; // Fail silently to prevent account enumeration
+
+        const otpCode = String(crypto.randomInt(100000, 1000000));
+        const otpHash = crypto.createHash('sha256').update(otpCode).digest('hex');
+        const otpExpiry = new Date(Date.now() + 15 * 60 * 1000);
+
+        const User = require('../../models/User');
+        await User.findByIdAndUpdate(user.id || user._id, {
+            otp: otpHash,
+            otpExpiry,
+        }).catch(() => {});
+
+        try {
+            const { sendPasswordResetOtp } = require('../emailAlerts');
+            await sendPasswordResetOtp({
+                to: user.email,
+                username: user.username,
+                otp: otpCode,
+                expiresInMinutes: 15,
+            });
+        } catch {}
 
         await this.eventPublisher.publish({
             type: 'PasswordResetRequested',
             source: 'AuthService',
-            payload: { userId: user.id, email: user.email }
+            payload: { userId: user.id || user._id }
         });
-
-        // Normally we'd generate a reset token and store it
     }
 
     /**
-     * Reset Password
+     * Verify 6-digit password reset OTP and issue single-use cryptographic reset token
      */
-    async resetPassword(email, newPassword) {
-        const normalizedEmail = email.toLowerCase().trim();
-        const user = await this.userRepo.findOne({ email: normalizedEmail });
-        if (!user) throw new Error('User not found');
+    async verifyResetOtp(rawIdentity, otp) {
+        const cleanedOtp = String(otp || '').trim();
+        if (!/^\d{6}$/.test(cleanedOtp)) {
+            throw new Error('Invalid or expired verification code.');
+        }
+
+        const user = await this._findUserByIdentity(rawIdentity);
+        if (!user) {
+            throw new Error('Invalid or expired verification code.');
+        }
+
+        const User = require('../../models/User');
+        const record = await User.findById(user.id || user._id).select('+otp +otpExpiry');
+        if (!record || !record.otp || !record.otpExpiry || record.otpExpiry < new Date()) {
+            throw new Error('Invalid or expired verification code.');
+        }
+
+        const providedHash = crypto.createHash('sha256').update(cleanedOtp).digest('hex');
+        const bufA = Buffer.from(providedHash, 'utf8');
+        const bufB = Buffer.from(String(record.otp), 'utf8');
+        if (bufA.length !== bufB.length || !crypto.timingSafeEqual(bufA, bufB)) {
+            throw new Error('Invalid or expired verification code.');
+        }
+
+        const resetToken = crypto.randomBytes(32).toString('hex');
+        const resetTokenHash = crypto.createHash('sha256').update(resetToken).digest('hex');
+
+        record.otp = undefined;
+        record.otpExpiry = undefined;
+        record.passwordResetTokenHash = resetTokenHash;
+        record.passwordResetExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+        await record.save();
+
+        return { resetToken };
+    }
+
+    /**
+     * Reset Password — strictly requires a valid unexpired cryptographic resetToken
+     */
+    async resetPassword(token, newPassword) {
+        const cleanToken = String(token || '').trim();
+        if (!cleanToken) {
+            throw new Error('Reset token is required.');
+        }
+
+        const tokenHash = crypto.createHash('sha256').update(cleanToken).digest('hex');
+        const User = require('../../models/User');
+        const userRecord = await User.findOne({
+            passwordResetTokenHash: tokenHash,
+            passwordResetExpiresAt: { $gt: new Date() },
+        }).select('+passwordResetTokenHash +passwordResetExpiresAt');
+
+        if (!userRecord) {
+            throw new Error('Invalid or expired password reset token.');
+        }
 
         const hashedPassword = await this.hashPassword(newPassword);
-        await this.userRepo.update({ id: user.id, password: hashedPassword });
+        userRecord.password = hashedPassword;
+        userRecord.passwordResetTokenHash = undefined;
+        userRecord.passwordResetExpiresAt = undefined;
+        await userRecord.save();
+
+        try {
+            const sessionService = require('../sessionService');
+            if (typeof sessionService.revokeAllUserSessions === 'function') {
+                await sessionService.revokeAllUserSessions(userRecord.id || userRecord._id);
+            }
+        } catch {}
 
         await this.eventPublisher.publish({
             type: 'PasswordChanged',
             source: 'AuthService',
-            payload: { userId: user.id, email: user.email }
+            payload: { userId: userRecord.id || userRecord._id }
         });
-        
+
         return true;
     }
 
