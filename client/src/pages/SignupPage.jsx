@@ -190,7 +190,7 @@ export default function SignupPage() {
 
       <AuthShowcasePanel
         variant="emerald"
-        badgeText="OPERATOR PROVISIONING • v63.5.0"
+        badgeText="OPERATOR PROVISIONING • v63.5.4"
         headingPrimary="OPERATOR"
         headingAccent="PROVISIONING"
         subtitle="Create your authenticated cryptographic identity to access CyberShield X threat feeds and 100+ security tools."
@@ -216,7 +216,7 @@ export default function SignupPage() {
             <div className="flex items-center justify-center gap-2">
               <h1 className="font-display text-lg font-bold text-white tracking-widest">CYBERSHIELD X</h1>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyber-green/10 text-cyber-green border border-cyber-green/30">
-                v63.5.0
+                v63.5.4
               </span>
             </div>
           </div>

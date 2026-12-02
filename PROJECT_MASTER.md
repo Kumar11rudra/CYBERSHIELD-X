@@ -1,8 +1,8 @@
 # CyberShield X — PROJECT MASTER
 
 > **Single Source of Operational & Architectural Memory**<br/>
-> **Platform Version**: `v62.6.0`<br/>
-> **Release Commit**: `dc9f5f0c1ed7cccb8c5e38fa1733976f01b023c8`<br/>
+> **Platform Version**: `v63.5.4`<br/>
+> **Release Commit**: `1ce682ea7bd287984682d32bda0625af9dcc4beb` (version-sync release follows)<br/>
 > **Status**: **PRODUCTION LIVE & FROZEN \| CANONICAL OPERATIONAL BASELINE**<br/>
 > **Architecture Status**: **FROZEN / PRODUCTION**<br/>
 > **Maintenance Policy**: **MAINTENANCE-ONLY MODE ENABLED**<br/>
@@ -15,8 +15,8 @@
 ## 1. Project Identity
 
 - **Project Name**: CyberShield X
-- **Current Version**: `v62.6.0`
-- **Release Commit**: `dc9f5f0c1ed7cccb8c5e38fa1733976f01b023c8`
+- **Current Version**: `v63.5.4`
+- **Release Commit**: `1ce682ea7bd287984682d32bda0625af9dcc4beb` (version-sync release follows)
 - **Current Status**: **PRODUCTION LIVE, CERTIFIED & ARCHITECTURALLY FROZEN**
 - **Purpose**: CyberShield X is an enterprise-grade cybersecurity operations, threat intelligence, and interactive CyberSOC platform. It combines an interactive terminal workstation, a 100+ tool catalog across 24 security domains, real-time multi-cloud telemetry ingestion, multi-tenant SOAR workflow automation, real CISA KEV threat streaming, and an AI Security Copilot powered by Google Gemini 2.5 Flash with Groq Qwen 27B fallback.
 
@@ -33,7 +33,7 @@
 | **Detailed Health API** | Render Database & Service Telemetry | `https://cybershield-x.onrender.com/api/health/details` | **LIVE (`{"database":"Connected to MongoDB"}`)**|
 | **CISA Threat Feed API**| Express Proxy & In-Memory Cache | `https://cybershield-x.onrender.com/api/threat-feed` | **LIVE (`{"success":true,"cached":true}`)** |
 | **Database Cluster** | MongoDB Atlas (Multi-Region Replica Set) | Scoped via `MONGODB_URI` environment variable | **CONNECTED & HEALTHY** |
-| **Active Frontend Bundle**| Cloudflare Edge Assets | `static/js/main.1dd6554b.js` / `static/css/main.7dbe6370.css` | **SYNCHRONIZED (v62.6.0)** |
+| **Active Frontend Bundle**| Cloudflare Edge Assets | `static/js/main.f21791af.js` / `static/css/main.8479cf20.css` | **SYNCHRONIZED (v63.5.4)** |
 
 > *Security Note: Zero passwords, API secrets, JWT private keys, or cloud access tokens are stored in source or documentation. All secrets are managed exclusively through hosting provider environment injection.*
 
@@ -97,7 +97,7 @@ graph TD
 - **Dashboard (`DashboardPage.jsx`)**:
   - **Single 0/1 Binary Matrix Rain Background Layer**: Reuses `BinaryMatrixRain.jsx` mounted at `fixed inset-0 z-0 pointer-events-none opacity-20`. Layer stacking: workspace at `relative z-10`, sticky header at `sticky top-0 z-30`, and welcome/alternatives modals at `z-50`. Zero click interference.
   - Header layout: Brand logo on left; Terminal launcher, authenticated operator username badge, and Logout on right. Completely decoupled from legacy sidebars.
-  - Main view: 111 canonical tool cards organized in a 4-column responsive pastel grid with 24 category pills.
+  - Main view: 100+ catalog tool cards organized in a compact 4-column responsive pastel grid with Available / Coming Soon category filtering.
   - **Compact Centered Welcome Modal**: Pop-up floating above canvas with dynamic operator greeting, CyberShield X capabilities, and session-storage gate.
   - Mobile responsiveness: Compact spacing, truncated username badge (`max-w-[85px]`), and responsive text collapsing (`hidden sm:inline`) guaranteeing **0px horizontal document overflow** across 375px and 390px viewports (DEFECT-210-01 resolution).
 - **Tool Card System (`CyberToolCard.jsx`)**:
@@ -171,11 +171,11 @@ graph TD
 
 ## 9. Security Tool Architecture
 
-- **Canonical Count**: Exactly **111 tools** defined in `client/src/components/toolkit/toolConfig.js` and `server/utils/canonicalTools.js`.
+- **Catalog Coverage**: **100+ cybersecurity tools** unified across `client/src/components/toolkit/toolConfig.js` and `server/utils/canonicalTools.js`.
 - **Domain Coverage**: 24 security categories covering OSINT, Recon, Web Security, Cryptography, Cloud Security, Forensics, SAST/DAST, and Incident Response.
 - **External Alternatives Policy (Frozen Baseline)**:
   - Defined in `client/src/components/toolkit/cards/externalAlternatives.js`.
-  - Strict 1-to-1 parity: Every canonical tool maps to an approved, authoritative alternative entry (111/111).
+  - Strict 1-to-1 parity: Every catalog tool maps to an approved, authoritative alternative entry.
   - **Tool Availability Classification**:
     - **41 ONLINE**: Genuinely usable, browser-based security utilities accessible directly in standard web browsers. Rendered with single primary CTA: `"External Website ↗"`.
     - **70 COMING_SOON**: Tools lacking a verified browser equivalent (CLI/desktop binaries, network daemons, proprietary agents). Rendered with `"COMING SOON"` status badge.

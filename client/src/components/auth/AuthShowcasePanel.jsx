@@ -13,7 +13,7 @@ const FALLING_SHIELDS = [
 
 export default function AuthShowcasePanel({
   variant = 'emerald',
-  badgeText = 'CYBERSHIELD X v63.5.0',
+  badgeText = 'CYBERSHIELD X v63.5.4',
   headingPrimary = 'SECURE',
   headingAccent = 'ACCESS',
   subtitle = 'Authenticate to enter the zero-trust cybersecurity operations workstation.',

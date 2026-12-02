@@ -22,6 +22,7 @@ All notable changes to this project will be documented in this file.
 
   - Fixed Google Sign-In button container to use `shape: 'rectangular'` inside `rounded-xl overflow-hidden bg-[#131314]` with measured wrapper width (eliminating white cross-origin iframe corner borders on dark UI).
   - Closed critical unauthenticated password-reset bypass (`AuthService.js`, `authController.js`, `routes/auth.js`): implemented cryptographic SHA-256 OTP (`POST /api/auth/verify-reset-otp`) + single-use 15m resetToken validation on `POST /api/auth/reset-password` with session revocation, plus fail-closed `founder-setup` protection in production (`ADMIN_PASSKEY_SECRET`), `AdminPage.jsx` logout redirect -> `/login?tab=admin`, and cleaned `emailAlerts.js` default sender address.
+  - Unified `v63.5.4` version markers across root/client/server `package.json`, `README.md`, frontend auth/home badges, `PROJECT_STATE.md`, `PROJECT_HANDOFF.md`, `PROJECT_MASTER.md`, and `CYBERSHIELD_X_TOOLS_AND_MODELS_MAP.md`.
 
 ## [v63.5.3] - 2026-12-03
 ### Zero-Trust Homepage Tool Gate, `100+` Global Unification & Dashboard Available/Coming Soon Filter

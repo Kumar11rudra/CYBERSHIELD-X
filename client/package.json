@@ -1,6 +1,6 @@
 {
   "name": "cybershield-x-client",
-  "version": "63.5.0",
+  "version": "63.5.4",
   "license": "MIT",
   "private": true,
   "dependencies": {
