@@ -1,12 +1,12 @@
 # CyberShield X - Project State
 
 ## Current Status
-- **Architecture Version**: v63.5.0 (Zero-Trust Tool Gates, `100+` Global Tool Census & Option B Available/Coming Soon Dashboard Filter)
-- **Phase**: PHASE 88 + ZERO-TRUST AUTH & 100+ UNIFICATION (ACTIVE)
-- **Status**: 🚀 **CYBERSHIELD X OPERATES WITH ZERO-TRUST SIGN-IN ENFORCEMENT ON ALL HOMEPAGE TOOLS/ROUTES, SMOOTH `100+` GLOBAL TOOL CENSUS, AND AVAILABLE/COMING SOON DASHBOARD FILTERS.**
-  - **Zero-Trust Auth Enforcement**: All Homepage category cards (`NexusCategoryGrid`), Intel Source cards, HIBP links, and protected routes (`/vault`, `/breach-checker`) require authenticated sign-in (`/login`); legal & security info pages remain public.
-  - **Dashboard Available / Coming Soon Filter (Option B)**: Primary `All (100+)` / `Available` / `Coming Soon` tabs with compact Domain dropdown and active tools sorted first.
-  - **Global `100+` Tool Synchronization**: Unified `100+` tool count across Homepage counter, Dashboard, AI prompts (`AIOrchestrator.js`, `SecurityCopilot.jsx`), GitHub `README.md`, banner (`og-banner.png`), and SSOT docs (backed by 125 catalog entries in `toolConfig.js`).
+- **Architecture Version**: v63.5.4 (Zero-Trust Admin Auth Hardening, Unified Sign-In/Google/Admin Portal, Compact Dashboard & SVG Face Upgrades)
+- **Phase**: PHASE 88 + ZERO-TRUST SECURITY HARDENING, COMPACT UI & UNIFIED AUTH (ACTIVE)
+- **Status**: 🚀 **CYBERSHIELD X ENFORCES STRICT RBAC ON FOUNDER ENDPOINTS, SERVES COMPACT 100%-ZOOM DASHBOARD CARDS WITH CLEAN VECTOR FACES, UNIFIES SIGN-IN/GOOGLE/ADMIN ON `/login`, AND RUNS HARDENED CI.**
+  - **Ethical Hacker Zero-Trust Security Fixes**: Locked `GET /api/auth/founder-totp-setup` and `GET /api/auth/founder-cyberpass-badge` behind `authenticate + requireAdmin`; removed hardcoded fallback secrets in production `CyberPassService`; tightened `_headers` CSP (`http:` removed) & Helmet CSP; added `"license": "MIT"` in `client`/`server`; upgraded `nodemailer` & patched server critical/high production CVEs; replaced `@YOUR-DOMAIN.com` and `UrlEngine` placeholders across Terms/Privacy/Security pages.
+  - **Unified Sign-In, Admin Panel & Google Auth (`LoginPage.jsx`, `SignupPage.jsx`, `GoogleSignInButton.jsx`, `AuthShowcasePanel.jsx`, `App.jsx`)**: Merged Admin Portal tab into `/login` (with `/nexus-admin` redirecting to `/login?tab=admin` and footer admin link removed); added **Continue with Google** OIDC flow (`POST /api/auth/google` verified via `google-auth-library`); expanded `BrandLogo` `viewBox` (`-14 -14 128 128`) & `overflow="visible"` with pure circular aura and falling shields to eliminate square glow clipping.
+  - **Dashboard Density, Dropdown Arrow & SVG Faces (`DashboardPage.jsx`, `ToolGrid.jsx`, `CyberToolCard.jsx`, `AnimatedToolAvatar.jsx`)**: Fixed `<select>` dropdown arrow (`appearance-none pr-9` + `<ChevronDown />`), tightened spacing & card height (`min-h-[225px]`, `2xl:grid-cols-5`) for 100% zoom visibility, and redrew all 8 avatar SVG faces cleanly.
 
 # CyberShield-X — Single Source of Truth (SSOT)
 
@@ -777,7 +777,7 @@
   - **Phase 80 (Required)**: Enterprise Cloud Telemetry & Multi-Cloud Ingestion Connectors (`v62.3.0`) — AWS CloudTrail, Azure Activity Log, GCP Cloud Audit webhook ingestion normalizing into Phase 78 Data Fabric. (COMPLETED)
   - **Phase 81 (Required)**: Enterprise External Workflow, Bidirectional Ticketing & SOAR Webhooks (`v62.4.0`) — Jira, ServiceNow, PagerDuty bi-directional incident synchronization, inbound webhook security, approval callbacks, real-time Socket.IO approval push. (COMPLETED / RELEASE-GATE CLEARED)
   - **Phase 82 (Required)**: Final Enterprise Production Certification, Platform Seal & Exit Gate (`v63.0.0`) — Outbound durable queue migration (`OutboundDispatchJob`), worker clustering, full platform regression seal, 100+ tools catalog seal, documentation freeze, and project exit.
-- **Last Audit Date**: 2026-12-03 (Zero-Trust Security Audit, `100+` Global Unification & Option B Dashboard Filter — AntiGravity)
-- **Last Modified Date**: 2026-12-03 (Zero-Trust Auth Gate on Homepage & `/vault`/`/breach-checker`, smooth `100+` counter rebuild, Option B Dashboard `Available`/`Coming Soon`/`All` filter, global `100+` sync across UI/AI/GitHub/banner/docs)
+- **Last Audit Date**: 2026-12-03 (Ethical Hacker Zero-Trust Security Audit, Auth/UI Redesign & CI Fix — AntiGravity)
+- **Last Modified Date**: 2026-12-03 (Locked `/founder-totp-setup` & `/founder-cyberpass-badge`, fail-closed `CyberPassService` prod secrets, Google OAuth + Admin tab merged into `/login`, redrawn SVG avatar faces, compact 100%-zoom Dashboard + dropdown arrow fix, legal/license cleanup, `nodemailer` security upgrade, and CI workflow fixes)
 
 

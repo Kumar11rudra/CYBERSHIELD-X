@@ -1,0 +1,73 @@
+const request = require('supertest');
+const express = require('express');
+const cookieParser = require('cookie-parser');
+const jwt = require('jsonwebtoken');
+const { connectTestDb, closeTestDb } = require('./helpers/testDbHelper');
+
+describe('Zero-Trust Auth & Founder Hardening', () => {
+  let app;
+
+  beforeAll(async () => {
+    await connectTestDb();
+    process.env.JWT_SECRET =
+      process.env.JWT_SECRET ||
+      'test_jwt_secret_0123456789abcdef0123456789abcdef0123456789abcdef0123456789';
+    process.env.JWT_REFRESH_SECRET =
+      process.env.JWT_REFRESH_SECRET ||
+      'test_refresh_secret_0123456789abcdef0123456789abcdef0123456789abcdef0123';
+
+    const authRoutes = require('../routes/auth');
+    app = express();
+    app.use(express.json());
+    app.use(cookieParser());
+    app.use('/api/auth', authRoutes);
+  });
+
+  afterAll(async () => {
+    await closeTestDb();
+  });
+
+  it('rejects unauthenticated access to /api/auth/founder-totp-setup with 401', async () => {
+    const res = await request(app).get('/api/auth/founder-totp-setup');
+    expect(res.status).toBe(401);
+  });
+
+  it('rejects unauthenticated access to /api/auth/founder-cyberpass-badge with 401', async () => {
+    const res = await request(app).get('/api/auth/founder-cyberpass-badge');
+    expect(res.status).toBe(401);
+  });
+
+  it('rejects non-admin access to /api/auth/founder-totp-setup with 401/403', async () => {
+    const userToken = jwt.sign(
+      { id: '000000000000000000000001', role: 'user', type: 'access' },
+      process.env.JWT_SECRET,
+      { issuer: 'cybershield-x', audience: 'cybershield-x-api', expiresIn: '5m' }
+    );
+    const res = await request(app)
+      .get('/api/auth/founder-totp-setup')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect([401, 403]).toContain(res.status);
+  });
+
+  it('returns 503 when POST /api/auth/google is called without GOOGLE_CLIENT_ID configured', async () => {
+    const prev = process.env.GOOGLE_CLIENT_ID;
+    delete process.env.GOOGLE_CLIENT_ID;
+    const res = await request(app).post('/api/auth/google').send({ credential: 'fake.jwt.token' });
+    expect(res.status).toBe(503);
+    expect(res.body.code).toBe('GOOGLE_OAUTH_NOT_CONFIGURED');
+    if (prev) process.env.GOOGLE_CLIENT_ID = prev;
+  });
+
+  it('fails closed in production when CyberPassService has no ADMIN_PASSKEY_SECRET env var', () => {
+    const origNodeEnv = process.env.NODE_ENV;
+    const origPasskey = process.env.ADMIN_PASSKEY_SECRET;
+    process.env.NODE_ENV = 'production';
+    delete process.env.ADMIN_PASSKEY_SECRET;
+    jest.resetModules();
+    const svc = require('../services/cyberPassService');
+    const result = svc.verifyPass('CSX-FOUNDER-MASTER-PASSKEY-ANIL-KUMAR-2026');
+    expect(result.isFounder).not.toBe(true);
+    process.env.NODE_ENV = origNodeEnv;
+    if (origPasskey !== undefined) process.env.ADMIN_PASSKEY_SECRET = origPasskey;
+  });
+});

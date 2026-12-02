@@ -20,7 +20,7 @@ describe('CyberPass™ Cryptographic Authentication Service', () => {
   });
 
   test('2. Should verify Founder Admin using raw backup passkey code', () => {
-    const founderKey = process.env.ADMIN_PASSKEY_SECRET || 'CSX-FOUNDER-MASTER-PASSKEY-ANIL-KUMAR-2026';
+    const founderKey = cyberPassService.founderPasskeySecret;
     const verified = cyberPassService.verifyPass(founderKey);
 
     expect(verified.valid).toBe(true);

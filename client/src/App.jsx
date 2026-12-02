@@ -30,7 +30,6 @@ const DashboardPage    = lazy(() => import('./pages/DashboardPage'));
 const HistoryPage      = lazy(() => import('./pages/HistoryPage'));
 const ScanDetailPage   = lazy(() => import('./pages/ScanDetailPage'));
 const AdminPage        = lazy(() => import('./pages/AdminPage'));
-const AdminLoginPage   = lazy(() => import('./pages/AdminLoginPage'));
 const ScanPage         = lazy(() => import('./pages/ScanPage'));
 const BreachCheckerPage    = lazy(() => import('./pages/BreachCheckerPage'));
 const SettingsPage         = lazy(() => import('./pages/SettingsPage'));
@@ -103,7 +102,7 @@ const AdminRoute = ({ children }) => {
   if (loading || authState === AUTH_STATE?.UNKNOWN || authState === AUTH_STATE?.AUTHENTICATING || authState === AUTH_STATE?.REFRESHING) {
     return <LoadingScreen />;
   }
-  return user && user.role === 'admin' ? children : <Navigate to="/nexus-admin" />;
+  return user && user.role === 'admin' ? children : <Navigate to="/login?tab=admin" replace />;
 };
 
 const CyberSuspense = ({ children }) => (
@@ -192,7 +191,7 @@ const AppRoutes = () => (
       <Route path="hash-reputation" element={<Navigate replace to="/scan" />} />
       <Route path="ip-history" element={<PrivateRoute><IPReputationHistoryPage /></PrivateRoute>} />
     </Route>
-    <Route path="/nexus-admin" element={<AdminLoginPage />} />
+    <Route path="/nexus-admin" element={<Navigate replace to="/login?tab=admin" />} />
     <Route path="/nexus-admin/dashboard" element={<AdminRoute><AdminPage /></AdminRoute>} />
     <Route path="/security" element={<SecurityPosturePage />} />
     <Route path="*" element={<NotFoundPage />} />

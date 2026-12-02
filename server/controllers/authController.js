@@ -458,7 +458,7 @@ class AuthController {
                 });
             }
 
-            if (user.status === 'suspended') {
+            if (user.status === 'suspended' || user.isBanned) {
                 return res.status(403).json({
                     success: false,
                     error: 'Account has been suspended. Please contact security team.',
@@ -520,17 +520,20 @@ class AuthController {
             const crypto = require('crypto');
             const cyberPassService = require('../services/cyberPassService');
 
-            // Verify authorization: Allowed if no admin exists, OR if valid founderPasskey is provided
+            // Verify authorization: Allowed if no admin exists yet, OR requester is an authenticated admin,
+            // OR a valid configured Founder Master Passkey is presented.
             const existingAdminCount = await User.countDocuments({ role: 'admin' });
             if (existingAdminCount > 0) {
-                const isPasskeyValid = founderPasskey && (
+                const isAuthenticatedAdmin = req.user?.role === 'admin';
+                const hasConfiguredPasskey = Boolean(cyberPassService.founderPasskeySecret);
+                const isPasskeyValid = founderPasskey && hasConfiguredPasskey && (
                     cyberPassService._safeCompare(founderPasskey, cyberPassService.founderPasskeySecret) ||
                     cyberPassService.verifyPass(founderPasskey).role === 'admin'
                 );
-                if (!isPasskeyValid) {
+                if (!isAuthenticatedAdmin && !isPasskeyValid) {
                     return res.status(403).json({
                         success: false,
-                        error: 'Admin account already exists. Please provide Founder Master Passkey to update credentials.',
+                        error: 'Admin account already exists. Please sign in as admin or provide Founder Master Passkey to update credentials.',
                         code: 'AUTH_FOUNDER_PASSKEY_REQUIRED'
                     });
                 }
@@ -641,6 +644,167 @@ class AuthController {
             });
         } catch (err) {
             return res.status(500).json({ success: false, error: err.message });
+        }
+    };
+
+    /**
+     * Verified Google Identity Services (OAuth 2.0 / OIDC ID Token) Authentication
+     */
+    googleAuth = async (req, res) => {
+        try {
+            const googleClientId = process.env.GOOGLE_CLIENT_ID;
+            if (!googleClientId) {
+                return res.status(503).json({
+                    success: false,
+                    code: 'GOOGLE_OAUTH_NOT_CONFIGURED',
+                    error: 'Google Sign-In is not configured on the server yet.'
+                });
+            }
+
+            const { credential } = req.body || {};
+            if (!credential || typeof credential !== 'string') {
+                return res.status(400).json({
+                    success: false,
+                    code: 'AUTH_INVALID_INPUT',
+                    error: 'Google identity credential token is required.'
+                });
+            }
+
+            const { OAuth2Client } = require('google-auth-library');
+            const oauthClient = new OAuth2Client(googleClientId);
+            const ticket = await oauthClient.verifyIdToken({
+                idToken: credential,
+                audience: googleClientId,
+            });
+            const payload = ticket.getPayload();
+
+            if (!payload || !payload.email || payload.email_verified !== true) {
+                return res.status(401).json({
+                    success: false,
+                    code: 'AUTH_GOOGLE_UNVERIFIED',
+                    error: 'Google account email must be verified.'
+                });
+            }
+
+            const User = require('../models/User');
+            const bcrypt = require('bcryptjs');
+            const crypto = require('crypto');
+            const { generateToken, generateRefreshToken } = require('../utils/jwt');
+            const cyberPassService = require('../services/cyberPassService');
+
+            const normalizedEmail = String(payload.email).toLowerCase().trim();
+            const emailHash = crypto.createHash('sha256').update(normalizedEmail).digest('hex');
+
+            let user = await User.findOne({ $or: [{ emailHash }, { googleId: payload.sub }] });
+
+            if (user && (user.isBanned || user.status === 'suspended')) {
+                return res.status(403).json({
+                    success: false,
+                    code: 'AUTH_ACCOUNT_DISABLED',
+                    error: 'Account is suspended or locked. Please contact support.'
+                });
+            }
+
+            let isNewUser = false;
+            let cyberPassBadge = null;
+
+            if (!user) {
+                isNewUser = true;
+                const baseHandle = (normalizedEmail.split('@')[0] || 'operator')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9_]/g, '_')
+                    .slice(0, 18);
+                const candidateBase = baseHandle.length >= 3 ? baseHandle : `op_${baseHandle}`;
+                let username = candidateBase;
+                let suffixAttempt = 0;
+                while (await User.exists({ username })) {
+                    suffixAttempt += 1;
+                    username = `${candidateBase.slice(0, 22)}_${crypto.randomBytes(2).toString('hex')}`;
+                    if (suffixAttempt > 5) break;
+                }
+
+                const randomSecret = crypto.randomBytes(32).toString('hex');
+                const hashedPassword = await bcrypt.hash(randomSecret, 12);
+
+                user = await User.create({
+                    username,
+                    email: normalizedEmail,
+                    emailHash,
+                    password: hashedPassword,
+                    fullName: payload.name || username,
+                    avatar: typeof payload.picture === 'string' ? payload.picture : '',
+                    googleId: payload.sub,
+                    authProvider: 'google',
+                    role: 'user', // Least privilege: never auto-elevate
+                    status: 'active',
+                    emailVerified: true,
+                    emailVerifiedAt: new Date(),
+                    cyberPassSecret: crypto.randomBytes(24).toString('hex'),
+                    cyberPassEnabled: true,
+                    totpSecret: cyberPassService.base32Encode(crypto.randomBytes(10)),
+                    isTotpEnabled: true,
+                });
+
+                try {
+                    cyberPassBadge = await cyberPassService.generateUserPass(user);
+                } catch {}
+            } else {
+                let dirty = false;
+                if (!user.googleId) {
+                    user.googleId = payload.sub;
+                    dirty = true;
+                }
+                if (!user.avatar && typeof payload.picture === 'string') {
+                    user.avatar = payload.picture;
+                    dirty = true;
+                }
+                if (!user.emailVerified) {
+                    user.emailVerified = true;
+                    user.emailVerifiedAt = new Date();
+                    dirty = true;
+                }
+                if (dirty) {
+                    await user.save();
+                }
+            }
+
+            const sessionId = crypto.randomUUID();
+            try {
+                const sessionService = require('../services/sessionService');
+                await sessionService.createSession(user.id, sessionId, req.ip, req.get('User-Agent'));
+            } catch {}
+
+            const tokenPayload = { id: user.id, role: user.role, sessionId };
+            const accessToken = generateToken(tokenPayload);
+            const refreshToken = generateRefreshToken(tokenPayload);
+
+            res.cookie('token', accessToken, this._getCookieOptions(req, 15 * 60 * 1000, '/'));
+            res.cookie('refreshToken', refreshToken, this._getCookieOptions(req, 7 * 24 * 60 * 60 * 1000, '/api/auth/refresh'));
+
+            return res.status(isNewUser ? 201 : 200).json({
+                success: true,
+                authenticated: true,
+                isNewUser,
+                user: {
+                    id: user.id,
+                    username: user.username,
+                    email: user.email,
+                    fullName: user.fullName,
+                    role: user.role,
+                    status: user.status,
+                    avatar: user.avatar,
+                },
+                token: accessToken,
+                refreshToken,
+                cyberPassBadge,
+                redirectTo: user.role === 'admin' ? '/nexus-admin/dashboard' : '/dashboard',
+            });
+        } catch (err) {
+            return res.status(401).json({
+                success: false,
+                code: 'AUTH_GOOGLE_FAILED',
+                error: 'Invalid or expired Google Sign-In credential.'
+            });
         }
     };
 

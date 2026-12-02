@@ -58,7 +58,7 @@ function ToolGrid({
     <section aria-label="Security Tools Grid" className="w-full">
       <div
         role="list"
-        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full ${className}`}
+        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 w-full ${className}`}
       >
         {safeTools.map((tool, index) => {
           const stableKey = tool.id || `tool-${index}-${tool.name || 'unnamed'}`;

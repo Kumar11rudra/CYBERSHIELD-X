@@ -1,7 +1,7 @@
 {
   "name": "cybershield-x",
   "version": "63.5.0",
-  "description": "CyberShield X — Full-Stack Cybersecurity Threat Detection Platform",
+  "description": "CyberShield X — Cybersecurity Threat Detection & Intelligence Platform",
   "private": true,
   "scripts": {
     "install:all": "npm install && cd server && npm install && cd ../client && npm install",

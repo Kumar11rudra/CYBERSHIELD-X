@@ -1,6 +1,7 @@
 {
   "name": "cybershield-x-client",
   "version": "63.5.0",
+  "license": "MIT",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.0.0",

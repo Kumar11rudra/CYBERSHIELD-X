@@ -104,6 +104,16 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '', // base64 or external URL
     },
+    googleId: {
+      type: String,
+      sparse: true,
+      index: true,
+    },
+    authProvider: {
+      type: String,
+      enum: ['local', 'google', 'cyberpass'],
+      default: 'local',
+    },
     emailVerified: {
       type: Boolean,
       default: false,

@@ -45,7 +45,7 @@ const sections = [
     icon: '🔐',
     content: [
       'You are responsible for maintaining the confidentiality of your password and all activity under your account.',
-      'You must immediately notify us at security@YOUR-DOMAIN.com if you suspect unauthorized access to your account.',
+      'You must immediately notify us at official.cybershieldx@gmail.com if you suspect unauthorized access to your account.',
       'CyberShield X uses industry-standard security (bcrypt passwords, JWT tokens, 2FA) but cannot guarantee absolute security.',
       'You agree to use strong passwords and enable Two-Factor Authentication for maximum account security.',
     ],
@@ -55,9 +55,9 @@ const sections = [
     title: '5. API & Third-Party Services',
     icon: '🔌',
     content: [
-      'When you submit a target (URL, IP, domain, hash) for scanning, that data may be sent to third-party threat intelligence APIs including UrlEngine, UrlEngine, and CIRCL UrlEngine.',
+      'When you submit a target (URL, IP, domain, hash) for scanning, that data may be sent to third-party threat intelligence APIs including URLScan.io, VirusTotal, AbuseIPDB, Have I Been Pwned, and CIRCL Hashlookup.',
       'By using our scanning features, you consent to this data sharing for the purpose of threat analysis.',
-      'Our AI analysis features use Google Gemini AI. Security queries may be processed by Google\'s infrastructure.',
+      'Our AI analysis features use Google Gemini AI with Groq fallback. Security queries may be processed by their APIs without exposing account credentials.',
       'We are not responsible for the accuracy or availability of third-party threat intelligence data.',
     ],
   },
@@ -110,7 +110,7 @@ const sections = [
     content: [
       'These Terms are governed by the laws of India and shall be subject to the jurisdiction of courts in India.',
       'Any disputes arising under these Terms shall first be attempted through good-faith negotiation. If unresolved, disputes shall be settled through binding arbitration in accordance with Indian Arbitration laws.',
-      'For concerns or legal notices, contact us at: legal@YOUR-DOMAIN.com',
+      'For concerns or legal notices, contact us at: official.cybershieldx@gmail.com',
     ],
   },
 ];
@@ -131,7 +131,7 @@ export default function TermsOfServicePage() {
         </div>
         <h1 className="text-4xl font-display font-black text-white tracking-tight mb-3">Terms of Service</h1>
         <p className="text-cyber-muted font-mono text-xs uppercase tracking-[.3em]">
-          Effective: April 2026 · Version 2.0 · Binding Agreement
+          Effective: December 2026 · Version 2.1 · Binding Agreement
         </p>
         <p className="mt-4 text-sm text-cyber-text/70 leading-relaxed">
           Please read these Terms of Service carefully before using CyberShield X. By using our platform, you agree to these terms.
@@ -142,8 +142,8 @@ export default function TermsOfServicePage() {
             → Privacy Policy
           </Link>
           <span className="text-cyber-muted text-xs">|</span>
-          <a href="mailto:legal@YOUR-DOMAIN.com" className="text-xs font-mono text-cyber-muted hover:text-cyber-accent">
-            → legal@YOUR-DOMAIN.com
+          <a href="mailto:official.cybershieldx@gmail.com" className="text-xs font-mono text-cyber-muted hover:text-cyber-accent">
+            → official.cybershieldx@gmail.com
           </a>
         </div>
       </motion.div>
@@ -224,10 +224,10 @@ export default function TermsOfServicePage() {
         className="mt-10 p-6 rounded-2xl bg-white/5 border border-white/10 text-center"
       >
         <p className="text-[10px] font-mono text-cyber-muted uppercase tracking-widest">
-          Last Updated: April 2026 · CyberShield X v2.0 · Governed under Indian IT Act 2000
+          Last Updated: December 2026 · CyberShield X v2.1 · Governed under Indian IT Act 2000
         </p>
         <p className="text-[10px] font-mono text-cyber-muted mt-1">
-          Legal questions? Contact us at <span className="text-cyber-accent">legal@YOUR-DOMAIN.com</span>
+          Legal questions? Contact us at <span className="text-cyber-accent">official.cybershieldx@gmail.com</span>
         </p>
       </motion.div>
     </div>

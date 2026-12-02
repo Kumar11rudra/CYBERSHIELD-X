@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { authenticate } = require('../middleware/auth');
+const { authenticate, tryAuthenticate, requireAdmin } = require('../middleware/auth');
 const { authValidationRules, handleValidationErrors } = require('../utils/validators');
 
 // Dependency Injection Resolution
@@ -11,11 +11,12 @@ const { authController } = getAuthModule({ storageManager, eventPublisher, activ
 // Registration & Login
 router.post('/signup', authValidationRules.signup, handleValidationErrors, authController.register);
 router.post('/login', authValidationRules.login, handleValidationErrors, authController.login);
+router.post('/google', authController.googleAuth);
 router.post('/admin-login', authValidationRules.login, handleValidationErrors, authController.adminLogin);
 router.post('/cyberpass-login', authController.cyberpassLogin);
-router.post('/founder-setup', authController.founderSetup);
-router.get('/founder-totp-setup', authController.getFounderTotpSetup);
-router.get('/founder-cyberpass-badge', authController.getFounderBadge);
+router.post('/founder-setup', tryAuthenticate, authController.founderSetup);
+router.get('/founder-totp-setup', authenticate, requireAdmin, authController.getFounderTotpSetup);
+router.get('/founder-cyberpass-badge', authenticate, requireAdmin, authController.getFounderBadge);
 router.get('/cyberpass-badge', authenticate, authController.getUserBadge);
 router.post('/logout', authenticate, authController.logout);
 router.post('/refresh', authController.refresh);

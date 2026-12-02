@@ -240,6 +240,23 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const acceptGoogleSession = (authData) => {
+    const { token: newToken, refreshToken: newRefreshToken, user: newUser } = authData || {};
+    if (newToken) {
+      try {
+        localStorage.setItem('cybershield_token', newToken);
+        if (newRefreshToken) localStorage.setItem('cybershield_refresh_token', newRefreshToken);
+        localStorage.setItem('cybershield_auth_event', `login:${Date.now()}`);
+      } catch {}
+    }
+    setToken(newToken || null);
+    setUser(newUser || null);
+    setAuthState(newUser ? AUTH_STATE.AUTHENTICATED : AUTH_STATE.UNAUTHENTICATED);
+    setAuthError(null);
+    if (newUser) triggerWelcomeOnNextLanding();
+    return authData;
+  };
+
   const founderSetup = async (setupData) => {
     setAuthState(AUTH_STATE.AUTHENTICATING);
     try {
@@ -303,6 +320,7 @@ export const AuthProvider = ({ children }) => {
       login,
       adminLogin,
       cyberPassLogin,
+      acceptGoogleSession,
       founderSetup,
       signup,
       logout,
@@ -326,6 +344,7 @@ export const useAuth = () => {
       token: null,
       login: async () => {},
       cyberPassLogin: async () => {},
+      acceptGoogleSession: () => {},
       founderSetup: async () => {},
       signup: async () => {},
       logout: async () => {},

@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v63.5.4] - 2026-12-03
+### Zero-Trust Admin Endpoint Lock, Unified Sign-In/Google/Admin Portal, Compact Dashboard & SVG Face Fixes
+> **Closes unauthenticated Founder secret exposure, patches critical/high server CVEs, fixes CI workflow, cleans legal/license pages, and upgrades Auth & Dashboard UI.**
+
+- **Critical Security & License Hardening (`server/routes/auth.js`, `authController.js`, `cyberPassService.js`, `server/index.js`, `client/public/_headers`, `package.json`)**:
+  - Locked `GET /api/auth/founder-totp-setup` and `GET /api/auth/founder-cyberpass-badge` behind `authenticate + requireAdmin`.
+  - Removed hardcoded Founder passkey/signing secret fallbacks in production `CyberPassService` (`NODE_ENV === 'production'` fails closed unless `ADMIN_PASSKEY_SECRET` is configured).
+  - Hardened `_headers` CSP (removed wide-open `http:` in `connect-src`) and added `https://accounts.google.com` directives for Google Identity Services.
+  - Added `"license": "MIT"` in `client/package.json` and `server/package.json`, removed `"Full-Stack"` wording from root `package.json` & docs, and upgraded `nodemailer` + server production deps to clear critical/high advisories.
+- **Unified Sign-In, Admin Portal & Google Auth (`LoginPage.jsx`, `SignupPage.jsx`, `GoogleSignInButton.jsx`, `AuthShowcasePanel.jsx`, `BrandLogo.jsx`, `App.jsx`, `HomePage.jsx`)**:
+  - Merged Admin login into `/login` (`Sign In` | `CyberPass™` | `Admin Panel` tabs), redirected `/nexus-admin` -> `/login?tab=admin`, removed standalone `AdminLoginPage.jsx`, and removed the public `Admin Portal` footer link.
+  - Added real **Continue with Google** flow backed by `google-auth-library` verification on `POST /api/auth/google`.
+  - Expanded `BrandLogo.jsx` `viewBox` (`-14 -14 128 128`) with `overflow="visible"`, unique `useId()` SVG IDs, and pure circular glow / falling shields to eliminate square clipping corners.
+- **Dashboard Compact UI, Dropdown Arrow & SVG Faces (`DashboardPage.jsx`, `ToolGrid.jsx`, `CyberToolCard.jsx`, `AnimatedToolAvatar.jsx`)**:
+  - Fixed the domain `<select>` dropdown arrow (`appearance-none pr-9` + `<ChevronDown />`), tightened spacing & card sizing (`min-h-[225px]`, `2xl:grid-cols-5`), and redrew all 8 avatar SVG faces cleanly.
+- **Legal Pages & CI Fixes (`TermsOfServicePage.jsx`, `PrivacyPolicyPage.jsx`, `CookiePolicyPage.jsx`, `AcceptableUsePolicyPage.jsx`, `SecurityInformationPage.jsx`, `.github/workflows/main.yml`, `seo_and_repository_standards.test.js`, `phase80_step3/9`)**:
+  - Replaced `@YOUR-DOMAIN.com` and `UrlEngine` placeholders, fixed `SameSite` cookie documentation, removed `dangerouslySetInnerHTML`, added MongoDB 7 + JWT test env vars to `.github/workflows/main.yml`, and fixed OpenSSL temp-key compatibility.
+
 ## [v63.5.3] - 2026-12-03
 ### Zero-Trust Homepage Tool Gate, `100+` Global Unification & Dashboard Available/Coming Soon Filter
 > **Closes unauthenticated tool discovery bypasses, fixes Homepage stats animation, implements Option B Dashboard status filtering, and unifies all public/AI/GitHub counts to `100+`.**

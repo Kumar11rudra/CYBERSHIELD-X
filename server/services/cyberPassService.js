@@ -47,8 +47,14 @@ function base32Decode(input) {
  */
 class CyberPassService {
   constructor() {
-    this.signingKey = process.env.CYBERPASS_SIGNING_KEY || process.env.JWT_SECRET || 'csx-cyberpass-master-hmac-key-2026';
-    this.founderPasskeySecret = process.env.ADMIN_PASSKEY_SECRET || 'CSX-FOUNDER-MASTER-PASSKEY-ANIL-KUMAR-2026';
+    const isProd = process.env.NODE_ENV === 'production';
+    this.signingKey =
+      process.env.CYBERPASS_SIGNING_KEY ||
+      process.env.JWT_SECRET ||
+      (isProd ? null : 'csx-dev-ephemeral-cyberpass-signing-key');
+    this.founderPasskeySecret =
+      process.env.ADMIN_PASSKEY_SECRET ||
+      (isProd ? null : 'csx-dev-ephemeral-founder-passkey');
   }
 
   /**
@@ -66,6 +72,9 @@ class CyberPassService {
    * Compute timing-safe HMAC-SHA256 signature
    */
   _sign(data) {
+    if (!this.signingKey) {
+      throw new Error('CYBERPASS_SIGNING_KEY is not configured');
+    }
     return crypto.createHmac('sha256', this.signingKey).update(data).digest('hex');
   }
 
@@ -128,6 +137,9 @@ class CyberPassService {
     if (process.env.ADMIN_TOTP_SECRET) {
       return process.env.ADMIN_TOTP_SECRET.toUpperCase().replace(/[^A-Z2-7]/g, '');
     }
+    if (!this.founderPasskeySecret) {
+      return null;
+    }
     const hash = crypto.createHash('sha256').update(`totp:${this.founderPasskeySecret}`).digest();
     return base32Encode(hash.subarray(0, 10)); // Exactly 16 base32 characters
   }
@@ -137,6 +149,9 @@ class CyberPassService {
    */
   async getFounderTotpSetup() {
     const secret = this.getFounderTotpSecret();
+    if (!secret) {
+      throw new Error('ADMIN_TOTP_SECRET / ADMIN_PASSKEY_SECRET not configured');
+    }
     const uri = `otpauth://totp/CyberShieldX:AnilKumar?secret=${secret}&issuer=CyberShieldX&algorithm=SHA1&digits=6&period=30`;
     const qrDataUrl = await qrcode.toDataURL(uri, {
       errorCorrectionLevel: 'M',
@@ -160,6 +175,9 @@ class CyberPassService {
    * Generate Master Founder CyberPass Payload & QR
    */
   async generateFounderPass() {
+    if (!this.founderPasskeySecret || !this.signingKey) {
+      throw new Error('ADMIN_PASSKEY_SECRET is not configured on this server');
+    }
     const founderIdentity = 'anil-kumar';
     const sig = this._sign(`founder:${founderIdentity}:admin:${this.founderPasskeySecret}`);
     const totpSecret = this.getFounderTotpSecret();
@@ -258,7 +276,7 @@ class CyberPassService {
     // 1. Google Authenticator 6-digit rolling code check
     if (/^\d{6}$/.test(trimmed)) {
       const founderTotp = this.getFounderTotpSecret();
-      if (this.verifyTotpCode(founderTotp, trimmed)) {
+      if (founderTotp && this.verifyTotpCode(founderTotp, trimmed)) {
         return {
           valid: true,
           role: 'admin',
@@ -272,7 +290,7 @@ class CyberPassService {
     }
 
     // 2. Direct check against Founder Master Key
-    if (this._safeCompare(trimmed, this.founderPasskeySecret)) {
+    if (this.founderPasskeySecret && this._safeCompare(trimmed, this.founderPasskeySecret)) {
       return {
         valid: true,
         role: 'admin',
@@ -286,9 +304,9 @@ class CyberPassService {
     // 3. Try JSON payload parse (Scanned QR or Dropzone Image decoded string)
     try {
       const data = JSON.parse(trimmed);
-      if (data && data.csx === 'CYBERPASS') {
+      if (data && data.csx === 'CYBERPASS' && this.signingKey) {
         // Verify Founder Admin Passkey
-        if (data.role === 'admin') {
+        if (data.role === 'admin' && this.founderPasskeySecret) {
           const expectedSig = this._sign(`founder:${data.u}:admin:${this.founderPasskeySecret}`);
           if (this._safeCompare(data.sig, expectedSig) && this._safeCompare(data.k, this.founderPasskeySecret)) {
             return {

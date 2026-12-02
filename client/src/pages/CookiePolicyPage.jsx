@@ -2,38 +2,47 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
+function renderBoldSegments(text) {
+  return text.split(/(\*\*.*?\*\*)/g).map((part, idx) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={idx} className="text-white">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}
+
 const sections = [
   {
     id: 'what-are-cookies',
     title: '1. What Are Cookies',
     icon: '🍪',
     content: [
-      'Cookies are small text files stored on your device (computer, tablet, or mobile) when you visit websites. They are widely used to make websites work, or work more efficiently, as well as to provide reporting information.',
-      'We use both session cookies (which expire once you close your web browser) and persistent cookies (which stay on your device for a set period or until you delete them) to deliver a seamless cyber defense interface.',
-      'Legal Note: This document serves as informational policy. It is strongly recommended to have all platform policies reviewed by professional legal counsel prior to formal business production.'
-    ]
+      'Cookies are small text files stored on your browser when you visit websites to preserve authenticated sessions, preferences, and security protections.',
+      'We use strictly necessary session and refresh cookies alongside explicit preference consent stored locally in your browser.',
+    ],
   },
   {
     id: 'how-we-use-them',
     title: '2. How We Use Cookies',
     icon: '⚙️',
     content: [
-      '**Essential / Operational**: These cookies are critical to authenticate users, manage sessions, prevent cross-site request forgery (CSRF), and maintain access controls.',
-      '**Preferences**: We store your selected preferences (such as language, light/dark mode theme, and dashboard layout settings) so you do not have to reset them on each visit.',
-      '**Security Diagnostics**: Temporary session identifiers allow us to monitor brute-force access attempts, detect session hijacking indicators, and manage rate-limiting thresholds.',
-      '**Analytics**: We do NOT use invasive tracking cookies. We track basic performance metrics and load latency locally to optimize our server performance.'
-    ]
+      '**Essential / Operational**: Authentication JWT cookies (`httpOnly`, `Secure`) manage your signed-in operator session, refresh lifecycle, and rate-limit security checks.',
+      '**Preferences**: Local storage saves your selected language, theme mode, and cookie consent choice without tracking across external sites.',
+      '**Analytics**: We do NOT deploy third-party advertising trackers or cross-site ad profiling pixels.',
+    ],
   },
   {
     id: 'managing-cookies',
     title: '3. Managing Your Choices',
     icon: '🛠️',
     content: [
-      'You can control and manage cookies in various ways. Removing or blocking cookies may impact your user experience and parts of this platform (such as active sessions) may no longer be fully accessible.',
-      '**Browser Controls**: Most browsers allow you to view, manage, delete, and block cookies for websites. You can find instructions in your browser\'s help documentation.',
-      '**Theme & Context**: Clearing your local browser storage will reset your selected dashboard layouts and dark-mode preferences to system defaults.'
-    ]
-  }
+      'You can clear or block cookies through your browser settings at any time; however, disabling essential authentication cookies prevents signing into protected security tools.',
+      '**Questions**: Contact our privacy and security team at **official.cybershieldx@gmail.com** for assistance.',
+    ],
+  },
 ];
 
 export default function CookiePolicyPage() {
@@ -52,10 +61,10 @@ export default function CookiePolicyPage() {
         </div>
         <h1 className="text-4xl font-display font-black text-white tracking-tight mb-3">COOKIE POLICY</h1>
         <p className="text-cyber-muted text-xs uppercase tracking-[.3em] mb-4">
-          Effective: August 2026 · Version 1.0 · Transparency Report
+          Effective: December 2026 · Version 2.0 · Transparency Report
         </p>
         <p className="text-sm text-cyber-text/70 leading-relaxed">
-          This Cookie Policy explains how CyberShield X uses cookies and similar technologies to recognize you when you visit our threat intelligence dashboard.
+          This Cookie Policy explains how CyberShield X uses essential authentication cookies and local browser preferences safely.
         </p>
         <div className="mt-4 flex gap-3 flex-wrap">
           <Link to="/privacy" className="text-xs text-cyber-accent hover:underline">→ Privacy Policy</Link>
@@ -67,16 +76,17 @@ export default function CookiePolicyPage() {
       <div className="space-y-4">
         {sections.map((sec) => (
           <div key={sec.id} className="border border-[#224466]/40 bg-[#070f21]/70 rounded-xl overflow-hidden">
-            <div
+            <button
+              type="button"
               onClick={() => setExpandedSection(expandedSection === sec.id ? null : sec.id)}
-              className="p-5 flex items-center justify-between cursor-pointer hover:bg-white/[0.01] transition-all"
+              className="w-full p-5 flex items-center justify-between cursor-pointer hover:bg-white/[0.01] transition-all text-left"
             >
               <div className="flex items-center gap-3">
                 <span className="text-xl">{sec.icon}</span>
                 <span className="text-sm font-bold text-white uppercase tracking-wider">{sec.title}</span>
               </div>
               <span className="text-cyber-muted text-xs">{expandedSection === sec.id ? '▲' : '▼'}</span>
-            </div>
+            </button>
 
             <AnimatePresence>
               {expandedSection === sec.id && (
@@ -88,7 +98,7 @@ export default function CookiePolicyPage() {
                 >
                   <div className="p-5 bg-black/30 border-t border-[#224466]/20 space-y-4 text-xs leading-relaxed text-gray-300">
                     {sec.content.map((p, idx) => (
-                      <p key={idx} dangerouslySetInnerHTML={{ __html: p.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>') }} />
+                      <p key={idx}>{renderBoldSegments(p)}</p>
                     ))}
                   </div>
                 </motion.div>

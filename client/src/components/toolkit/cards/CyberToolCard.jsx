@@ -84,7 +84,7 @@ function CyberToolCard({
       tabIndex={0}
       role="article"
       aria-label={`${toolName} - External Tool Discovery Card`}
-      className={`group relative flex flex-col justify-between rounded-3xl p-5 sm:p-6 w-full h-full min-h-[310px] select-none cursor-pointer transition-all duration-200 overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${className}`}
+      className={`group relative flex flex-col justify-between rounded-2xl p-4 w-full h-full min-h-[225px] select-none cursor-pointer transition-all duration-200 overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${className}`}
       style={{
         backgroundColor: theme.pastelBg || '#eff6ff',
         borderColor: theme.pastelBorder || '#bfdbfe',
@@ -102,11 +102,11 @@ function CyberToolCard({
       }
       transition={{ duration: 0.2, ease: 'easeOut' }}
     >
-      {/* ── Top Row: Category Pill & High Demand / Trending Badge (Left) & Expressive 3D Avatar (Right) ── */}
-      <div className="flex items-start justify-between gap-2 mb-3 w-full">
-        <div className="flex flex-wrap items-center gap-1.5 max-w-[calc(100%-60px)] shrink">
+      {/* ── Top Row: Category Pill & High Demand / Trending Badge (Left) & Expressive Avatar (Right) ── */}
+      <div className="flex items-start justify-between gap-2 mb-2 w-full">
+        <div className="flex flex-wrap items-center gap-1 max-w-[calc(100%-48px)] shrink">
           <span
-            className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold tracking-wider uppercase truncate shadow-xs shrink"
+            className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold tracking-wider uppercase truncate shadow-xs shrink"
             style={{
               backgroundColor: theme.pastelPillBg || '#dbeafe',
               color: theme.pastelPillText || '#1d4ed8',
@@ -118,67 +118,67 @@ function CyberToolCard({
           {(safeTool.isHighDemand || safeTool.badge === 'HIGH DEMAND') && (
             <span
               data-testid="high-demand-badge"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase text-amber-950 bg-amber-300/90 border border-amber-500/40"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-black tracking-wider uppercase text-amber-950 bg-amber-300/90 border border-amber-500/40"
               title="High Demand Security Tool"
             >
-              <Flame size={10} strokeWidth={2.3} className="shrink-0" />
+              <Flame size={9} strokeWidth={2.3} className="shrink-0" />
               <span>High Demand</span>
             </span>
           )}
           {(safeTool.isTrending || safeTool.badge === 'TRENDING') && (
             <span
               data-testid="trending-badge"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase text-cyan-950 bg-cyan-300/90 border border-cyan-500/40"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-black tracking-wider uppercase text-cyan-950 bg-cyan-300/90 border border-cyan-500/40"
               title="Trending Security Tool"
             >
-              <Zap size={10} strokeWidth={2.3} className="shrink-0" />
+              <Zap size={9} strokeWidth={2.3} className="shrink-0" />
               <span>Trending</span>
             </span>
           )}
         </div>
 
-        {/* Top-Right 3D Character Avatar matching design reference */}
+        {/* Top-Right Avatar matching compact dashboard grid */}
         <div className="shrink-0 -mt-1 -mr-1">
           <AnimatedToolAvatar
             archetype={avatarArchetype}
             accent={theme.accent}
-            size={52}
+            size={42}
           />
         </div>
       </div>
 
       {/* ── Tool Identity & Description ── */}
-      <div className="flex-1 flex flex-col justify-start text-left mb-3 overflow-hidden">
+      <div className="flex-1 flex flex-col justify-start text-left mb-2 overflow-hidden">
         <h3
-          className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-snug line-clamp-2 break-words mb-1.5"
+          className="text-sm sm:text-[15px] font-extrabold text-slate-900 tracking-tight leading-snug line-clamp-1 break-words mb-1"
           title={toolName}
         >
           {toolName}
         </h3>
-        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed font-normal break-words">
+        <p className="text-[11px] text-slate-600 line-clamp-2 leading-snug font-normal break-words">
           {toolDesc}
         </p>
       </div>
 
       {/* ── Metadata Row: External Tool Count & Login Indicator ── */}
-      <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-medium text-slate-700 mb-3 pt-2 border-t border-slate-900/5">
+      <div className="flex items-center justify-between gap-2 text-[10px] font-medium text-slate-700 mb-2 pt-1.5 border-t border-slate-900/5">
         <span
           data-testid="external-badge"
-          className="inline-flex items-center gap-1.5 shrink-0 truncate"
+          className="inline-flex items-center gap-1 shrink-0 truncate"
         >
-          <Link2 size={13} className="text-slate-600 shrink-0" />
+          <Link2 size={11} className="text-slate-600 shrink-0" />
           <span>{isOnline ? 'External Service' : (repoUrl ? 'External: Repo Available' : 'External: Coming Soon')}</span>
         </span>
 
         <span className="inline-flex items-center gap-1 shrink-0 text-slate-600 truncate">
           {requiresLogin ? (
             <>
-              <AlertCircle size={13} className="text-amber-600 shrink-0" />
+              <AlertCircle size={11} className="text-amber-600 shrink-0" />
               <span>Requires login</span>
             </>
           ) : (
             <>
-              <ShieldCheck size={13} className="text-emerald-600 shrink-0" />
+              <ShieldCheck size={11} className="text-emerald-600 shrink-0" />
               <span>No login</span>
             </>
           )}
@@ -186,7 +186,7 @@ function CyberToolCard({
       </div>
 
       {/* ── Horizontal Progress / Accent Bar ── */}
-      <div className="w-full h-1.5 rounded-full bg-slate-900/10 overflow-hidden mb-3.5">
+      <div className="w-full h-1 rounded-full bg-slate-900/10 overflow-hidden mb-2.5">
         <div
           className="h-full rounded-full transition-all duration-300"
           style={{
@@ -197,12 +197,12 @@ function CyberToolCard({
       </div>
 
       {/* ── Action Row: Truthful Policy Representation ── */}
-      <div className="pt-1 w-full mt-auto">
+      <div className="pt-0.5 w-full mt-auto">
         <button
           type="button"
           onClick={handleActionClick}
           aria-label={`View alternatives for ${toolName}`}
-          className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white shadow-xs transition-all duration-150 hover:opacity-95 active:scale-[0.98] flex items-center justify-center gap-2 group/btn cursor-pointer"
+          className="w-full py-2 px-3 rounded-xl text-[11px] font-bold text-white shadow-xs transition-all duration-150 hover:opacity-95 active:scale-[0.98] flex items-center justify-center gap-1.5 group/btn cursor-pointer"
           style={{
             backgroundColor: isOnline ? (theme.btnColor || theme.accent) : '#475569',
           }}

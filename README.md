@@ -17,7 +17,7 @@
   <a href="https://www.cybershieldx.in/terminal"><img src="https://img.shields.io/badge/CyberSOC%20Terminal-Host%20Native%20Online-00bfff?style=for-the-badge&logo=gnubash&logoColor=white" alt="Terminal" /></a>
   <br/>
   <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/CyberBot%20AI-Dual--Model%20Resilient-cyan?style=for-the-badge&logo=google&logoColor=white" alt="CyberBot AI" /></a>
-  <a href="#testing"><img src="https://img.shields.io/badge/Tests-157%2F157%20PASS%20(100%25)-00ff88?style=for-the-badge&logo=jest&logoColor=white" alt="Tests" /></a>
+  <a href="#testing"><img src="https://img.shields.io/badge/Security-Zero--Trust%20Verified-00ff88?style=for-the-badge&logo=shield&logoColor=white" alt="Zero-Trust Verified" /></a>
   <a href="https://search.google.com/search-console"><img src="https://img.shields.io/badge/Google%20Search%20Console-Verified-4285F4?style=for-the-badge&logo=google" alt="Google Search Console Verified" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License" /></a>
 </p>
@@ -37,7 +37,7 @@
 
 ## ⚡ Executive Summary
 
-**CyberShield X** is a production-grade, enterprise cybersecurity operations platform engineered for Security Operations Centers (SOC), Red/Blue Teams, DevSecOps professionals, and security researchers.
+**CyberShield X** is an enterprise cybersecurity platform and threat intelligence website engineered for Security Operations Centers (SOC), Red/Blue Teams, DevSecOps professionals, and security researchers.
 
 Modern security workflows suffer from severe tool fragmentation: analysts are forced to juggle dozens of separate websites, CLI utilities, cloud consoles, and threat advisories. CyberShield X solves this by aggregating **100+ security tools across 24 domains**, an interactive **subprocess-sandboxed CyberSOC Terminal**, real-time **CISA Known Exploited Vulnerabilities (KEV) live streaming**, a resilient **dual-model AI Security Copilot (Google Gemini 2.5 Flash + Groq Qwen 27B)**, and a **multi-cloud event normalization fabric** into a unified, zero-trust cyber command center.
 
@@ -100,16 +100,14 @@ A standalone, high-octane command-line workstation embedded directly in the brow
 * **Automated Groq Fallback**: If Gemini encounters rate limits (HTTP 429) or transient spikes (HTTP 503), the orchestrator automatically cascades to **Groq Cloud (Qwen 27B)** in under 400ms.
 * **Zero Leakage Security**: API keys, internal routes, and database models are permanently stripped from client responses.
 
-### 4. 🎨 Phase 88 Living Cyber Experience
-* **Dashboard RGB Typewriter**: Character-by-character streaming animation for `"Powerful Tools for a Safer Digital World"` with smooth chromatic RGB flowing light spectrum on `"Safer Digital World"`.
-* **Google Gemini-Style Full-Pill Search Bar**: Circular full-pill design (`rounded-full`) with continuous multicolor animated border (`@keyframes geminiBorderShift`), keyboard quick-focus (`/`), and ambient cyber back-glow.
-* **Living Homepage Brand**: Breathing neon glow on `"SHIELD"` and pulsing holographic emerald-cyan badge on `"X"`.
+### 4. 🎨 Compact Cyber Workspace & Clean Vector Design
+* **Compact 100%-Zoom Tool Grid (`DashboardPage.jsx`)**: High-density 4-column / 5-column (`2xl`) responsive tool cards with redesigned SVG archetypes (`AnimatedToolAvatar.jsx`), clean custom dropdown arrows, and single-accent cyan focus rings.
+* **Unified Sign-In & Admin Portal (`/login`, `/signup`)**: Integrated **Sign In** (with **Continue with Google OIDC**), **CyberPass™**, and **Admin Panel** tabs inside `/login` (`/nexus-admin` redirects to `/login?tab=admin`, while `/nexus-admin/dashboard` requires Admin RBAC), framed by square-free glowing shield branding.
 
-### 5. 🔐 Multi-Tier Zero-Trust Authentication
-* **Universal 3-Way Login**: Seamless authentication via **Username**, **Email**, or **Phone Number**.
-* **Google Authenticator TOTP (RFC 6238)**: Standard 6-digit rolling codes with ±30s clock drift tolerance.
-* **CyberPass™ Passkey**: Zero-password cryptographic authentication derived from HMAC-SHA256 tokens.
-* **Dual-Token JWT**: 15-minute cryptographically signed access tokens + 7-day refresh tokens with instant server-side revocation.
+### 5. 🔐 Zero-Trust Multi-Tier Authentication
+* **Universal 3-Way Login + Google Sign-In**: Seamless authentication via **Username**, **Email**, **Phone Number**, or **Google OAuth (`POST /api/auth/google`)** verified via `google-auth-library`.
+* **Google Authenticator TOTP (RFC 6238) & CyberPass™**: Rolling 6-digit codes and HMAC-SHA256 passkey clearance; Founder setup/badge APIs (`/api/auth/founder-totp-setup`, `/api/auth/founder-cyberpass-badge`) strictly require `authenticate + requireAdmin`, with fail-closed `ADMIN_PASSKEY_SECRET` handling in production.
+* **Dual-Token JWT**: 15-minute cryptographically signed access tokens + 7-day refresh tokens delivered in `httpOnly` Secure cookies with server-side session revocation.
 
 ### 6. ☁️ Multi-Cloud Telemetry & SOAR Dispatch (Phases 80–81)
 * **Cloud Telemetry Normalization**: Normalized log ingestion pipeline supporting **AWS CloudTrail**, **Google Cloud Audit**, and **Azure Activity Logs**.
@@ -296,32 +294,32 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 | `ADMIN_EMAIL` | Server | Optional | Default admin email for database seeding |
 | `ADMIN_USERNAME` | Server | Optional | Default admin username for database seeding |
 | `ADMIN_PASSWORD` | Server | Optional | Default admin password for local development seed |
+| `GOOGLE_CLIENT_ID` | Server | Optional | Google OAuth 2.0 Client ID for `POST /api/auth/google` ID-token verification |
+| `ADMIN_PASSKEY_SECRET` | Server | Prod Req | Founder Master Passkey secret (fails closed in production if unset) |
+| `CYBERPASS_SIGNING_KEY` | Server | Optional | Dedicated HMAC-SHA256 key for CyberPass™ badges (defaults to `JWT_SECRET`) |
 | `REACT_APP_API_URL` | Client | Optional | Custom backend API base URL (defaults to production backend) |
+| `REACT_APP_GOOGLE_CLIENT_ID` | Client | Optional | Google Identity Services Client ID for Continue with Google UI |
 
 ---
 
 <a id="testing"></a>
 ## 🧪 Testing & Verification
 
-All quality gates are 100% green across frontend and backend suites:
+Run the verified frontend and backend test suites locally or in CI (`.github/workflows/main.yml` with MongoDB 7 service):
 
 ```bash
-# ─── 1. Run Complete Client Test Battery (18 Suites, 157 Tests) ───────────
-CI=true npm --prefix client test -- --watchAll=false
+# ─── 1. Run Complete Client Test Suite (19 Suites) ────────────────────────
+CI=true npm --prefix client test -- --watchAll=false --runInBand
 
-# ─── 2. Compile Production Frontend Bundle (Zero Warnings as Errors) ──────
-npm --prefix client run build
+# ─── 2. Compile Production Frontend Bundle ────────────────────────────────
+CI=true npm --prefix client run build
 
-# ─── 3. Run Server Core Test Suites ──────────────────────────────────────
-npm --prefix server test -- tests/canonical_125_tool_registry.test.js tests/cyberpass_authentication.test.js tests/threatFeed.test.js
+# ─── 3. Run Server Security, SEO & Core Suites ────────────────────────────
+cd server && NODE_ENV=test npx jest tests/zero_trust_auth_hardening.test.js tests/seo_and_repository_standards.test.js tests/canonical_125_tool_registry.test.js tests/cyberpass_authentication.test.js tests/threatFeed.test.js --forceExit
 
 # ─── 4. Run Automated Production Release Verification ────────────────────
 npm run verify:release
 ```
-
-* **Client Test Pass Rate**: `157 / 157 tests (100% PASS across all 18 suites)`
-* **Production Build**: `Exit Code 0` (Clean bundle, zero circular dependencies)
-* **Release Verification**: `READY_FOR_RELEASE` (Exit Code 0)
 
 ---
 
@@ -332,16 +330,16 @@ npm run verify:release
 | Method | Endpoint | Description | Access Tier |
 | :---: | :--- | :--- | :---: |
 | `GET` | `/health` | Real-time platform and database health telemetry | Public |
-| `POST` | `/api/auth/register` | Register a new operator account | Public |
-| `POST` | `/api/auth/login` | Universal 3-way login (returns JWT pair) | Public |
-| `POST` | `/api/auth/cyberpass/login` | Cryptographic passkey / QR badge authentication | Public |
+| `POST` | `/api/auth/signup` | Register a new operator account | Public |
+| `POST` | `/api/auth/login` | Universal 3-way login (returns JWT cookies & payload) | Public |
+| `POST` | `/api/auth/google` | Verify Google ID Token and sign in / provision user | Public |
+| `POST` | `/api/auth/cyberpass-login` | Cryptographic passkey / QR badge / TOTP authentication | Public |
 | `POST` | `/api/auth/refresh` | Issue fresh 15-minute access token | Refresh Token |
+| `GET` | `/api/auth/founder-totp-setup` | Retrieve Founder TOTP setup details | Admin RBAC |
+| `GET` | `/api/auth/founder-cyberpass-badge` | Retrieve Founder CyberPass master badge | Admin RBAC |
 | `GET` | `/api/threat-feed` | Live CISA Known Exploited Vulnerabilities feed (15m cached) | Public |
-| `POST` | `/api/chatbot/chat` | Dual-Model AI Security Copilot query | Public / JWT |
 | `POST` | `/api/terminal/execute` | Execute allowlisted diagnostic binary in sandbox | JWT + Role |
 | `POST` | `/api/terminal/cancel` | Emergency abort signal for running terminal command | JWT + Role |
-| `GET` | `/api/observability/health` | Comprehensive multi-subsystem reliability snapshot | Admin |
-| `POST` | `/api/cloud-ingestion/aws/cloudtrail` | Ingest and normalize AWS CloudTrail audit events | API Key |
 
 ---
 

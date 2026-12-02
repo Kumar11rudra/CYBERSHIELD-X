@@ -17,16 +17,16 @@
 - **Interactive Terminal**: [https://www.cybershieldx.in/terminal](https://www.cybershieldx.in/terminal)
 
 ## Architecture
-CyberShield X is a full-stack, enterprise-grade cybersecurity threat detection and interactive security operations center (CyberSOC) platform.
+CyberShield X is an enterprise-grade cybersecurity threat detection, threat intelligence, and interactive security operations center (CyberSOC) platform.
 - **Frontend**: Single-page application built on React 18, React Router v6, Tailwind CSS, and Framer Motion. Deployed to Cloudflare Pages edge CDN. Features responsive 4-column pastel tool grid, single-canvas 0/1 binary matrix rain on Homepage & Dashboard, real-data CISA KEV threat ticker, and clean top-header navigation decoupled from legacy sidebars.
 - **Backend**: Node.js and Express RESTful API with Socket.IO real-time event streaming. Deployed to Render web service. Features robust multi-tenant organization isolation (`req.organizationId`), JWT authentication with database-backed session revocation, and security middleware (Helmet, CORS, rate limiting).
 - **Data Fabric & Storage**: MongoDB database storing user accounts, audit trails, scan histories, case management records, and cloud telemetry events.
 - **Network & Host Security**: Defense-in-depth SSRF protection engine with DNS resolution checks, strict binary allowlisting, process spawning with `shell: false`, and 10-second kill timers.
 
 ## Major Capabilities
-- **111 Canonical Security Tools**: Exhaustive operations coverage across 24 cybersecurity archetypes (Recon, DNS, Web, Vulnerability, Threat Intel, OSINT, Cloud, Identity, Mobile, Containers, DevSecOps, Forensics, Wireless, etc.).
+- **100+ Security Tools**: Operations coverage across 24 cybersecurity domains (Recon, DNS, Web, Vulnerability, Threat Intel, OSINT, Cloud, Identity, Mobile, Containers, DevSecOps, Forensics, Wireless, etc.).
 - **24 Operational Categories**: Managed via `toolConfig.js`.
-- **111 Approved External Alternatives**: 1-to-1 parity mapping in `externalAlternatives.js` (41 ONLINE with "External Website ↗", 70 COMING_SOON) with secure modal routing (`ExternalAlternativesModal.jsx`) and zero credential forwarding.
+- **External Alternatives & Status Filtering**: 1-to-1 curated mappings in `externalAlternatives.js` with `Available` (55+) / `Coming Soon` filtering, `External Website ↗` modal routing (`ExternalAlternativesModal.jsx`), and zero credential forwarding.
 - **Real-Data Threat Streaming**: Official CISA KEV catalog streaming live CVE exploits to the top alert ticker via an Express proxy with 15-minute caching.
 - **Centralized Native Terminal Workstation**: Dedicated `/terminal` console executing allowlisted host CLI utilities (`nmap`, `dig`, `whois`, `curl`, `openssl`, `ping`, `traceroute`, `host`, `nslookup`) with ANSI output formatting.
 - **AI Security Copilot**: Context-aware security intelligence powered by Google Gemini 2.5 Flash, equipped with adversarial prompt injection defenses and read-only advisory suggestions.
@@ -48,7 +48,7 @@ Permanent engineering documentation is organized under a strict truth hierarchy:
   ```bash
   npm run install:all
   ```
-- **Start Local Full-Stack Environment**:
+- **Start Local Development Environment**:
   ```bash
   npm run dev
   ```

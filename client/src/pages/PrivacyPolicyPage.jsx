@@ -95,18 +95,18 @@ const sections = [
       '**Right to Object**: Opt out of non-essential data processing (e.g., disable email alerts).',
       '**Right to Restriction**: Request temporary suspension of processing while disputes are resolved.',
     ],
-    note: 'To exercise any of these rights, use the account settings or contact us at privacy@YOUR-DOMAIN.com',
+    note: 'To exercise any of these rights, use the account settings or contact us at official.cybershieldx@gmail.com',
   },
   {
     id: 'third-party',
     title: '7. Third-Party Services',
     icon: '🌐',
     items: [
-      { label: 'UrlEngine', value: 'Threat intelligence scanning — submitted targets are sent to their API' },
-      { label: 'UrlEngine', value: 'IP reputation — submitted IPs are checked against their database' },
-      { label: 'Google Gemini AI', value: 'AI-powered analysis — query context is processed by Google\'s AI' },
+      { label: 'URLScan.io / VirusTotal', value: 'Threat intelligence scanning — submitted URLs and targets are sent to their API' },
+      { label: 'AbuseIPDB', value: 'IP reputation — submitted IPs are checked against abuse reports' },
+      { label: 'Google Gemini AI / Groq', value: 'AI-powered analysis — query context is processed without account credentials' },
       { label: 'ip-api.com', value: 'Geographic location lookup for scanned targets (not your personal IP)' },
-      { label: 'CIRCL UrlEngine', value: 'File hash reputation — hash values are sent to CIRCL\'s public API' },
+      { label: 'CIRCL Hashlookup', value: 'File hash reputation — hash values are sent to CIRCL\'s public API' },
     ],
     note: 'We only share the minimum data necessary with each provider. We do not share account credentials or personal identity data with third parties.',
   },
@@ -115,8 +115,8 @@ const sections = [
     title: '8. Cookies & Local Storage',
     icon: '🍪',
     content: [
-      '**Authentication Cookie** (HttpOnly, Secure, SameSite=Strict): Stores your session token. Required for login functionality. Cannot be accessed by JavaScript — protects against XSS.',
-      '**Refresh Token Cookie** (HttpOnly, path-restricted): Used for silent session renewal. Automatically expires in 7 days.',
+      '**Authentication Cookie** (HttpOnly, Secure, SameSite=None in production cross-origin API / SameSite=Lax in local dev): Stores your session token. Cannot be accessed by JavaScript, reducing XSS token theft.',
+      '**Refresh Token Cookie** (HttpOnly, Secure, path-restricted to /api/auth/refresh): Used for silent session renewal with server-side revocation support. Automatically expires in 7 days.',
       '**Language Preference** (localStorage): Stores your selected language. Not transmitted to our servers.',
       '**Theme Preference** (localStorage): Stores UI color preferences. Not transmitted to our servers.',
     ],
@@ -128,7 +128,7 @@ const sections = [
     icon: '👶',
     content: [
       'CyberShield X is intended for users aged 16 and above. We do not knowingly collect personal data from children under the age of 16.',
-      'If you believe a child has registered on our platform, please contact us immediately at privacy@YOUR-DOMAIN.com and we will delete the account.',
+      'If you believe a child has registered on our platform, please contact us immediately at official.cybershieldx@gmail.com and we will delete the account.',
     ],
   },
   {
@@ -137,8 +137,8 @@ const sections = [
     icon: '📧',
     content: [
       'For privacy concerns, data requests, or to report a data breach:',
-      'Email: privacy@YOUR-DOMAIN.com',
-      'Grievance Officer (India): grievance@YOUR-DOMAIN.com',
+      'Email: official.cybershieldx@gmail.com',
+      'Grievance Officer (India): official.cybershieldx@gmail.com',
       'Response Time: Within 72 hours for standard requests, 24 hours for breach notifications.',
     ],
   },
@@ -160,7 +160,7 @@ export default function PrivacyPolicyPage() {
         </div>
         <h1 className="text-4xl font-display font-black text-white tracking-tight mb-3">Privacy Policy</h1>
         <p className="text-cyber-muted font-mono text-xs uppercase tracking-[.3em]">
-          Effective: April 2026 · Version 2.0 · GDPR + Indian DPDP Compliant
+          Effective: December 2026 · Version 2.1 · GDPR + Indian DPDP Compliant
         </p>
         <p className="mt-4 text-sm text-cyber-text/70 leading-relaxed">
           This Privacy Policy explains how CyberShield X collects, uses, stores, and protects your personal information.
@@ -261,10 +261,10 @@ export default function PrivacyPolicyPage() {
         className="mt-10 p-6 rounded-2xl bg-white/5 border border-white/10 text-center"
       >
         <p className="text-[10px] font-mono text-cyber-muted uppercase tracking-widest">
-          Last Updated: April 2026 · CyberShield X v2.0 · Governed under Indian IT Act 2000 & DPDP Act 2023
+          Last Updated: December 2026 · CyberShield X v2.1 · Governed under Indian IT Act 2000 & DPDP Act 2023
         </p>
         <p className="text-[10px] font-mono text-cyber-muted mt-1">
-          Questions? Contact us at <span className="text-cyber-accent">privacy@YOUR-DOMAIN.com</span>
+          Questions? Contact us at <span className="text-cyber-accent">official.cybershieldx@gmail.com</span>
         </p>
       </motion.div>
     </div>

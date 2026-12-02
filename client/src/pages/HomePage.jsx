@@ -1273,9 +1273,6 @@ export default function HomePage() {
             { label: 'Contact Us', path: '/contact' },
             { label: 'Create Account', path: '/signup' },
             { label: 'Comms Line', path: 'tel:+919351636193', external: true },
-            ...(user?.role === 'admin'
-              ? [{ label: 'Admin Portal', path: '/nexus-admin' }]
-              : []),
           ].map((item, i) => {
             const linkStyle = {
               color: '#94a3b8',

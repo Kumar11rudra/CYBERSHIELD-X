@@ -1,6 +1,7 @@
 {
   "name": "cybershield-x-server",
   "version": "63.5.0",
+  "license": "MIT",
   "description": "CyberShield X - Cybersecurity Threat Detection Platform API",
   "main": "index.js",
   "scripts": {
@@ -40,12 +41,13 @@
     "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^7.1.5",
     "express-validator": "^7.0.1",
+    "google-auth-library": "^11.3.4",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.0.3",
     "mongoose-field-encryption": "^7.0.1",
     "morgan": "^1.10.0",
-    "nodemailer": "^8.0.7",
+    "nodemailer": "^10.6.3",
     "pdfkit": "^0.14.0",
     "qrcode": "^1.5.4",
     "socket.io": "^4.7.4",

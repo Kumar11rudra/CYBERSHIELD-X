@@ -1,9 +1,6 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
-/**
- * Normalizes input archetype strings (case-insensitive, trims, underscores/hyphens)
- */
 const ARCHETYPE_MAP = {
   'cyber scout': 'Cyber Scout',
   'cyberscout': 'Cyber Scout',
@@ -37,154 +34,181 @@ function normalizeArchetype(name) {
   return ARCHETYPE_MAP[key] || 'Cyber Scout';
 }
 
-/**
- * 1. Cyber Scout — Green Beanie, Cool Glasses, Playful Winking Smile with Tongue Out
- */
-function RenderCyberScout({ accent, idPrefix }) {
+/** Shared crisp animated face eye & eyebrow helpers */
+function StandardEye({ cx, cy, iris = '#1e293b' }) {
   return (
     <g>
-      <defs>
-        <radialGradient id={`${idPrefix}-skin`} cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stopColor="#fed7aa" />
-          <stop offset="70%" stopColor="#fba66c" />
-          <stop offset="100%" stopColor="#ea580c" />
-        </radialGradient>
-        <linearGradient id={`${idPrefix}-beanie`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#22c55e" />
-          <stop offset="100%" stopColor="#15803d" />
-        </linearGradient>
-      </defs>
-      {/* Ears */}
-      <circle cx="16" cy="34" r="5" fill="#fba66c" />
-      <circle cx="48" cy="34" r="5" fill="#fba66c" />
-      {/* Head / Face */}
-      <circle cx="32" cy="34" r="17" fill={`url(#${idPrefix}-skin)`} />
-      {/* Beanie Hat */}
-      <path d="M16 28 C16 14, 48 14, 48 28 Z" fill={`url(#${idPrefix}-beanie)`} />
-      <rect x="14" y="24" width="36" height="6" rx="3" fill="#16a34a" />
-      <circle cx="32" cy="14" r="3" fill="#4ade80" />
-      {/* Eyebrows */}
-      <path d="M22 26 Q25 24 28 26" stroke="#451a03" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-      <path d="M36 26 Q39 23 42 25" stroke="#451a03" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-      {/* Glasses */}
-      <rect x="20" y="27" width="9" height="7" rx="2" fill="none" stroke="#ec4899" strokeWidth="1.6" />
-      <rect x="35" y="27" width="9" height="7" rx="2" fill="none" stroke="#ec4899" strokeWidth="1.6" />
-      <line x1="29" y1="30" x2="35" y2="30" stroke="#ec4899" strokeWidth="1.6" />
-      {/* Eyes: Left Wink, Right Open Sparkle */}
-      <path d="M22 31 Q24.5 33 27 31" stroke="#1c1917" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      <circle cx="39.5" cy="30.5" r="2" fill="#1c1917" />
-      <circle cx="40.3" cy="29.7" r="0.7" fill="#ffffff" />
-      {/* Rosy Cheeks */}
-      <circle cx="21" cy="37" r="3" fill="#f43f5e" opacity="0.3" />
-      <circle cx="43" cy="37" r="3" fill="#f43f5e" opacity="0.3" />
-      {/* Mouth & Playful Tongue */}
-      <path d="M27 37 Q32 43 37 37 Z" fill="#450a0a" />
-      <path d="M29 39 Q32 45 35 39" fill="#f43f5e" />
+      <circle cx={cx} cy={cy} r="3.4" fill="#ffffff" />
+      <circle cx={cx} cy={cy} r="2.2" fill={iris} />
+      <circle cx={cx + 0.8} cy={cy - 0.8} r="0.85" fill="#ffffff" />
     </g>
   );
 }
 
-/**
- * 2. Net Warden — Blue Cap, Glasses, Friendly Smile & 3D Thumbs-Up Gesture
- */
-function RenderNetWarden({ accent, idPrefix }) {
+function WinkEye({ cx, cy, color = '#1e293b' }) {
+  return (
+    <path
+      d={`M${cx - 3.2} ${cy + 0.6} Q${cx} ${cy - 2.4} ${cx + 3.2} ${cy + 0.6}`}
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      fill="none"
+    />
+  );
+}
+
+function CleanSmile({ cx = 32, y = 41.5, width = 10, open = false, lipColor = '#7c2d12' }) {
+  const half = width / 2;
+  if (open) {
+    return (
+      <g>
+        <path
+          d={`M${cx - half} ${y - 0.8} Q${cx} ${y + 6.5} ${cx + half} ${y - 0.8} Z`}
+          fill="#881337"
+          stroke={lipColor}
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        {/* Clean upper teeth highlight */}
+        <path
+          d={`M${cx - half + 1.4} ${y - 0.5} L${cx + half - 1.4} ${y - 0.5} Q${cx} ${y + 1.6} ${cx - half + 1.4} ${y - 0.5} Z`}
+          fill="#ffffff"
+        />
+      </g>
+    );
+  }
+  return (
+    <path
+      d={`M${cx - half} ${y} Q${cx} ${y + 4.4} ${cx + half} ${y}`}
+      stroke={lipColor}
+      strokeWidth="2"
+      strokeLinecap="round"
+      fill="none"
+    />
+  );
+}
+
+/** 1. Cyber Scout — Emerald Beanie, Stylish Glasses, Cheerful Grin */
+function RenderCyberScout({ idPrefix }) {
   return (
     <g>
       <defs>
-        <radialGradient id={`${idPrefix}-skin2`} cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stopColor="#fed7aa" />
-          <stop offset="70%" stopColor="#fba66c" />
-          <stop offset="100%" stopColor="#c2410c" />
+        <radialGradient id={`${idPrefix}-skin1`} cx="45%" cy="38%" r="58%">
+          <stop offset="0%" stopColor="#ffedd5" />
+          <stop offset="72%" stopColor="#fdba74" />
+          <stop offset="100%" stopColor="#f97316" />
         </radialGradient>
-        <linearGradient id={`${idPrefix}-cap`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${idPrefix}-beanie1`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#22c55e" />
+          <stop offset="100%" stopColor="#15803d" />
+        </linearGradient>
+      </defs>
+      <circle cx="16.5" cy="35" r="4" fill="#fdba74" />
+      <circle cx="47.5" cy="35" r="4" fill="#fdba74" />
+      <circle cx="32" cy="35" r="15.5" fill={`url(#${idPrefix}-skin1)`} />
+      {/* Beanie */}
+      <path d="M16.5 27 C16.5 13, 47.5 13, 47.5 27 Z" fill={`url(#${idPrefix}-beanie1)`} />
+      <rect x="15" y="23" width="34" height="5.5" rx="2.75" fill="#16a34a" />
+      <circle cx="32" cy="13.5" r="2.8" fill="#4ade80" />
+      {/* Eyebrows cleanly above frame */}
+      <path d="M21 29.5 Q24.5 28 28 29.5" stroke="#451a03" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+      <path d="M36 29.5 Q39.5 28 43 29.5" stroke="#451a03" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+      {/* Eyes */}
+      <WinkEye cx={24.5} cy={34.5} color="#1c1917" />
+      <StandardEye cx={39.5} cy={34.5} iris="#1c1917" />
+      {/* Sleek Glasses Frames */}
+      <rect x="19.5" y="30.8" width="10" height="7.5" rx="2.5" fill="none" stroke="#ec4899" strokeWidth="1.5" />
+      <rect x="34.5" y="30.8" width="10" height="7.5" rx="2.5" fill="none" stroke="#ec4899" strokeWidth="1.5" />
+      <line x1="29.5" y1="34.2" x2="34.5" y2="34.2" stroke="#ec4899" strokeWidth="1.5" />
+      {/* Nose & Rosy Cheeks */}
+      <ellipse cx="21" cy="39.5" rx="2.8" ry="1.6" fill="#f43f5e" opacity="0.28" />
+      <ellipse cx="43" cy="39.5" rx="2.8" ry="1.6" fill="#f43f5e" opacity="0.28" />
+      <path d="M31 36.2 Q32 37.6 33 36.2" stroke="#c2410c" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+      {/* Balanced Open Smile */}
+      <CleanSmile cx={32} y={42.2} width={10} open lipColor="#7c2d12" />
+    </g>
+  );
+}
+
+/** 2. Net Warden — Blue Cap, Round Frames, Confident Smile & Thumbs-Up */
+function RenderNetWarden({ idPrefix }) {
+  return (
+    <g>
+      <defs>
+        <radialGradient id={`${idPrefix}-skin2`} cx="45%" cy="38%" r="58%">
+          <stop offset="0%" stopColor="#ffedd5" />
+          <stop offset="72%" stopColor="#fdba74" />
+          <stop offset="100%" stopColor="#ea580c" />
+        </radialGradient>
+        <linearGradient id={`${idPrefix}-cap2`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#3b82f6" />
           <stop offset="100%" stopColor="#1d4ed8" />
         </linearGradient>
       </defs>
-      {/* Ears */}
-      <circle cx="15" cy="33" r="4.5" fill="#fba66c" />
-      <circle cx="47" cy="33" r="4.5" fill="#fba66c" />
-      {/* Face */}
-      <circle cx="31" cy="33" r="16.5" fill={`url(#${idPrefix}-skin2)`} />
+      <circle cx="15.5" cy="34.5" r="4" fill="#fdba74" />
+      <circle cx="46.5" cy="34.5" r="4" fill="#fdba74" />
+      <circle cx="31" cy="34.5" r="15.5" fill={`url(#${idPrefix}-skin2)`} />
       {/* Blue Cap */}
-      <path d="M16 26 C16 13, 46 13, 46 26 Z" fill={`url(#${idPrefix}-cap)`} />
-      <path d="M12 25 Q31 22 49 26 Q31 29 12 25" fill="#1e40af" />
-      {/* Glasses */}
-      <circle cx="24" cy="31" r="5" fill="none" stroke="#334155" strokeWidth="1.5" />
-      <circle cx="38" cy="31" r="5" fill="none" stroke="#334155" strokeWidth="1.5" />
-      <line x1="29" y1="31" x2="33" y2="31" stroke="#334155" strokeWidth="1.5" />
-      {/* Eyes */}
-      <circle cx="24" cy="31" r="1.8" fill="#0f172a" />
-      <circle cx="38" cy="31" r="1.8" fill="#0f172a" />
-      <circle cx="24.6" cy="30.3" r="0.6" fill="#fff" />
-      <circle cx="38.6" cy="30.3" r="0.6" fill="#fff" />
+      <path d="M16 26.5 C16 13.5, 46 13.5, 46 26.5 Z" fill={`url(#${idPrefix}-cap2)`} />
+      <path d="M12.5 25.5 Q31 22.5 48.5 26.2 Q31 28.5 12.5 25.5" fill="#1e40af" />
+      {/* Eyes + Glasses */}
+      <StandardEye cx={24} cy={34} iris="#0f172a" />
+      <StandardEye cx={38} cy={34} iris="#0f172a" />
+      <circle cx="24" cy="34" r="5" fill="none" stroke="#334155" strokeWidth="1.4" />
+      <circle cx="38" cy="34" r="5" fill="none" stroke="#334155" strokeWidth="1.4" />
+      <line x1="29" y1="34" x2="33" y2="34" stroke="#334155" strokeWidth="1.4" />
       {/* Smile */}
-      <path d="M25 38 Q31 43 37 38" stroke="#78350f" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      {/* 3D Thumbs-Up Hand on Right Side */}
-      <g transform="translate(45, 27) scale(0.85)">
-        <ellipse cx="6" cy="12" rx="4.5" ry="5.5" fill="#fed7aa" stroke="#c2410c" strokeWidth="0.8" />
-        {/* Thumb */}
-        <path d="M4 10 C4 3, 9 3, 9 10 Z" fill="#fed7aa" stroke="#c2410c" strokeWidth="0.8" />
-        {/* Fingers */}
-        <line x1="7" y1="9" x2="10" y2="9" stroke="#ea580c" strokeWidth="0.8" />
-        <line x1="7" y1="12" x2="10" y2="12" stroke="#ea580c" strokeWidth="0.8" />
-        <line x1="7" y1="15" x2="9.5" y2="15" stroke="#ea580c" strokeWidth="0.8" />
+      <path d="M30 36.2 Q31 37.5 32 36.2" stroke="#c2410c" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+      <CleanSmile cx={31} y={41.5} width={10} lipColor="#7c2d12" />
+      {/* Clean Thumbs-Up Prop */}
+      <g transform="translate(46, 31) scale(0.82)">
+        <ellipse cx="6" cy="11" rx="4.2" ry="5" fill="#fed7aa" stroke="#c2410c" strokeWidth="0.9" />
+        <path d="M4.2 9 C4.2 2.8, 8.8 2.8, 8.8 9 Z" fill="#fed7aa" stroke="#c2410c" strokeWidth="0.9" />
       </g>
     </g>
   );
 }
 
-/**
- * 3. Web Shield — Auburn Hair, Winking Tongue, Cheerful & Expressive
- */
-function RenderWebShield({ accent, idPrefix }) {
+/** 3. Web Shield — Warm Auburn Hair, Happy Wink & Bright Smile */
+function RenderWebShield({ idPrefix }) {
   return (
     <g>
       <defs>
-        <radialGradient id={`${idPrefix}-skin3`} cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stopColor="#ffedd5" />
-          <stop offset="70%" stopColor="#fed7aa" />
-          <stop offset="100%" stopColor="#f97316" />
+        <radialGradient id={`${idPrefix}-skin3`} cx="45%" cy="38%" r="58%">
+          <stop offset="0%" stopColor="#fff7ed" />
+          <stop offset="72%" stopColor="#fed7aa" />
+          <stop offset="100%" stopColor="#fb923c" />
         </radialGradient>
         <linearGradient id={`${idPrefix}-hair3`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#92400e" />
-          <stop offset="100%" stopColor="#451a03" />
+          <stop offset="0%" stopColor="#b45309" />
+          <stop offset="100%" stopColor="#78350f" />
         </linearGradient>
       </defs>
-      {/* Hair Behind */}
-      <circle cx="32" cy="28" r="19" fill={`url(#${idPrefix}-hair3)`} />
-      {/* Ears */}
-      <circle cx="15" cy="34" r="4.5" fill="#fed7aa" />
-      <circle cx="49" cy="34" r="4.5" fill="#fed7aa" />
-      {/* Face */}
-      <circle cx="32" cy="34" r="16" fill={`url(#${idPrefix}-skin3)`} />
-      {/* Hair Bangs */}
-      <path d="M17 26 Q32 16 47 26 Q38 21 32 23 Q26 21 17 26 Z" fill={`url(#${idPrefix}-hair3)`} />
-      {/* Left Wink Eye */}
-      <path d="M22 32 Q26 35 30 32" stroke="#451a03" strokeWidth="2" strokeLinecap="round" fill="none" />
-      {/* Right Open Eye */}
-      <circle cx="39" cy="31" r="2.2" fill="#451a03" />
-      <circle cx="39.8" cy="30.2" r="0.8" fill="#ffffff" />
-      {/* Blush */}
-      <circle cx="21" cy="36" r="3" fill="#f43f5e" opacity="0.35" />
-      <circle cx="43" cy="36" r="3" fill="#f43f5e" opacity="0.35" />
-      {/* Open Smile with Cute Tongue */}
-      <path d="M26 37 Q32 44 38 37 Z" fill="#881337" />
-      <path d="M29 39 Q32 45 35 39" fill="#fb7185" />
+      <circle cx="32" cy="29.5" r="18.2" fill={`url(#${idPrefix}-hair3)`} />
+      <circle cx="16.5" cy="35" r="3.8" fill="#fed7aa" />
+      <circle cx="47.5" cy="35" r="3.8" fill="#fed7aa" />
+      <circle cx="32" cy="35" r="15.2" fill={`url(#${idPrefix}-skin3)`} />
+      <path d="M17 27.5 Q32 17.5 47 27.5 Q38.5 22 32 24 Q25.5 22 17 27.5 Z" fill={`url(#${idPrefix}-hair3)`} />
+      {/* Eyes */}
+      <WinkEye cx={25} cy={34.5} color="#451a03" />
+      <StandardEye cx={39} cy={34.5} iris="#451a03" />
+      {/* Cheeks & Smile */}
+      <ellipse cx="21.5" cy="39" rx="2.8" ry="1.6" fill="#f43f5e" opacity="0.3" />
+      <ellipse cx="42.5" cy="39" rx="2.8" ry="1.6" fill="#f43f5e" opacity="0.3" />
+      <path d="M31 36.2 Q32 37.5 33 36.2" stroke="#c2410c" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+      <CleanSmile cx={32} y={41.8} width={10.5} open lipColor="#881337" />
     </g>
   );
 }
 
-/**
- * 4. Code Breaker — Yellow Beanie, Winking Tongue, Playful Tech Prodigy
- */
-function RenderCodeBreaker({ accent, idPrefix }) {
+/** 4. Code Breaker — Gold Beanie, Alert Eyes & Cheerful Smile */
+function RenderCodeBreaker({ idPrefix }) {
   return (
     <g>
       <defs>
-        <radialGradient id={`${idPrefix}-skin4`} cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stopColor="#fed7aa" />
-          <stop offset="70%" stopColor="#fdba74" />
+        <radialGradient id={`${idPrefix}-skin4`} cx="45%" cy="38%" r="58%">
+          <stop offset="0%" stopColor="#ffedd5" />
+          <stop offset="72%" stopColor="#fdba74" />
           <stop offset="100%" stopColor="#ea580c" />
         </radialGradient>
         <linearGradient id={`${idPrefix}-beanie4`} x1="0" y1="0" x2="0" y2="1">
@@ -192,76 +216,62 @@ function RenderCodeBreaker({ accent, idPrefix }) {
           <stop offset="100%" stopColor="#ca8a04" />
         </linearGradient>
       </defs>
-      <circle cx="16" cy="35" r="4.5" fill="#fdba74" />
-      <circle cx="48" cy="35" r="4.5" fill="#fdba74" />
-      <circle cx="32" cy="35" r="16.5" fill={`url(#${idPrefix}-skin4)`} />
-      {/* Yellow Beanie */}
-      <path d="M16 29 C16 15, 48 15, 48 29 Z" fill={`url(#${idPrefix}-beanie4)`} />
-      <rect x="14" y="25" width="36" height="6" rx="3" fill="#eab308" />
-      {/* Wink & Eye */}
-      <path d="M22 33 Q25 36 28 33" stroke="#451a03" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <circle cx="39" cy="32" r="2.2" fill="#451a03" />
-      <circle cx="39.8" cy="31.2" r="0.7" fill="#fff" />
-      {/* Mouth & Tongue */}
-      <path d="M26 38 Q32 45 38 38 Z" fill="#450a0a" />
-      <path d="M28.5 40 Q32 46 35.5 40" fill="#f43f5e" />
+      <circle cx="16.5" cy="35.5" r="3.8" fill="#fdba74" />
+      <circle cx="47.5" cy="35.5" r="3.8" fill="#fdba74" />
+      <circle cx="32" cy="35.5" r="15.2" fill={`url(#${idPrefix}-skin4)`} />
+      <path d="M16.8 27.5 C16.8 14, 47.2 14, 47.2 27.5 Z" fill={`url(#${idPrefix}-beanie4)`} />
+      <rect x="15" y="23.5" width="34" height="5.5" rx="2.75" fill="#eab308" />
+      {/* Brows & Eyes */}
+      <path d="M21.5 29.8 Q25 28.4 28.5 29.8" stroke="#78350f" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+      <path d="M35.5 29.8 Q39 28.4 42.5 29.8" stroke="#78350f" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+      <StandardEye cx={25} cy={34.5} iris="#451a03" />
+      <StandardEye cx={39} cy={34.5} iris="#451a03" />
+      <path d="M31 36.8 Q32 38 33 36.8" stroke="#c2410c" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+      <CleanSmile cx={32} y={42} width={10} open lipColor="#7c2d12" />
     </g>
   );
 }
 
-/**
- * 5. Bio-Scanner — Purple Beanie, Thoughtful Hand-on-Chin Pose
- */
-function RenderBioScanner({ accent, idPrefix }) {
+/** 5. Bio-Scanner — Violet Beanie, Curious Eyes & Gentle Smile */
+function RenderBioScanner({ idPrefix }) {
   return (
     <g>
       <defs>
-        <radialGradient id={`${idPrefix}-skin5`} cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stopColor="#fed7aa" />
-          <stop offset="70%" stopColor="#fba66c" />
-          <stop offset="100%" stopColor="#c2410c" />
+        <radialGradient id={`${idPrefix}-skin5`} cx="45%" cy="38%" r="58%">
+          <stop offset="0%" stopColor="#ffedd5" />
+          <stop offset="72%" stopColor="#fdba74" />
+          <stop offset="100%" stopColor="#ea580c" />
         </radialGradient>
         <linearGradient id={`${idPrefix}-beanie5`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#a855f7" />
           <stop offset="100%" stopColor="#6b21a8" />
         </linearGradient>
       </defs>
-      <circle cx="15" cy="33" r="4.5" fill="#fba66c" />
-      <circle cx="47" cy="33" r="4.5" fill="#fba66c" />
-      <circle cx="31" cy="33" r="16.5" fill={`url(#${idPrefix}-skin5)`} />
-      {/* Purple Beanie */}
-      <path d="M15 27 C15 13, 47 13, 47 27 Z" fill={`url(#${idPrefix}-beanie5)`} />
-      <rect x="13" y="23" width="36" height="6" rx="3" fill="#9333ea" />
-      {/* Thoughtful Eyes */}
-      <ellipse cx="23" cy="31" rx="2" ry="2.3" fill="#1e1b4b" />
-      <ellipse cx="37" cy="31" rx="2" ry="2.3" fill="#1e1b4b" />
-      <circle cx="23.7" cy="30.2" r="0.7" fill="#fff" />
-      <circle cx="37.7" cy="30.2" r="0.7" fill="#fff" />
-      {/* Smirk */}
-      <path d="M26 38 Q31 40 36 37" stroke="#78350f" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      {/* 3D Thinking Hand on Chin */}
-      <g transform="translate(19, 36) scale(0.9)">
-        <ellipse cx="9" cy="8" rx="7" ry="4" fill="#fed7aa" stroke="#c2410c" strokeWidth="0.8" />
-        {/* Curled fingers & thumb resting against cheek */}
-        <circle cx="4" cy="5" r="2.2" fill="#fba66c" />
-        <circle cx="8" cy="5" r="2.2" fill="#fba66c" />
-        <circle cx="12" cy="5.5" r="2" fill="#fba66c" />
-        <path d="M14 6 C16 3, 17 8, 14 10" stroke="#c2410c" strokeWidth="0.8" fill="#fed7aa" />
-      </g>
+      <circle cx="16.5" cy="35" r="3.8" fill="#fdba74" />
+      <circle cx="47.5" cy="35" r="3.8" fill="#fdba74" />
+      <circle cx="32" cy="35" r="15.2" fill={`url(#${idPrefix}-skin5)`} />
+      <path d="M16.8 27 C16.8 13.5, 47.2 13.5, 47.2 27 Z" fill={`url(#${idPrefix}-beanie5)`} />
+      <rect x="15" y="23" width="34" height="5.5" rx="2.75" fill="#9333ea" />
+      {/* Brows & Eyes */}
+      <path d="M21.5 29.8 Q25 28.5 28.5 29.8" stroke="#4c1d95" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+      <path d="M35.5 29.8 Q39 28.5 42.5 29.8" stroke="#4c1d95" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+      <StandardEye cx={25} cy={34.5} iris="#1e1b4b" />
+      <StandardEye cx={39} cy={34.5} iris="#1e1b4b" />
+      <ellipse cx="21.5" cy="39" rx="2.6" ry="1.5" fill="#ec4899" opacity="0.24" />
+      <ellipse cx="42.5" cy="39" rx="2.6" ry="1.5" fill="#ec4899" opacity="0.24" />
+      <CleanSmile cx={32} y={41.5} width={9.5} lipColor="#7c2d12" />
     </g>
   );
 }
 
-/**
- * 6. AI Sentinel — Glamorous Magenta/Purple Hair, Blowing a 3D Heart Kiss
- */
-function RenderAISentinel({ accent, idPrefix }) {
+/** 6. AI Sentinel — Rose Hair, Friendly Expressive Smile & Floating Heart Accent */
+function RenderAISentinel({ idPrefix }) {
   return (
     <g>
       <defs>
-        <radialGradient id={`${idPrefix}-skin6`} cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stopColor="#fce7f3" />
-          <stop offset="70%" stopColor="#fbcfe8" />
+        <radialGradient id={`${idPrefix}-skin6`} cx="45%" cy="38%" r="58%">
+          <stop offset="0%" stopColor="#fdf2f8" />
+          <stop offset="72%" stopColor="#fbcfe8" />
           <stop offset="100%" stopColor="#f472b6" />
         </radialGradient>
         <linearGradient id={`${idPrefix}-hair6`} x1="0" y1="0" x2="1" y2="1">
@@ -269,110 +279,83 @@ function RenderAISentinel({ accent, idPrefix }) {
           <stop offset="100%" stopColor="#831843" />
         </linearGradient>
       </defs>
-      {/* Hair Behind */}
-      <circle cx="32" cy="27" r="19" fill={`url(#${idPrefix}-hair6)`} />
-      <circle cx="15" cy="34" r="4" fill="#fbcfe8" />
-      <circle cx="49" cy="34" r="4" fill="#fbcfe8" />
-      {/* Face */}
-      <circle cx="32" cy="34" r="16" fill={`url(#${idPrefix}-skin6)`} />
-      {/* Hair Swept Side */}
-      <path d="M15 25 Q32 14 49 22 Q40 18 32 20 Q24 18 15 25 Z" fill={`url(#${idPrefix}-hair6)`} />
-      {/* Left Wink Eye with Lashes */}
-      <path d="M22 31 Q26 34 30 31" stroke="#831843" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <path d="M21 30 L19 28" stroke="#831843" strokeWidth="1.2" />
-      <path d="M30 30 L32 28" stroke="#831843" strokeWidth="1.2" />
-      {/* Right Eye */}
-      <circle cx="39" cy="30" r="2.2" fill="#831843" />
-      <circle cx="39.8" cy="29.2" r="0.8" fill="#fff" />
-      {/* Kissing Lips Pout */}
-      <ellipse cx="29" cy="38" rx="2.5" ry="1.8" fill="#be123c" />
-      {/* 3D Floating Heart Kiss */}
-      <g transform="translate(36, 32) scale(0.95)">
+      <circle cx="32" cy="29" r="18.2" fill={`url(#${idPrefix}-hair6)`} />
+      <circle cx="16.5" cy="35" r="3.6" fill="#fbcfe8" />
+      <circle cx="47.5" cy="35" r="3.6" fill="#fbcfe8" />
+      <circle cx="32" cy="35" r="15.2" fill={`url(#${idPrefix}-skin6)`} />
+      <path d="M16.5 26.5 Q32 16.5 47.5 25 Q39 20.5 32 22.5 Q24.5 20.5 16.5 26.5 Z" fill={`url(#${idPrefix}-hair6)`} />
+      {/* Symmetric Clean Eyes */}
+      <WinkEye cx={25} cy={34.5} color="#831843" />
+      <StandardEye cx={39} cy={34.5} iris="#831843" />
+      <ellipse cx="21.5" cy="39" rx="2.6" ry="1.5" fill="#f43f5e" opacity="0.3" />
+      <ellipse cx="42.5" cy="39" rx="2.6" ry="1.5" fill="#f43f5e" opacity="0.3" />
+      {/* Balanced Natural Rose Lips Smile */}
+      <CleanSmile cx={32} y={41.5} width={9.5} lipColor="#be123c" />
+      {/* Crisp Floating Heart Badge */}
+      <g transform="translate(46, 36) scale(0.95)">
         <path
           d="M6 3.5 C6 1.5, 3 1.5, 3 3.5 C3 5.5, 6 7.5, 6 7.5 C6 7.5, 9 5.5, 9 3.5 C9 1.5, 6 1.5, 6 3.5 Z"
           fill="#ef4444"
-          stroke="#b91c1c"
-          strokeWidth="0.5"
+          stroke="#991b1b"
+          strokeWidth="0.6"
         />
-        <circle cx="4.5" cy="3" r="0.6" fill="#fff" opacity="0.8" />
       </g>
     </g>
   );
 }
 
-/**
- * 7. Forensics Investigator — Afro Curls, Round Glasses, Hand Pointing
- */
-function RenderForensicsInvestigator({ accent, idPrefix }) {
+/** 7. Forensics Investigator — Crisp Curls, Gold Rim Glasses, Warm Smile */
+function RenderForensicsInvestigator({ idPrefix }) {
   return (
     <g>
       <defs>
-        <radialGradient id={`${idPrefix}-skin7`} cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stopColor="#d97706" />
-          <stop offset="70%" stopColor="#b45309" />
-          <stop offset="100%" stopColor="#78350f" />
+        <radialGradient id={`${idPrefix}-skin7`} cx="45%" cy="38%" r="58%">
+          <stop offset="0%" stopColor="#f59e0b" />
+          <stop offset="72%" stopColor="#d97706" />
+          <stop offset="100%" stopColor="#92400e" />
         </radialGradient>
       </defs>
-      {/* Afro Hair Volume */}
-      <circle cx="21" cy="22" r="9" fill="#1c1917" />
-      <circle cx="32" cy="18" r="10" fill="#1c1917" />
-      <circle cx="43" cy="22" r="9" fill="#1c1917" />
-      <circle cx="15" cy="30" r="7" fill="#1c1917" />
-      <circle cx="49" cy="30" r="7" fill="#1c1917" />
-      {/* Face */}
-      <circle cx="32" cy="34" r="16" fill={`url(#${idPrefix}-skin7)`} />
-      {/* Round Glasses */}
-      <circle cx="24" cy="32" r="5" fill="none" stroke="#f59e0b" strokeWidth="1.5" />
-      <circle cx="38" cy="32" r="5" fill="none" stroke="#f59e0b" strokeWidth="1.5" />
-      <line x1="29" y1="32" x2="33" y2="32" stroke="#f59e0b" strokeWidth="1.5" />
-      <circle cx="24" cy="32" r="1.8" fill="#1c1917" />
-      <circle cx="38" cy="32" r="1.8" fill="#1c1917" />
-      <circle cx="24.6" cy="31.3" r="0.6" fill="#fff" />
-      <circle cx="38.6" cy="31.3" r="0.6" fill="#fff" />
-      {/* Bright Smile */}
-      <path d="M26 39 Q31 43 36 39 Z" fill="#ffffff" />
-      <path d="M26 39 Q31 43 36 39" stroke="#451a03" strokeWidth="1" fill="none" />
-      {/* Hand Gesture */}
-      <g transform="translate(43, 34) scale(0.8)">
-        <ellipse cx="5" cy="8" rx="4" ry="5" fill="#b45309" />
-        <circle cx="8" cy="5" r="1.8" fill="#d97706" />
-      </g>
+      <circle cx="21" cy="23" r="8.5" fill="#1c1917" />
+      <circle cx="32" cy="19.5" r="9.5" fill="#1c1917" />
+      <circle cx="43" cy="23" r="8.5" fill="#1c1917" />
+      <circle cx="16" cy="30.5" r="6.2" fill="#1c1917" />
+      <circle cx="48" cy="30.5" r="6.2" fill="#1c1917" />
+      <circle cx="32" cy="35" r="15.2" fill={`url(#${idPrefix}-skin7)`} />
+      {/* Clean Eyes & Amber Glasses */}
+      <StandardEye cx={25} cy={34} iris="#1c1917" />
+      <StandardEye cx={39} cy={34} iris="#1c1917" />
+      <circle cx="25" cy="34" r="4.8" fill="none" stroke="#fbbf24" strokeWidth="1.5" />
+      <circle cx="39" cy="34" r="4.8" fill="none" stroke="#fbbf24" strokeWidth="1.5" />
+      <line x1="29.8" y1="34" x2="34.2" y2="34" stroke="#fbbf24" strokeWidth="1.5" />
+      {/* Crisp Bright Smile */}
+      <CleanSmile cx={32} y={41.8} width={10} open lipColor="#451a03" />
     </g>
   );
 }
 
-/**
- * 8. Compliance Auditor — Elegant Pink Hijab, Gentle Winking Smile
- */
-function RenderComplianceAuditor({ accent, idPrefix }) {
+/** 8. Compliance Auditor — Elegant Pink Hijab, Calm Proportionate Smile */
+function RenderComplianceAuditor({ idPrefix }) {
   return (
     <g>
       <defs>
-        <radialGradient id={`${idPrefix}-skin8`} cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stopColor="#ffedd5" />
-          <stop offset="70%" stopColor="#fed7aa" />
+        <radialGradient id={`${idPrefix}-skin8`} cx="45%" cy="38%" r="58%">
+          <stop offset="0%" stopColor="#fff7ed" />
+          <stop offset="72%" stopColor="#fed7aa" />
           <stop offset="100%" stopColor="#fb923c" />
         </radialGradient>
-        <linearGradient id={`${idPrefix}-hijab`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${idPrefix}-hijab8`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#f472b6" />
           <stop offset="100%" stopColor="#db2777" />
         </linearGradient>
       </defs>
-      {/* Hijab Outer Drapes */}
-      <path d="M14 26 C12 12, 52 12, 50 26 C50 44, 46 54, 32 54 C18 54, 14 44, 14 26 Z" fill={`url(#${idPrefix}-hijab)`} />
-      {/* Face Opening */}
-      <ellipse cx="32" cy="33" rx="12.5" ry="14" fill={`url(#${idPrefix}-skin8)`} />
-      {/* Hijab Inner Wrap Fold */}
-      <path d="M19 26 Q32 20 45 26" stroke="#be185d" strokeWidth="1.5" fill="none" />
-      {/* Eyes: Wink and Cheerful Eye */}
-      <path d="M23 31 Q26 33.5 29 31" stroke="#451a03" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      <circle cx="37" cy="30" r="1.8" fill="#451a03" />
-      <circle cx="37.6" cy="29.3" r="0.6" fill="#fff" />
-      {/* Rosy Cheeks */}
-      <circle cx="23" cy="35" r="2.5" fill="#f43f5e" opacity="0.3" />
-      <circle cx="41" cy="35" r="2.5" fill="#f43f5e" opacity="0.3" />
-      {/* Gentle Smile */}
-      <path d="M27 37 Q32 41 37 37" stroke="#451a03" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      <path d="M14 26 C12 12, 52 12, 50 26 C50 44, 46 54, 32 54 C18 54, 14 44, 14 26 Z" fill={`url(#${idPrefix}-hijab8)`} />
+      <ellipse cx="32" cy="34.5" rx="12.5" ry="13.5" fill={`url(#${idPrefix}-skin8)`} />
+      <path d="M19.5 27 Q32 21 44.5 27" stroke="#be185d" strokeWidth="1.4" fill="none" />
+      <WinkEye cx={26} cy={33.8} color="#451a03" />
+      <StandardEye cx={38} cy={33.8} iris="#451a03" />
+      <ellipse cx="23.5" cy="38.2" rx="2.2" ry="1.4" fill="#f43f5e" opacity="0.28" />
+      <ellipse cx="40.5" cy="38.2" rx="2.2" ry="1.4" fill="#f43f5e" opacity="0.28" />
+      <CleanSmile cx={32} y={41} width={8.5} lipColor="#7c2d12" />
     </g>
   );
 }
@@ -397,9 +380,10 @@ export default function AnimatedToolAvatar({
   ...rest
 }) {
   const shouldReduceMotion = useReducedMotion();
+  const uid = useId().replace(/:/g, '');
   const normalized = normalizeArchetype(archetype);
   const Renderer = RENDERERS[normalized] || RenderCyberScout;
-  const idPrefix = `avatar-${normalized.replace(/\s+/g, '-').toLowerCase()}-${Math.random().toString(36).substr(2, 5)}`;
+  const idPrefix = `avatar-${normalized.replace(/\s+/g, '-').toLowerCase()}-${uid}`;
 
   const isDecorative = alt === '';
   const accessibilityProps = isDecorative

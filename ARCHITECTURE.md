@@ -526,3 +526,10 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 5. **Authorization Verification Alignment**: Harmonizes admin route check middleware and controllers to the canonical singular field `user.role === 'admin'`.
 6. **Repository & Schema Compatibility**: Configures Mongoose `Organization` auto-slug validation for legacy integration tests, and adapts user repositories and authentication middleware to resolve user entities across decoupled storage layers.
 
+## 12. v63.5.4 — Unified Auth Portal, Zero-Trust Admin Hardening & Compact Dashboard UI
+
+1. **Strict RBAC on Founder Secret Endpoints**: `GET /api/auth/founder-totp-setup` and `GET /api/auth/founder-cyberpass-badge` are strictly guarded by `authenticate` and `requireAdmin`. `CyberPassService` fails closed in production (`NODE_ENV === 'production'`) unless `ADMIN_PASSKEY_SECRET` and signing keys are explicitly configured.
+2. **Unified `/login` Portal & Verified Google OIDC (`POST /api/auth/google`)**: Consolidates Operator Sign-In (`Sign In` + `Continue with Google` verified via `google-auth-library`), `CyberPass™`, and `Admin Panel` into `/login` tabs. `/nexus-admin` redirects to `/login?tab=admin` while `/nexus-admin/dashboard` stays protected by `<AdminRoute>`.
+3. **Compact Dashboard Grid & Clean Vector Graphics**: Tightens `DashboardPage.jsx`, `ToolGrid.jsx`, and `CyberToolCard.jsx` (`min-h-[225px]`, `2xl:grid-cols-5`, custom `ChevronDown` domain dropdown), upgrades all 8 avatar SVG faces (`AnimatedToolAvatar.jsx`), and expands `BrandLogo.jsx` `viewBox` (`-14 -14 128 128`) with `overflow="visible"` to prevent square glow clipping.
+
+

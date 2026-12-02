@@ -18,6 +18,17 @@ jobs:
     name: Build & Test
     runs-on: ubuntu-latest
 
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: ⬇️ Checkout Code
         uses: actions/checkout@v4
@@ -39,6 +50,12 @@ jobs:
         run: npm test --if-present
         env:
           NODE_ENV: test
+          MONGODB_TEST_URI: mongodb://127.0.0.1:27017/cybershield_test
+          JWT_SECRET: ci_test_jwt_secret_key_0123456789abcdef0123456789abcdef0123456789abcdef
+          JWT_REFRESH_SECRET: ci_test_jwt_refresh_secret_key_0123456789abcdef0123456789abcdef0123456
+          VAULT_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+          CYBERPASS_SIGNING_KEY: ci_test_cyberpass_signing_key_0123456789abcdef0123456789abcdef
+          ADMIN_PASSKEY_SECRET: ci_test_admin_passkey_secret_0123456789abcdef
 
       # ── Frontend ──
       - name: 📦 Install Frontend Dependencies

@@ -13,6 +13,9 @@
  * - Tests AI-AL: Secret Scrubbing, Cache Bounding, Redirect Immunity & SSRF Regression
  */
 
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const crypto = require('crypto');
 const { execSync } = require('child_process');
 const { CloudSignatureVerifier, BoundedLruCache } = require('../services/ingestion/CloudSignatureVerifier');
@@ -26,12 +29,18 @@ describe('Phase 80 Step 3 — Cryptographic & Transport Verification Layer', () 
   let testGcpPrivateKey;
 
   beforeAll(() => {
-    // 1. Generate valid RSA Key & Self-Signed X.509 Certificate for AWS SNS tests
-    testRsaPrivateKeyPem = execSync('openssl genrsa 2048 2>/dev/null', { encoding: 'utf8' });
-    testRsaCertPem = execSync('openssl req -new -x509 -key /dev/stdin -subj "/CN=sns.amazonaws.com" -days 30 2>/dev/null', {
-      input: testRsaPrivateKeyPem,
-      encoding: 'utf8',
-    });
+    // 1. Generate valid RSA Key & Self-Signed X.509 Certificate for AWS SNS tests (Ubuntu OpenSSL 3 safe)
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'csx-step3-'));
+    const keyPath = path.join(tmpDir, 'test.key');
+    try {
+      testRsaPrivateKeyPem = execSync('openssl genrsa 2048 2>/dev/null', { encoding: 'utf8' });
+      fs.writeFileSync(keyPath, testRsaPrivateKeyPem, 'utf8');
+      testRsaCertPem = execSync(`openssl req -new -x509 -key "${keyPath}" -subj "/CN=sns.amazonaws.com" -days 30 2>/dev/null`, {
+        encoding: 'utf8',
+      });
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
 
     // 2. Generate RSA Key Pair for GCP OIDC JWT tests
     const gcpKeyPair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });

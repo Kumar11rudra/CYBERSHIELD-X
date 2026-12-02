@@ -2,34 +2,46 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
+function renderBoldSegments(text) {
+  return text.split(/(\*\*.*?\*\*)/g).map((part, idx) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={idx} className="text-white">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}
+
 const sections = [
   {
     id: 'encryption',
-    title: '1. Local Data Protection & CSFLE',
+    title: '1. Data Protection & Encryption',
     icon: '🔐',
     content: [
-      '**AES-256-GCM Encryption**: All sensitive profile identifiers (such as phone numbers, emails, and active API tokens) are encrypted locally prior to persistence using Client-Side Field-Level Encryption (CSFLE).',
-      '**JWT & Cookie Integrity**: User access tokens are delivered via cryptographically signed `httpOnly` secure cookies. This prevents script-based token extraction (XSS protection) and protects session integrity.'
-    ]
+      '**AES-256 Field Vault Encryption**: Sensitive profile identifiers and stored secrets are encrypted with AES-256 field-level encryption before database persistence.',
+      '**JWT & Cookie Integrity**: Access and refresh tokens are issued via cryptographically signed httpOnly Secure cookies with server-side session revocation.',
+    ],
   },
   {
     id: 'passwords',
-    title: '2. Identity & Credential Vaults',
+    title: '2. Identity, RBAC & Credential Hardening',
     icon: '🔑',
     content: [
-      '**Salted Password Hashing**: Passwords are never stored in plaintext. We utilize bcrypt hashing with a workload factor of 12 to ensure robust defense against offline dictionary and rainbow table attacks.',
-      '**Session Revocation**: System administrators can revoke compromised user sessions globally. Compromised or suspicious IP ranges are firewall-blocked in real-time.'
-    ]
+      '**Salted Password Hashing**: Passwords are hashed using bcrypt with a work factor of 12 and are never stored or logged in plaintext.',
+      '**Zero-Trust Admin & Passkey Isolation**: Administrative endpoints require strict role-based authentication, fail-closed environment secrets, and real-time IP firewall checks.',
+    ],
   },
   {
     id: 'reporting',
     title: '3. Vulnerability Disclosure & Audit',
     icon: '🚨',
     content: [
-      '**Responsible Disclosure**: If you discover a security vulnerability affecting our services, please email details directly to our security response team at **security@YOUR-DOMAIN.com**.',
-      '**Information Needed**: Include a detailed proof-of-concept description, replication steps, and the affected endpoint. We request that you give our response team reasonable time to remediate before disclosing details publicly.'
-    ]
-  }
+      '**Responsible Disclosure**: If you discover a security vulnerability affecting CyberShield X, report it privately to our security team at **official.cybershieldx@gmail.com** or via GitHub Security Advisories.',
+      '**Information Needed**: Include a detailed reproduction summary, affected endpoint or component, and impact notes so our team can validate and patch within SLA.',
+    ],
+  },
 ];
 
 export default function SecurityInformationPage() {
@@ -48,31 +60,34 @@ export default function SecurityInformationPage() {
         </div>
         <h1 className="text-4xl font-display font-black text-white tracking-tight mb-3">SECURITY INFORMATION</h1>
         <p className="text-cyber-muted text-xs uppercase tracking-[.3em] mb-4">
-          Effective: August 2026 · Version 1.0 · Technical Report
+          Effective: December 2026 · Version 2.0 · Verified Technical Posture
         </p>
         <p className="text-sm text-cyber-text/70 leading-relaxed">
-          This document details the cryptographic safeguards and vulnerability reporting protocols configured to protect active accounts on CyberShield X.
+          This page summarizes the verified cryptographic controls, zero-trust boundaries, and RFC 9116 vulnerability disclosure channels protecting CyberShield X.
         </p>
         <div className="mt-4 flex gap-3 flex-wrap">
           <Link to="/privacy" className="text-xs text-cyber-accent hover:underline">→ Privacy Policy</Link>
           <span className="text-cyber-muted text-xs">|</span>
           <Link to="/terms" className="text-xs text-cyber-accent hover:underline">→ Terms of Service</Link>
+          <span className="text-cyber-muted text-xs">|</span>
+          <Link to="/contact" className="text-xs text-cyber-accent hover:underline">→ Contact Security Team</Link>
         </div>
       </motion.div>
 
       <div className="space-y-4">
         {sections.map((sec) => (
           <div key={sec.id} className="border border-[#224466]/40 bg-[#070f21]/70 rounded-xl overflow-hidden">
-            <div
+            <button
+              type="button"
               onClick={() => setExpandedSection(expandedSection === sec.id ? null : sec.id)}
-              className="p-5 flex items-center justify-between cursor-pointer hover:bg-white/[0.01] transition-all"
+              className="w-full p-5 flex items-center justify-between cursor-pointer hover:bg-white/[0.01] transition-all text-left"
             >
               <div className="flex items-center gap-3">
                 <span className="text-xl">{sec.icon}</span>
                 <span className="text-sm font-bold text-white uppercase tracking-wider">{sec.title}</span>
               </div>
               <span className="text-cyber-muted text-xs">{expandedSection === sec.id ? '▲' : '▼'}</span>
-            </div>
+            </button>
 
             <AnimatePresence>
               {expandedSection === sec.id && (
@@ -84,7 +99,7 @@ export default function SecurityInformationPage() {
                 >
                   <div className="p-5 bg-black/30 border-t border-[#224466]/20 space-y-4 text-xs leading-relaxed text-gray-300">
                     {sec.content.map((p, idx) => (
-                      <p key={idx} dangerouslySetInnerHTML={{ __html: p.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>') }} />
+                      <p key={idx}>{renderBoldSegments(p)}</p>
                     ))}
                   </div>
                 </motion.div>

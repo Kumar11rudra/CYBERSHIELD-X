@@ -39,7 +39,7 @@ describe('Phase 22 & Phase 23 — SEO & Open Source Repository Standards', () =>
     const indexHtml = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
     expect(indexHtml).toContain('<link rel="canonical" href="https://www.cybershieldx.in/" />');
     expect(indexHtml).toContain('property="og:title"');
-    expect(indexHtml).toContain('property="og:url" content="https://www.cybershieldx.in"');
+    expect(indexHtml).toContain('property="og:url" content="https://www.cybershieldx.in/"');
     expect(indexHtml).toContain('name="twitter:card"');
     expect(indexHtml).toContain('application/ld+json');
   });

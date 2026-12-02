@@ -8,15 +8,14 @@ import ToolGrid from '../components/toolkit/cards/ToolGrid';
 import ExternalAlternativesModal from '../components/toolkit/cards/ExternalAlternativesModal';
 import BrandLogo from '../components/common/BrandLogo';
 import BinaryMatrixRain from '../components/home/BinaryMatrixRain';
-import { Search, X, Terminal, LogOut, Shield, Wrench, Activity, Compass } from 'lucide-react';
+import { Search, X, Terminal, LogOut, Shield, Wrench, Activity, Compass, ChevronDown } from 'lucide-react';
 
 /**
  * 🛡️ DashboardPage
  * Clean, modern dashboard matching Step 209 specifications:
  * - Completely disconnected from old sidebar
  * - Clean top header: BrandLogo (left), Terminal, User info, Logout (right)
- * - Main area containing ONLY the 125-tool catalog grid
- * - 4-column responsive grid with colorful pastel cards
+ * - Main area containing the 100+ tool catalog grid (compact density for 100% zoom)
  */
 export default function DashboardPage() {
   const { user, logout } = useAuth();
@@ -246,7 +245,7 @@ export default function DashboardPage() {
 
       {/* ── Clean Top Header (Dark Cyber Header) ── */}
       <header className="w-full bg-[#020814]/90 backdrop-blur-md border-b border-cyan-500/20 sticky top-0 z-30 shadow-lg">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-4">
           {/* LEFT: CyberShield X Logo */}
           <Link
             to="/"
@@ -318,7 +317,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 relative z-10">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4 relative z-10">
         {/* ── Keyframe Style for Typewriter Cursor ── */}
         <style>{`
           @keyframes cursorBlink {
@@ -327,10 +326,10 @@ export default function DashboardPage() {
           }
         `}</style>
 
-        {/* ── Section Header (Clean Dark Cyber Headline) ── */}
-        <div className="flex flex-col items-center text-center space-y-4">
+        {/* ── Section Header (Compact Dark Cyber Headline for 100% Zoom) ── */}
+        <div className="flex flex-col items-center text-center space-y-2.5">
           <div className="flex flex-col items-center text-center">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight text-center min-h-[48px] sm:min-h-[56px] flex items-center justify-center flex-wrap">
+            <h1 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold text-white tracking-tight text-center min-h-[34px] sm:min-h-[42px] flex items-center justify-center flex-wrap">
               <span>{typedPrefix}</span>
               {typedAccent && (
                 <span className="bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent inline-block ml-1.5">
@@ -339,22 +338,22 @@ export default function DashboardPage() {
               )}
               {!isTypingComplete && (
                 <span
-                  className="inline-block w-1.5 h-7 sm:h-9 bg-cyan-400 ml-1.5 align-middle"
+                  className="inline-block w-1.5 h-6 sm:h-7 bg-cyan-400 ml-1.5 align-middle"
                   style={{ animation: 'cursorBlink 0.7s infinite' }}
                 />
               )}
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-3xl leading-relaxed mx-auto text-center">
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed mx-auto text-center">
               Explore 100+ curated cybersecurity tools with trusted external resources. No complex setup — just click and start.
             </p>
           </div>
 
-          {/* ── Precision Cyber Pill Search Bar ── */}
-          <div className="relative w-full max-w-2xl pt-2 mx-auto group">
-            <div className="flex items-center w-full rounded-full bg-[#070d1c]/95 backdrop-blur-xl px-4 sm:px-5 py-2.5 sm:py-3 border border-cyan-500/30 hover:border-cyan-400/55 focus-within:border-cyan-400 focus-within:shadow-[0_0_0_3px_rgba(0,212,255,0.14)] transition-all duration-200">
+          {/* ── Compact Precision Cyber Pill Search Bar ── */}
+          <div className="relative w-full max-w-2xl pt-0.5 mx-auto group">
+            <div className="flex items-center w-full rounded-full bg-[#070d1c]/95 backdrop-blur-xl px-4 py-2 border border-cyan-500/30 hover:border-cyan-400/55 focus-within:border-cyan-400 focus-within:shadow-[0_0_0_3px_rgba(0,212,255,0.14)] transition-all duration-200">
               <Search
-                size={19}
-                className="text-cyan-400 shrink-0 mr-3 transition-transform duration-200 group-focus-within:scale-105"
+                size={16}
+                className="text-cyan-400 shrink-0 mr-2.5 transition-transform duration-200 group-focus-within:scale-105"
               />
               <input
                 ref={searchInputRef}
@@ -363,7 +362,7 @@ export default function DashboardPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tools, categories, capabilities... (Press '/' to focus)"
                 aria-label="Search tools"
-                className="w-full bg-transparent border-none text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none focus:ring-0 selection:bg-cyan-500/30"
+                className="w-full bg-transparent border-none text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-0 selection:bg-cyan-500/30"
               />
               <div className="flex items-center gap-1.5 shrink-0 ml-2">
                 {searchQuery ? (
@@ -376,7 +375,7 @@ export default function DashboardPage() {
                     aria-label="Clear search"
                     className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                   >
-                    <X size={16} />
+                    <X size={14} />
                   </button>
                 ) : (
                   <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-bold text-cyan-300 bg-cyan-950/70 border border-cyan-500/30 shadow-xs">
@@ -387,8 +386,8 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* ── Primary Status Filter Tabs + Compact Domain Dropdown (Option B) ── */}
-          <div className="w-full max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          {/* ── Primary Status Filter Tabs + Crisp Custom-Arrow Domain Dropdown ── */}
+          <div className="w-full max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-2 pt-0.5">
             {[
               {
                 id: 'ALL',
@@ -413,7 +412,7 @@ export default function DashboardPage() {
                   type="button"
                   data-testid={`status-filter-${tab.id.toLowerCase()}`}
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all duration-150 border cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-wide transition-all duration-150 border cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
                     isSelected
                       ? tab.activeClass
                       : 'bg-slate-900/85 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800 hover:border-cyan-500/40'
@@ -424,12 +423,12 @@ export default function DashboardPage() {
               );
             })}
 
-            <div className="relative">
+            <div className="relative inline-flex items-center">
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 aria-label="Filter by security domain"
-                className="px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-900/90 text-slate-200 border border-slate-700/80 hover:border-cyan-500/50 focus:outline-none focus:ring-2 focus:ring-cyan-400 cursor-pointer"
+                className="appearance-none bg-none pl-3.5 pr-9 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/90 text-slate-200 border border-slate-700/80 hover:border-cyan-500/50 focus:outline-none focus:ring-2 focus:ring-cyan-400 cursor-pointer"
               >
                 {categories.map((cat) => {
                   const count =
@@ -443,6 +442,11 @@ export default function DashboardPage() {
                   );
                 })}
               </select>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-cyan-400"
+              />
             </div>
           </div>
         </div>
