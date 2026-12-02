@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased — Branch `feat/unslop-quick-wins`] - 2026-12-02
+### Unslop Step 1: Copy, Emoji, Contrast & Navigation Quick Wins
+> **Isolated on branch `feat/unslop-quick-wins` (zero impact on `main` / live site pending review).**
+
+- **Locale Copy & Emoji Cleanup (`client/src/locales/en.json`, `client/src/locales/hi.json`)**:
+  - Removed CTA and badge emojis (`🚀`, `🔒`, `🔓`) from `ctaCreate`, `ctaLaunch`, `loginRequired`, and `unlockFullAccess`.
+  - Removed duplicate step prefixes (`1. `, `2. `, `3. `) in `en.json` workflow titles.
+  - Updated stale `toolkitDesc` from `60+` to `125` cybersecurity tools.
+  - Removed generic SaaS filler (`No credit card required.` / `ज़ीरो क्रेडिट कार्ड आवश्यक।`) from `finalCta.desc`.
+- **HomePage Copy, Contrast & Link Fixes (`client/src/pages/HomePage.jsx`)**:
+  - Replaced giant workflow card emojis (`📋`, `⚡`, `🎯`) with crisp typographic `STEP 01`–`STEP 03` labels.
+  - Replaced redirecting footer link `{ label: 'Live Models', path: '/toolkit' }` with `{ label: 'Security Tools', path: '/dashboard' }`.
+  - Upgraded muted body and footer text contrast/size (`#94a3b8`, `12px` footer nav & legal links) and removed static green status dot from the footer version pill.
+- **Dashboard Eyebrow Cleanup (`client/src/pages/DashboardPage.jsx`)**:
+  - Removed redundant `CYBERSHIELD X` decorative pill above the main `h1` headline.
+- **Quality Gates**: 18/18 client test suites PASS (`157/157`), production build Exit Code 0.
+
 ## [v63.5.1] - 2026-11-16
 ### Audit Remediation: SEO, Security, Headers & Production Hardening
 > **Full platform + GitHub + Google Search Console audit with all identified mismatches fixed and production hardening applied.**

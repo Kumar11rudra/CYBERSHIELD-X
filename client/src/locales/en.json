@@ -349,9 +349,9 @@
       "badge": "CYBER THREAT INTELLIGENCE",
       "subtitle": "Real-time cybersecurity and threat intelligence platform",
       "desc": "Scan URLs, IPs, domains, file hashes, QR codes, UPI payment links, SSL certificates, WHOIS records, and suspicious messages — all unified into one clear score and actionable report.",
-      "ctaCreate": "🚀 CREATE FREE ACCOUNT",
+      "ctaCreate": "CREATE FREE ACCOUNT",
       "ctaSignIn": "SIGN IN →",
-      "ctaLaunch": "🚀 GET STARTED"
+      "ctaLaunch": "GET STARTED"
     },
     "stats": {
       "threatModules": "Security Tools",
@@ -362,11 +362,11 @@
     "modules": {
       "subtitle": "CYBERSECURITY MODULES & TOOLS",
       "title": "One Platform. Every Threat Vector.",
-      "loginRequired": "🔒 LOGIN REQUIRED",
+      "loginRequired": "LOGIN REQUIRED",
       "previewTitle": "PREVIEW TOOLS",
       "previewHeader": "See all tools before you log in",
       "previewDesc": "Explore tools, run demo scans, and test features with zero signup required to preview.",
-      "unlockFullAccess": "🔓 GET FULL ACCESS",
+      "unlockFullAccess": "GET FULL ACCESS",
       "launchDemo": "LAUNCH DEMO",
       "scanTitle": "URL / IP / Domain Scanner",
       "scanDesc": "Scan any URL, IP address, or domain against top threat databases and get an instant security verdict.",
@@ -385,16 +385,16 @@
       "bulkTitle": "Bulk Scanner",
       "bulkDesc": "Upload a CSV file or paste multiple targets to scan them together and export a summary report.",
       "toolkitTitle": "CyberShield X Security Toolkit",
-      "toolkitDesc": "Access 60+ industry-standard cybersecurity tools in one unified dashboard."
+      "toolkitDesc": "Access 125 industry-standard cybersecurity tools in one unified dashboard."
     },
     "workflow": {
       "subtitle": "HOW IT WORKS",
       "title": "From suspicious target to clear protection",
-      "step1Title": "1. Submit any target",
+      "step1Title": "Submit any target",
       "step1Desc": "Paste a URL, domain, IP address, file hash, UPI ID, or suspicious message.",
-      "step2Title": "2. Multi-source analysis",
+      "step2Title": "Multi-source analysis",
       "step2Desc": "CyberShield X queries global threat databases, DNS records, and reputation feeds simultaneously.",
-      "step3Title": "3. Clear action & report",
+      "step3Title": "Clear action & report",
       "step3Desc": "Get an easy-to-understand risk score, complete report, and PDF download with clear recommendations."
     },
     "intelSources": {
@@ -418,7 +418,7 @@
     },
     "finalCta": {
       "title": "Ready to protect your systems?",
-      "desc": "Create a free account to unlock full scan history, interactive dashboards, PDF export reports, and email notifications. No credit card required."
+      "desc": "Create a free account to unlock full scan history, interactive dashboards, PDF export reports, and email notifications."
     },
     "footer": {
       "builtBy": "Built by the CyberShield X Team",

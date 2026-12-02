@@ -484,8 +484,8 @@ export default function HomePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.5 }}
           style={{
-            fontSize: 14,
-            color: '#5a7fa8',
+            fontSize: 15,
+            color: '#94a3b8',
             lineHeight: 1.8,
             marginBottom: 38,
             maxWidth: 600,
@@ -553,8 +553,8 @@ export default function HomePage() {
               </div>
               <div
                 style={{
-                  fontSize: 10,
-                  color: '#5a7fa8',
+                  fontSize: 11,
+                  color: '#94a3b8',
                   letterSpacing: 2,
                   marginTop: 4,
                   textTransform: 'uppercase',
@@ -842,8 +842,8 @@ export default function HomePage() {
             />
             <p
               style={{
-                fontSize: 12,
-                color: '#5a7fa8',
+                fontSize: 14,
+                color: '#94a3b8',
                 maxWidth: 600,
                 margin: '16px auto 0',
                 lineHeight: 1.6,
@@ -939,30 +939,27 @@ export default function HomePage() {
             {[
               {
                 step: '01',
-                title: t('home.workflow.step1Title') || 'Input Target',
+                title: t('home.workflow.step1Title') || 'Submit any target',
                 desc:
                   t('home.workflow.step1Desc') ||
                   'Enter an IP, domain, URL, or hash for automated discovery.',
                 color: '#00bfff',
-                icon: '📋',
               },
               {
                 step: '02',
-                title: t('home.workflow.step2Title') || 'Run Analysis',
+                title: t('home.workflow.step2Title') || 'Multi-source analysis',
                 desc:
                   t('home.workflow.step2Desc') ||
                   'Dispatch non-invasive probes across 35+ global intel sources.',
                 color: '#00ff88',
-                icon: '⚡',
               },
               {
                 step: '03',
-                title: t('home.workflow.step3Title') || 'Review Intelligence',
+                title: t('home.workflow.step3Title') || 'Clear action & report',
                 desc:
                   t('home.workflow.step3Desc') ||
                   'Generate comprehensive risk telemetry and actionable defense plans.',
                 color: '#ff8c00',
-                icon: '🎯',
               },
             ].map((s, i) => (
               <motion.div
@@ -986,23 +983,16 @@ export default function HomePage() {
               >
                 <div
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    marginBottom: 14,
+                    display: 'inline-block',
+                    fontFamily: 'Orbitron,monospace',
+                    fontSize: 12,
+                    fontWeight: 800,
+                    letterSpacing: 2,
+                    color: s.color,
+                    marginBottom: 12,
                   }}
                 >
-                  <span style={{ fontSize: 28 }}>{s.icon}</span>
-                  <span
-                    style={{
-                      fontFamily: 'Orbitron,monospace',
-                      fontSize: 22,
-                      fontWeight: 900,
-                      color: s.color,
-                    }}
-                  >
-                    {s.step}
-                  </span>
+                  STEP {s.step}
                 </div>
                 <h3
                   style={{
@@ -1016,8 +1006,8 @@ export default function HomePage() {
                 </h3>
                 <p
                   style={{
-                    fontSize: 12,
-                    color: '#5a7fa8',
+                    fontSize: 13,
+                    color: '#94a3b8',
                     lineHeight: 1.7,
                     margin: 0,
                   }}
@@ -1152,7 +1142,7 @@ export default function HomePage() {
                 >
                   {src.name}
                 </div>
-                <div style={{ fontSize: 11, color: '#3b5a7a' }}>{src.desc}</div>
+                <div style={{ fontSize: 12, color: '#94a3b8' }}>{src.desc}</div>
               </motion.div>
             ))}
           </div>
@@ -1251,8 +1241,8 @@ export default function HomePage() {
           </h2>
           <p
             style={{
-              fontSize: 14,
-              color: '#5a7fa8',
+              fontSize: 15,
+              color: '#94a3b8',
               lineHeight: 1.8,
               marginBottom: 36,
             }}
@@ -1338,22 +1328,21 @@ export default function HomePage() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 4,
-              color: '#64748b',
-              fontSize: 10,
+              gap: 6,
+              color: '#94a3b8',
+              fontSize: 12,
               fontFamily: '"JetBrains Mono", monospace',
             }}
           >
-            <span style={{ color: '#00bfff' }}>✉</span>
             <a
               href="mailto:official.cybershieldx@gmail.com"
               style={{
-                color: '#64748b',
+                color: '#94a3b8',
                 textDecoration: 'none',
                 transition: 'color 0.2s',
               }}
               onMouseEnter={(e) => (e.currentTarget.style.color = '#fff')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#64748b')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
             >
               official.cybershieldx@gmail.com
             </a>
@@ -1364,7 +1353,7 @@ export default function HomePage() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 16,
+            gap: 20,
             flexWrap: 'wrap',
             justifyContent: 'center',
           }}
@@ -1373,60 +1362,37 @@ export default function HomePage() {
             { label: 'Platform', path: '/login' },
             { label: 'Security', path: '/security' },
             { label: 'Core Team', path: '/team' },
-            { label: 'Live Models', path: '/toolkit' },
+            { label: 'Security Tools', path: '/dashboard' },
             { label: 'Contact Us', path: '/contact' },
             { label: 'Create Account', path: '/signup' },
             { label: 'Comms Line', path: 'tel:+919351636193', external: true },
             ...(user?.role === 'admin'
               ? [{ label: 'Admin Portal', path: '/nexus-admin' }]
               : []),
-          ].map((item, i) =>
-            item.external ? (
-              <a
-                key={i}
-                href={item.path}
-                style={{
-                  color: '#475569',
-                  textDecoration: 'none',
-                  fontSize: 9,
-                  fontWeight: 700,
-                  letterSpacing: 1,
-                  textTransform: 'uppercase',
-                  transition: 'all 0.3s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = '#00bfff';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = '#475569';
-                }}
-              >
+          ].map((item, i) => {
+            const linkStyle = {
+              color: '#94a3b8',
+              textDecoration: 'none',
+              fontSize: 12,
+              fontWeight: 600,
+              letterSpacing: 0.8,
+              textTransform: 'uppercase',
+              transition: 'color 0.2s',
+            };
+            const hoverHandlers = {
+              onMouseEnter: (e) => { e.currentTarget.style.color = '#00bfff'; },
+              onMouseLeave: (e) => { e.currentTarget.style.color = '#94a3b8'; },
+            };
+            return item.external ? (
+              <a key={i} href={item.path} style={linkStyle} {...hoverHandlers}>
                 {item.label}
               </a>
             ) : (
-              <Link
-                key={i}
-                to={item.path}
-                style={{
-                  color: '#475569',
-                  textDecoration: 'none',
-                  fontSize: 9,
-                  fontWeight: 700,
-                  letterSpacing: 1,
-                  textTransform: 'uppercase',
-                  transition: 'all 0.3s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = '#00bfff';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = '#475569';
-                }}
-              >
+              <Link key={i} to={item.path} style={linkStyle} {...hoverHandlers}>
                 {item.label}
               </Link>
-            )
-          )}
+            );
+          })}
         </div>
 
         <div
@@ -1451,19 +1417,9 @@ export default function HomePage() {
               justifyContent: 'center',
               gap: 8,
               fontFamily: '"JetBrains Mono", monospace',
-              fontSize: 10,
+              fontSize: 11,
             }}
           >
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: '50%',
-                background: '#00ff88',
-                boxShadow: '0 0 6px #00ff88',
-                display: 'inline-block',
-              }}
-            />
             <span style={{ color: '#94a3b8', fontWeight: 600, letterSpacing: '0.8px' }}>
               CYBERSHIELD X
             </span>
@@ -1485,8 +1441,8 @@ export default function HomePage() {
           {/* CENTER: Legal & Copyright Links */}
           <div
             style={{
-              color: '#64748b',
-              fontSize: 10,
+              color: '#94a3b8',
+              fontSize: 12,
               letterSpacing: 0.5,
               display: 'flex',
               alignItems: 'center',

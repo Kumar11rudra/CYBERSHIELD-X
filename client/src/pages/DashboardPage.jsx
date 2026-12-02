@@ -316,10 +316,6 @@ export default function DashboardPage() {
         {/* ── Section Header (Dark Cyber Reference + RGB Typewriter Stream) ── */}
         <div className="flex flex-col items-center text-center space-y-4">
           <div className="flex flex-col items-center text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-xs font-mono font-extrabold tracking-widest text-cyan-400 uppercase mb-3 shadow-[0_0_15px_rgba(0,212,255,0.15)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              <span>CYBERSHIELD X</span>
-            </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight text-center min-h-[48px] sm:min-h-[56px] flex items-center justify-center flex-wrap">
               <span>{typedPrefix}</span>
               {typedAccent && (
