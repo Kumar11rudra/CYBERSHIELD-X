@@ -141,8 +141,8 @@ const AppRoutes = () => (
       {/* ─── Standalone Tools ──────────────────────────────────────────── */}
       <Route path="upi-verifier" element={<PrivateRoute><UpiVerifierPage /></PrivateRoute>} />
       <Route path="qr-scanner" element={<PrivateRoute><QRScannerPage /></PrivateRoute>} />
-      <Route path="vault" element={<VaultPage />} />
-      <Route path="breach-checker" element={<BreachCheckerPage />} />
+      <Route path="vault" element={<PrivateRoute><VaultPage /></PrivateRoute>} />
+      <Route path="breach-checker" element={<PrivateRoute><BreachCheckerPage /></PrivateRoute>} />
       <Route path="api-limits" element={<PrivateRoute><ApiLimitsPage /></PrivateRoute>} />
       <Route path="history" element={<PrivateRoute><HistoryPage /></PrivateRoute>} />
       <Route path="history/:id" element={<PrivateRoute><ScanDetailPage /></PrivateRoute>} />

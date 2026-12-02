@@ -299,7 +299,7 @@ export default function CommandPaletteModal({ isOpen, onClose, onOpenTerminalWit
               <span><kbd className="px-1 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">↑</kbd> <kbd className="px-1 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">↓</kbd> Navigate</span>
               <span><kbd className="px-1 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">↵</kbd> Select</span>
             </div>
-            <span className="text-cyan-400 font-bold">{allTools.length} Canonical Tools Indexed</span>
+            <span className="text-cyan-400 font-bold">{allTools.length >= 100 ? '100+' : allTools.length} Security Tools Indexed</span>
           </div>
         </motion.div>
       </motion.div>

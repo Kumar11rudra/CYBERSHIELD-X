@@ -67,7 +67,7 @@ describe('Dashboard Tools Breakdown & Welcome Modal Reliability', () => {
     sessionStorage.clear();
   });
 
-  test('1. Renders 125 tools available with working websites and coming soon breakdown', () => {
+  test('1. Renders 100+ tools available with Available / Coming Soon status filters', () => {
     act(() => {
       root.render(
         <MemoryRouter initialEntries={['/dashboard']}>
@@ -77,9 +77,27 @@ describe('Dashboard Tools Breakdown & Welcome Modal Reliability', () => {
     });
 
     const infoBar = container.textContent;
-    expect(infoBar).toContain('125 tools available');
+    expect(infoBar).toContain('100+ tools available');
     expect(infoBar).toContain('55 Working Websites');
     expect(infoBar).toContain('70 Coming Soon / Repository');
+
+    // Click Available filter tab -> filters down to 55 working tools only
+    const availableBtn = container.querySelector('[data-testid="status-filter-available"]');
+    expect(availableBtn).not.toBeNull();
+    act(() => {
+      availableBtn.click();
+    });
+    expect(container.textContent).toContain('55 tools available');
+    expect(container.textContent).toContain('0 Coming Soon / Repository');
+
+    // Click Coming Soon filter tab -> filters down to 70 coming soon tools only
+    const comingSoonBtn = container.querySelector('[data-testid="status-filter-coming_soon"]');
+    expect(comingSoonBtn).not.toBeNull();
+    act(() => {
+      comingSoonBtn.click();
+    });
+    expect(container.textContent).toContain('70 tools available');
+    expect(container.textContent).toContain('0 Working Websites');
   });
 
   test('2. Dynamic breakdown recalculates when filtering by search query', () => {

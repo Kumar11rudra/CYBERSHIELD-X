@@ -59,7 +59,7 @@ const NAV_SECTIONS = [
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
       { to: '/terminal', label: 'Terminal', icon: 'terminal', badge: 'NATIVE' },
-      { to: '/dashboard', label: 'Security Tools', icon: 'toolkit', badge: totalCanonicalTools ? `${totalCanonicalTools}` : '125' },
+      { to: '/dashboard', label: 'Security Tools', icon: 'toolkit', badge: totalCanonicalTools >= 100 ? '100+' : `${totalCanonicalTools}` },
       { to: '/scan', label: 'Live Scanner', icon: 'scanner', badge: 'LIVE' },
       { to: '/web-forensics', label: 'Web Forensics', icon: 'globe' },
       { to: '/breach-checker', label: 'Dark Web Monitor', icon: 'monitor' },
@@ -504,9 +504,9 @@ export default function Layout() {
 
             {/* Center: Real Tooling Census */}
             <div className="hidden md:flex items-center gap-2">
-              <span className="text-cyan-300 font-bold">{totalCanonicalTools} TOOLS REGISTERED</span>
+              <span className="text-cyan-300 font-bold">{totalCanonicalTools >= 100 ? '100+' : totalCanonicalTools} TOOLS REGISTERED</span>
               <span className="text-white/20">•</span>
-              <span className="text-emerald-400">{totalCanonicalTools} VERIFIED WORKING</span>
+              <span className="text-emerald-400">{totalCanonicalTools >= 100 ? '100+' : totalCanonicalTools} LIVE CATALOG</span>
               <span className="text-white/20">•</span>
               <span className="text-emerald-400">0 BLOCKED DEPENDENCIES</span>
             </div>

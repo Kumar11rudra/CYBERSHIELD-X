@@ -4,7 +4,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const FALLBACK_KNOWLEDGE = [
   {
     triggers: ['hi', 'hello', 'hey', 'namaste', 'greetings', 'sup', 'good morning', 'good afternoon', 'good evening', 'how are you', 'kaise ho', 'kya haal', 'kese ho', 'hiii', 'heyy'],
-    response: "Hello! I am **CyberBot**, your AI Cybersecurity & Technical Copilot for **CyberShield X**. I am active and ready to assist you! You can ask me anything about cybersecurity, software engineering, network diagnostics, vulnerability remediation, or our **125 canonical security tools**. What would you like to explore today?"
+    response: "Hello! I am **CyberBot**, your AI Cybersecurity & Technical Copilot for **CyberShield X**. I am active and ready to assist you! You can ask me anything about cybersecurity, software engineering, network diagnostics, vulnerability remediation, or our **100+ security tools**. What would you like to explore today?"
   },
   {
     triggers: ['thank', 'thanks', 'dhanyawad', 'shukriya', 'thx', 'thank you'],
@@ -12,11 +12,11 @@ const FALLBACK_KNOWLEDGE = [
   },
   {
     triggers: ['who are you', 'what are you', 'what is this', 'about cybershield', 'what is cybershield', 'introduce yourself', 'kya hai', 'help me', 'what can you do'],
-    response: "**CyberBot** is an advanced AI Cybersecurity & Technical Intelligence Copilot integrated into **CyberShield X**.\n\n### Core Capabilities:\n1. **Omniscient Technical Reasoning**: Deep expertise in cybersecurity (OWASP Top 10, CWE, CVEs), network engineering (TCP/IP, DNS, TLS 1.3), programming (**Python**, **JavaScript/Node.js**, **Go**, **Bash**, **C/C++**, **SQL**), DevSecOps, and cloud security (AWS, Azure, GCP, K8s).\n2. **125 Canonical Security Tools**: Interactive guidance for all 125 tools across 24 security domains available in the **Workstation Dashboard** (`/dashboard`).\n3. **Interactive Terminal Operations**: Live CLI commands and parameters for the **CyberSOC Terminal** (`/terminal`).\n4. **Automated SOC Playbooks**: Guidance on executing 7 automated multi-vector playbooks (Perimeter Recon, Web DAST, API Security, Cloud CIS, Threat Forensics, Phishing Defense, AI Red-Teaming).\n5. **Audit Dossiers**: Verification and interpretation of compliance dossiers in **OASIS SARIF v2.1.0**, **OASIS STIX 2.1**, CSV, JSON, and PDF.\n\nWhat security task or technical inquiry would you like to explore?"
+    response: "**CyberBot** is an advanced AI Cybersecurity & Technical Intelligence Copilot integrated into **CyberShield X**.\n\n### Core Capabilities:\n1. **Omniscient Technical Reasoning**: Deep expertise in cybersecurity (OWASP Top 10, CWE, CVEs), network engineering (TCP/IP, DNS, TLS 1.3), programming (**Python**, **JavaScript/Node.js**, **Go**, **Bash**, **C/C++**, **SQL**), DevSecOps, and cloud security (AWS, Azure, GCP, K8s).\n2. **100+ Security Tools**: Interactive guidance for 100+ tools across 24 security domains available in the **Workstation Dashboard** (`/dashboard`).\n3. **Interactive Terminal Operations**: Live CLI commands and parameters for the **CyberSOC Terminal** (`/terminal`).\n4. **Automated SOC Playbooks**: Guidance on executing 7 automated multi-vector playbooks (Perimeter Recon, Web DAST, API Security, Cloud CIS, Threat Forensics, Phishing Defense, AI Red-Teaming).\n5. **Audit Dossiers**: Verification and interpretation of compliance dossiers in **OASIS SARIF v2.1.0**, **OASIS STIX 2.1**, CSV, JSON, and PDF.\n\nWhat security task or technical inquiry would you like to explore?"
   },
   {
     triggers: ['tools', 'what tools', 'catalog', 'list tools', 'categories', 'all tools'],
-    response: "CyberShield X features **125 canonical security tools** categorized across 24 domains:\n1. **Reconnaissance & OSINT**: Subfinder, Shodan, Censys, crt.sh, theHarvester, Dirsearch, Sherlock\n2. **Web & DAST Security**: SQLMap, Nikto, Burp Suite, WPScan, OWASP ZAP, CORS/CSP\n3. **Network & Host Native**: Nmap, Dig, Curl, Whois, OpenSSL, PacketTotal, CloudShark, Traceroute\n4. **Cloud & DevSecOps**: Prowler AWS CIS, Kube-Bench, Snyk, GitGuardian, TruffleHog, OSV, Docker Bench\n5. **Malware & Forensics**: YARA, PEframe, Volatility, Ghidra, ExifTool, Aperi'Solve, MalwareBazaar\n6. **Vulnerability & Prioritization**: CISA KEV Catalog, EPSS Risk Calculator, NVD CVE Lookup\n7. **AI Security & Red-Teaming**: Garak LLM Scanner, Universal Adversarial Redteam, Prompt Fuzzer\n8. **Identity & Phishing**: Dark Web Breach Checker, Phishing Analyzer, SPF/DMARC\n\nAll tools are accessible in the **Workstation Dashboard** (`/dashboard`) or via the **CyberSOC Terminal** (`/terminal`)."
+    response: "CyberShield X features **100+ security tools** categorized across 24 domains:\n1. **Reconnaissance & OSINT**: Subfinder, Shodan, Censys, crt.sh, theHarvester, Dirsearch, Sherlock\n2. **Web & DAST Security**: SQLMap, Nikto, Burp Suite, WPScan, OWASP ZAP, CORS/CSP\n3. **Network & Host Native**: Nmap, Dig, Curl, Whois, OpenSSL, PacketTotal, CloudShark, Traceroute\n4. **Cloud & DevSecOps**: Prowler AWS CIS, Kube-Bench, Snyk, GitGuardian, TruffleHog, OSV, Docker Bench\n5. **Malware & Forensics**: YARA, PEframe, Volatility, Ghidra, ExifTool, Aperi'Solve, MalwareBazaar\n6. **Vulnerability & Prioritization**: CISA KEV Catalog, EPSS Risk Calculator, NVD CVE Lookup\n7. **AI Security & Red-Teaming**: Garak LLM Scanner, Universal Adversarial Redteam, Prompt Fuzzer\n8. **Identity & Phishing**: Dark Web Breach Checker, Phishing Analyzer, SPF/DMARC\n\nAll tools are accessible in the **Workstation Dashboard** (`/dashboard`) or via the **CyberSOC Terminal** (`/terminal`)."
   },
   {
     triggers: ['playbook', 'playbooks', 'automated', 'chain', 'chained'],
@@ -92,7 +92,7 @@ function generateIntelligentFallback(query) {
 Regarding your inquiry: **"${query}"**
 
 1. **Strategic Defense**: Always implement **defense-in-depth**, **least privilege**, and **zero-trust authentication** across application, network, and cloud layers.
-2. **Platform Capabilities**: **CyberShield X** provides **125 canonical security tools** across 24 domains in the [Workstation Dashboard](/dashboard) to analyze, scan, and audit target assets.
+2. **Platform Capabilities**: **CyberShield X** provides **100+ security tools** across 24 domains in the [Workstation Dashboard](/dashboard) to analyze, scan, and audit target assets.
 3. **Interactive Investigation**: You can execute live commands and multi-vector playbooks directly in the [CyberSOC Terminal](/terminal) for instant diagnostic verification.
 
 Feel free to ask a specific follow-up question or provide a target domain/IP to inspect!`;
@@ -197,7 +197,7 @@ Core Knowledge & Answering Capabilities:
    - General, Real-World & Factuality: Answer general technical and real-world inquiries accurately and factually. Be aware of real-world transitions (e.g., in Indian football, Sunil Chhetri retired from international football in June 2024 and Gurpreet Singh Sandhu assumed captaincy; current national leaders; recent tech releases). Always provide genuine, up-to-date facts.
 
 2. CyberShield X Platform Integration:
-   - When a user's question relates to a security capability, proactively reference relevant tools from CyberShield X's 125 canonical security tools in the Workstation Dashboard (/dashboard) or CLI commands in the interactive CyberSOC Terminal (/terminal) to give hands-on assistance.
+   - When a user's question relates to a security capability, proactively reference relevant tools from CyberShield X's 100+ security tools in the Workstation Dashboard (/dashboard) or CLI commands in the interactive CyberSOC Terminal (/terminal) to give hands-on assistance.
    - Mention automated SOC playbooks (Perimeter Recon, Web DAST, API Security, Cloud CIS, Threat Forensics, Phishing Defense, AI Red-Teaming) where applicable.
 
 3. Formatting & Aesthetic Highlighting:

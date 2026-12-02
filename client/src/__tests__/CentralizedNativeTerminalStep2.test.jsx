@@ -287,7 +287,7 @@ describe('Centralized Native Terminal — Step 2 Native Tool Discovery & Registr
     expect(container.textContent).toContain('openssl');
     expect(container.textContent).toContain('ping');
     expect(container.textContent).toContain('traceroute');
-    expect(container.textContent).toContain('/toolkit');
+    expect(container.textContent).toContain('/dashboard');
   });
 
   // ── 7. Strict Architectural Boundaries ────────────────────────────────────

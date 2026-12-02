@@ -2,9 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased — Branch `feat/unslop-quick-wins`] - 2026-12-02
+## [v63.5.3] - 2026-12-03
+### Zero-Trust Homepage Tool Gate, `100+` Global Unification & Dashboard Available/Coming Soon Filter
+> **Closes unauthenticated tool discovery bypasses, fixes Homepage stats animation, implements Option B Dashboard status filtering, and unifies all public/AI/GitHub counts to `100+`.**
+
+- **Zero-Trust Auth Enforcement (`NexusCategoryGrid.jsx`, `HomePage.jsx`, `App.jsx`)**:
+  - Restored mandatory Sign-In redirect (`/login?returnTo=%2Fdashboard`) for unauthenticated clicks/Enter on all 24 Homepage category cards, all 9 Intel Source cards, and HIBP `"Check Your Data"` links.
+  - Guarded `ExternalAlternativesModal` on `HomePage.jsx` behind `Boolean(user && selectedAlternativeTool)`.
+  - Wrapped `/vault` (`VaultPage`) and `/breach-checker` (`BreachCheckerPage`) in `<PrivateRoute>` in `App.jsx` while keeping legal and security posture pages public.
+- **Dashboard Filter Upgrade — Option B (`DashboardPage.jsx`)**:
+  - Replaced the 25-pill horizontal scroll bar with clean primary status tabs: **`All (100+)`**, **`Available (55)`**, **`Coming Soon (70)`** + compact **24-Domain dropdown** (`All Domains`).
+  - Enforced working-first ordering so `Available` (Online) tools always render ahead of `Coming Soon` items in `All`.
+- **Homepage Counter Fix & Global `100+` Unification (`HomePage.jsx`, `README.md`, `og-banner.svg/.png`, `AIOrchestrator.js`, `SecurityCopilot.jsx`, `CYBERSHIELD_X_TOOLS_AND_MODELS_MAP.md`, `PROJECT_STATE.md`, `ARCHITECTURE.md`, `CYBERSHIELD_X_MASTER_ROADMAP.md`)**:
+  - Rebuilt `Counter` using one-shot `requestAnimationFrame` ease-out (~1.1s total, zero scroll-restart/interval leaks) counting smoothly to `100+`.
+  - Unified all UI, AI prompts, GitHub README, banner image, and SSOT docs to **`100+ Security Tools`** (eliminating stale `110`/`111`/`125` drift).
+
+## [v63.5.2] - 2026-12-02
 ### Unslop Step 1 & Step 2: Copy, Icons, Contrast & Visual Restraint
-> **Isolated on branch `feat/unslop-quick-wins` (zero impact on `main` / live site pending review).**
+> **Merged to `main` and verified live on `cybershieldx.in` (`167f5f5`).**
 
 - **Step 2 — Visual Restraint & Lucide Iconography (`NexusCategoryGrid.jsx`, `CyberToolCard.jsx`, `DashboardPage.jsx`, `HomePage.jsx`)**:
   - Replaced all 24 raw OS category emojis (`🌐`, `🧪`, `☣️`, etc.) and `🔥`/`⚡` badge emojis with crisp `lucide-react` icons while preserving `data-testid="high-demand-badge"` and `data-testid="trending-badge"` test contracts.

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CATEGORIES, getAllTools } from '../toolkit/toolConfig';
 import { getCategoryTheme, CATEGORY_ARCHETYPE_MAP } from '../toolkit/cards/toolThemes';
@@ -101,6 +102,7 @@ const HIGH_DEMAND_CATEGORIES = new Set([
 
 export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const shouldReduceMotion = useReducedMotion();
   const tools = getAllTools();
 
@@ -115,6 +117,10 @@ export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) 
         const isHighDemand = HIGH_DEMAND_CATEGORIES.has(catName);
 
         const handleCategoryClick = () => {
+          if (!user) {
+            navigate('/login?returnTo=%2Fdashboard');
+            return;
+          }
           if (onAlternatives) {
             onAlternatives(catTools[0] || { id: catName.toLowerCase(), name: catName, category: catName });
           }

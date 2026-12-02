@@ -567,7 +567,7 @@ export default function ExternalAlternativesModal({
                     No Genuine Browser Alternative Available
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    This security tool operates as a command-line binary, desktop software, self-hosted platform, or proprietary native engine. In accordance with the 125-Tool External Website Policy, no genuine browser-based service is currently available.
+                    This security tool operates as a command-line binary, desktop software, self-hosted platform, or proprietary native engine. In accordance with the 100+ Tools External Website Policy, no genuine browser-based service is currently available.
                   </p>
                 </div>
 

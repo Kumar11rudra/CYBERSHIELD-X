@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getAllTools, getAllCategories } from '../components/toolkit/toolConfig';
-import { getCategoryTheme, CATEGORY_ARCHETYPE_MAP } from '../components/toolkit/cards/toolThemes';
+import { CATEGORY_ARCHETYPE_MAP } from '../components/toolkit/cards/toolThemes';
 import { isToolOnline } from '../components/toolkit/cards/externalAlternatives';
 import ToolGrid from '../components/toolkit/cards/ToolGrid';
 import ExternalAlternativesModal from '../components/toolkit/cards/ExternalAlternativesModal';
@@ -25,6 +25,7 @@ export default function DashboardPage() {
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [alternativeToolModal, setAlternativeToolModal] = useState(null);
 
@@ -140,8 +141,8 @@ export default function DashboardPage() {
     return ['ALL', ...getAllCategories()];
   }, []);
 
-  // Filtered Tools Pipeline
-  const filteredTools = useMemo(() => {
+  // Filtered Tools Pipeline (Domain + Search first, then Status + Working-First sort)
+  const domainAndSearchTools = useMemo(() => {
     const query = debouncedQuery.trim().toLowerCase();
 
     return canonicalTools.filter((tool) => {
@@ -165,6 +166,33 @@ export default function DashboardPage() {
       return nameMatch || idMatch || catMatch || descMatch || keywordsMatch;
     });
   }, [canonicalTools, selectedCategory, debouncedQuery]);
+
+  // Tab badge counts across active domain/search
+  const { availableTabCount, comingSoonTabCount } = useMemo(() => {
+    let available = 0;
+    let comingSoon = 0;
+    domainAndSearchTools.forEach((tool) => {
+      if (isToolOnline(tool.id)) available++;
+      else comingSoon++;
+    });
+    return { availableTabCount: available, comingSoonTabCount: comingSoon };
+  }, [domainAndSearchTools]);
+
+  // Apply Status Filter + always sort Available (Working) tools first
+  const filteredTools = useMemo(() => {
+    const byStatus = domainAndSearchTools.filter((tool) => {
+      const online = isToolOnline(tool.id);
+      if (statusFilter === 'AVAILABLE') return online;
+      if (statusFilter === 'COMING_SOON') return !online;
+      return true;
+    });
+
+    return [...byStatus].sort((a, b) => {
+      const aOnline = isToolOnline(a.id) ? 1 : 0;
+      const bOnline = isToolOnline(b.id) ? 1 : 0;
+      return bOnline - aOnline;
+    });
+  }, [domainAndSearchTools, statusFilter]);
 
   // Dynamic breakdown of working external websites vs coming soon / repository tools
   const { workingCount, comingSoonCount } = useMemo(() => {
@@ -317,7 +345,7 @@ export default function DashboardPage() {
               )}
             </h1>
             <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-3xl leading-relaxed mx-auto text-center">
-              Explore 125+ curated cybersecurity tools with trusted external resources. No complex setup — just click and start.
+              Explore 100+ curated cybersecurity tools with trusted external resources. No complex setup — just click and start.
             </p>
           </div>
 
@@ -359,31 +387,62 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* ── Category Filter Pills ── */}
-          <div className="w-full overflow-x-auto pb-2 custom-scrollbar">
-            <div className="flex items-center justify-start sm:justify-center gap-2 min-w-max pt-1">
-              {categories.map((cat) => {
-                const isSelected = selectedCategory === cat;
-                const count =
-                  cat === 'ALL'
-                    ? canonicalTools.length
-                    : canonicalTools.filter((t) => t.category === cat).length;
+          {/* ── Primary Status Filter Tabs + Compact Domain Dropdown (Option B) ── */}
+          <div className="w-full max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            {[
+              {
+                id: 'ALL',
+                label: `All (${domainAndSearchTools.length >= 100 ? '100+' : domainAndSearchTools.length})`,
+                activeClass: 'bg-cyan-500 text-slate-950 border-cyan-400',
+              },
+              {
+                id: 'AVAILABLE',
+                label: `Available (${availableTabCount})`,
+                activeClass: 'bg-emerald-500 text-slate-950 border-emerald-400',
+              },
+              {
+                id: 'COMING_SOON',
+                label: `Coming Soon (${comingSoonTabCount})`,
+                activeClass: 'bg-amber-400 text-slate-950 border-amber-300',
+              },
+            ].map((tab) => {
+              const isSelected = statusFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  data-testid={`status-filter-${tab.id.toLowerCase()}`}
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all duration-150 border cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                    isSelected
+                      ? tab.activeClass
+                      : 'bg-slate-900/85 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800 hover:border-cyan-500/40'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
 
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all duration-150 border shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
-                      isSelected
-                        ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold border-cyan-400 shadow-[0_0_15px_rgba(0,191,255,0.35)]'
-                        : 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800 hover:border-cyan-500/40 shadow-xs'
-                    }`}
-                  >
-                    <span>{cat === 'ALL' ? `All Tools (${count})` : cat}</span>
-                  </button>
-                );
-              })}
+            <div className="relative">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                aria-label="Filter by security domain"
+                className="px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-900/90 text-slate-200 border border-slate-700/80 hover:border-cyan-500/50 focus:outline-none focus:ring-2 focus:ring-cyan-400 cursor-pointer"
+              >
+                {categories.map((cat) => {
+                  const count =
+                    cat === 'ALL'
+                      ? canonicalTools.length
+                      : canonicalTools.filter((t) => t.category === cat).length;
+                  return (
+                    <option key={cat} value={cat} className="bg-slate-900 text-slate-100">
+                      {cat === 'ALL' ? `All Domains (${categories.length - 1})` : `${cat} (${count})`}
+                    </option>
+                  );
+                })}
+              </select>
             </div>
           </div>
         </div>
@@ -392,13 +451,19 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-center justify-between gap-y-2 text-xs text-slate-400 px-1">
           <div className="flex flex-wrap items-center gap-x-2">
             <span className="font-semibold text-slate-200">
-              {filteredTools.length} {filteredTools.length === 1 ? 'tool' : 'tools'} available
+              {filteredTools.length >= 100 ? '100+' : filteredTools.length}{' '}
+              {filteredTools.length === 1 ? 'tool' : 'tools'} available
             </span>
             <span className="text-slate-400 text-xs font-normal">
               (<span className="text-emerald-400 font-semibold">{workingCount} Working Websites</span>
               <span className="text-slate-500 mx-1.5">•</span>
               <span className="text-amber-400 font-semibold">{comingSoonCount} Coming Soon / Repository</span>)
             </span>
+            {statusFilter !== 'ALL' && (
+              <span className="text-cyan-400 font-medium">
+                [{statusFilter === 'AVAILABLE' ? 'Available Only' : 'Coming Soon Only'}]
+              </span>
+            )}
             {selectedCategory !== 'ALL' && (
               <span>
                 in <span className="font-medium text-cyan-400">{selectedCategory}</span>
@@ -411,10 +476,11 @@ export default function DashboardPage() {
             )}
           </div>
 
-          {(selectedCategory !== 'ALL' || searchQuery) && (
+          {(statusFilter !== 'ALL' || selectedCategory !== 'ALL' || searchQuery) && (
             <button
               type="button"
               onClick={() => {
+                setStatusFilter('ALL');
                 setSelectedCategory('ALL');
                 setSearchQuery('');
               }}
@@ -431,8 +497,8 @@ export default function DashboardPage() {
           onExternalDiscovery={handleViewAlternatives}
           onOpenTool={handleOpenTool}
           emptyMessage={
-            searchQuery || selectedCategory !== 'ALL'
-              ? 'No tools match your current search or category filter.'
+            searchQuery || selectedCategory !== 'ALL' || statusFilter !== 'ALL'
+              ? 'No tools match your current search or filter.'
               : 'No security tools found in catalog.'
           }
         />
@@ -506,7 +572,7 @@ export default function DashboardPage() {
               <div className="grid grid-cols-2 gap-2 text-left pt-1">
                 <div className="flex items-center gap-2 p-2 rounded-xl bg-white/[0.03] border border-white/10">
                   <Wrench size={13} className="text-cyan-400 shrink-0" />
-                  <span className="text-[11px] font-medium text-slate-200 truncate">125 Security Tools</span>
+                  <span className="text-[11px] font-medium text-slate-200 truncate">100+ Security Tools</span>
                 </div>
                 <div className="flex items-center gap-2 p-2 rounded-xl bg-white/[0.03] border border-white/10">
                   <Shield size={13} className="text-emerald-400 shrink-0" />

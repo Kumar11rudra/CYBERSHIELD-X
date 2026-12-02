@@ -78,7 +78,7 @@ jest.mock('framer-motion', () => {
         return ({ children, className, style, onClick, 'aria-label': ariaLabel, 'data-testid': testId, ...rest }) => {
           const Tag = typeof prop === 'string' ? prop : 'div';
           return (
-            <Tag className={className} style={style} onClick={onClick} aria-label={ariaLabel} data-testid={testId}>
+            <Tag href={rest.href} target={rest.target} rel={rest.rel} className={className} style={style} onClick={onClick} aria-label={ariaLabel} data-testid={testId}>
               {children}
             </Tag>
           );
@@ -167,5 +167,25 @@ describe('🛡️ HomePage Classic Ergonomics & Layout Verification', () => {
     const buttons = Array.from(container.querySelectorAll('button'));
     const exploreBtn = buttons.find((b) => b.textContent.includes('Explore All Security Tools'));
     expect(exploreBtn).toBeDefined();
+  });
+
+  test('unauthenticated visitors cannot bypass sign-in via HIBP links on homepage', async () => {
+    mockUser = null;
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <HomePage />
+        </MemoryRouter>
+      );
+    });
+
+    const hibpLinks = Array.from(container.querySelectorAll('a')).filter((a) =>
+      a.textContent.includes('Check Your Data')
+    );
+    expect(hibpLinks.length).toBeGreaterThanOrEqual(2);
+    hibpLinks.forEach((link) => {
+      expect(link.getAttribute('href')).toBe('/login?returnTo=%2Fdashboard');
+    });
   });
 });

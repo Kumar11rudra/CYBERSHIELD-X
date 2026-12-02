@@ -355,7 +355,7 @@ export default function ReliabilityCenterPage() {
     { id: 'capacity', label: 'Capacity & Saturation', icon: Cpu },
     { id: 'recovery', label: 'Backup & DR', icon: HardDrive },
     { id: 'events', label: 'Reliability Events', icon: ShieldAlert },
-    { id: 'tools', label: '125-Tool Runtime', icon: Terminal },
+    { id: 'tools', label: '100+ Tool Runtime', icon: Terminal },
     { id: 'copilot', label: 'Reliability Copilot', icon: Sparkles },
   ];
 
@@ -539,7 +539,7 @@ export default function ReliabilityCenterPage() {
 
               <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-white">Canonical 125-Tool Runtime</span>
+                  <span className="font-semibold text-white">CyberShield X 100+ Tool Runtime</span>
                   {getStatusBadge('HEALTHY')}
                 </div>
                 <p className="text-xs text-slate-400 mt-2">
@@ -956,23 +956,23 @@ export default function ReliabilityCenterPage() {
           </div>
         )}
 
-        {/* VIEW 9: 125-TOOL RUNTIME HEALTH */}
+        {/* VIEW 9: 100+ TOOL RUNTIME HEALTH */}
         {activeTab === 'tools' && (
           <div className="space-y-6">
             <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800">
               <h2 className="text-lg font-semibold text-white flex items-center gap-2">
                 <Terminal className="w-5 h-5 text-purple-400" />
-                Canonical 125-Tool Runtime Health
+                CyberShield X 100+ Tool Runtime Health
               </h2>
               <p className="text-sm text-slate-400 mt-1">
-                Authoritative certification preserved: 116 Working / 9 Blocked Dependency.
+                Runtime telemetry and verified active capability status across 100+ security tools.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800">
-                <span className="text-xs text-slate-400 uppercase font-medium">Total Canonical Tools</span>
-                <div className="text-2xl font-bold text-white mt-1">125</div>
+                <span className="text-xs text-slate-400 uppercase font-medium">Total Registered Tools</span>
+                <div className="text-2xl font-bold text-white mt-1">100+</div>
                 <div className="text-xs text-slate-500 mt-1">Fully cataloged</div>
               </div>
 

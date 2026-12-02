@@ -183,7 +183,7 @@ export default function NativeTerminalConsole({
 
         '[*] Native Tools     : nmap, dig, curl, whois, openssl, ping, traceroute (Verified Only)',
 
-        '[*] Product Catalog  : 125 Canonical Tools reside in Security Tools (/toolkit)',
+        '[*] Product Catalog  : 100+ Security Tools reside in Workstation Dashboard (/dashboard)',
 
         '[*] Shortcuts        : [Enter] Execute | [Esc] Abort | [Ctrl+L] Clear | [↑ / ↓] History',
 
@@ -811,9 +811,9 @@ export default function NativeTerminalConsole({
 
               '--------------------------------------------------------------------------------',
 
-              '[*] Note: The 125 canonical CyberShield tools represent the broader product catalog.',
+              '[*] Note: The 100+ CyberShield tools represent the broader product catalog.',
 
-              '[*] To view external alternatives & cloud services, visit Security Tools (/toolkit).'
+              '[*] To view external alternatives & cloud services, visit Security Tools (/dashboard).'
 
             ].join('\n')
 
@@ -987,7 +987,7 @@ export default function NativeTerminalConsole({
 
             `[-] This workstation executes ONLY verified host security binaries (nmap, dig, curl, whois, openssl, ping, traceroute).`,
 
-            `[-] The 125 canonical CyberShield tools represent the broader catalog available at Security Tools (/toolkit).`
+            `[-] The 100+ CyberShield tools represent the broader catalog available at Security Tools (/dashboard).`
 
           ].join('\n')
 

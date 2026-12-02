@@ -364,7 +364,7 @@ export default function AdminPage() {
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-3xl font-display font-black text-white">{stats.totalScans || 0}</span>
-                  <span className="text-[10px] text-cyan-400 font-bold">Across 125 Tools</span>
+                  <span className="text-[10px] text-cyan-400 font-bold">Across 100+ Tools</span>
                 </div>
                 <div className="mt-3 flex items-center justify-between text-[10px] text-slate-500 border-t border-white/5 pt-2">
                   <span>Safe Scans: {stats.riskBreakdown?.safe || 0}</span>

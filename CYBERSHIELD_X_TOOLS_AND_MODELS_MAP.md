@@ -1,24 +1,24 @@
 # CyberShield X — Complete Tools & Models Reference Map
 
-> **Single Source of Truth Reference**: Exhaustive mapping of all **111 Canonical Security Tools** and all **82 MongoDB Models** in CyberShield X.
-> **Architecture Baseline**: `v62.5.3` (111-Tool Catalog & External Alternatives Policy / Centralized Native Terminal Workstation)
-> **Inspection Timestamp**: 2026-09-28
-> **Verification Status**: 100% Certified & Synchronized with Codebase
+> **Single Source of Truth Reference**: Reference catalog of CyberShield X's **100+ Security Tools** across 24 domains and **82 MongoDB Models**.
+> **Architecture Baseline**: `v63.5.0` (100+ Tool Catalog, Zero-Trust Workstation Auth & Available/Coming Soon Filter)
+> **Inspection Timestamp**: 2026-12-03
+> **Verification Status**: Synchronized with Codebase
 
 ---
 
 ## 📊 Executive Summary & Core Inventory
 
-| Component Category | Total Count | Active / Implemented | Pure Browser Client | Blocked / Dep-Locked | Files Implementing |
-|:---|:---:|:---:|:---:|:---:|:---|
-| **Canonical Security Tools** | **111** | 103 (92.8%) | 3 (2.7%) | 5 (4.5% safe fallback) | 19 backend services, 1 central controller, 10 UI components |
-| **MongoDB Database Models** | **82** | 80 active in code | 0 | 2 legacy / future | `server/models/*.js` across 893 server files |
-| **Tool Categories** | **24** | 24 | — | — | Full spectrum SOC & Cyber Warfare operations |
-| **Chatbot Interactive Tools** | **2+** | Active | — | — | `server/services/chatbot_core/ToolRegistry.js` |
+| Component Category | Total Count | Active / Implemented | Files Implementing |
+|:---|:---:|:---:|:---|
+| **Security Tools Catalog** | **100+** | 55+ Live Web Scanners + Native CLI / Repository Tools | 19 backend services, 1 central controller, 10 UI components |
+| **MongoDB Database Models** | **82** | 80 active in code | `server/models/*.js` across server modules |
+| **Tool Categories** | **24** | 24 | Full spectrum SOC & Cyber Defense operations |
+| **Chatbot Interactive Tools** | **2+** | Active | `server/services/chatbot_core/ToolRegistry.js` |
 
 ---
 
-## 🛠️ PART 1: ALL 111 CANONICAL SECURITY TOOLS
+## 🛠️ PART 1: 100+ SECURITY TOOLS CATALOG REFERENCE
 
 Each tool below details its **ID, Name, Category, Input Type, Execution Target, Description**, and the **Exact Frontend & Backend Files** where it is implemented, routed, and tested.
 

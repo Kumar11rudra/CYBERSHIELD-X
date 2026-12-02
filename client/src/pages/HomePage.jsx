@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { getAllTools } from '../components/toolkit/toolConfig';
 import NexusCategoryGrid from '../components/home/NexusCategoryGrid';
 import BrandLogo from '../components/common/BrandLogo';
 import GlitchText from '../components/home/GlitchText';
@@ -15,29 +14,51 @@ import api from '../services/api';
 function Counter({ to, suffix = '' }) {
   const [val, setVal] = useState(0);
   const ref = useRef(null);
+  const hasAnimatedRef = useRef(false);
 
   useEffect(() => {
+    const target = Number(to) || 0;
+    let rafId = null;
+
+    const startAnimation = () => {
+      if (hasAnimatedRef.current) return;
+      hasAnimatedRef.current = true;
+      if (target <= 0 || typeof window.requestAnimationFrame !== 'function') {
+        setVal(target);
+        return;
+      }
+      const durationMs = 1100;
+      const startTime = performance.now();
+      const tick = (now) => {
+        const progress = Math.min((now - startTime) / durationMs, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setVal(Math.round(target * eased));
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          setVal(target);
+        }
+      };
+      rafId = window.requestAnimationFrame(tick);
+    };
+
     const observer = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          let start = 0;
-          const duration = 2500;
-          const stepTime = Math.max(duration / (to || 1), 50);
-          const id = setInterval(() => {
-            start += 1;
-            if (start >= to) {
-              setVal(to);
-              clearInterval(id);
-            } else {
-              setVal(start);
-            }
-          }, stepTime);
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          startAnimation();
+          observer.disconnect();
         }
       },
-      { threshold: 0.5 }
+      { threshold: 0.3 }
     );
+
     if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (rafId !== null && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, [to]);
 
   return (
@@ -168,7 +189,7 @@ export default function HomePage() {
   }, [fullText]);
 
   const stats = [
-    { label: t('home.stats.threatModules') || 'Security Tools', value: getAllTools().length, suffix: '', color: '#00bfff' },
+    { label: t('home.stats.threatModules') || 'Security Tools', value: 100, suffix: '+', color: '#00bfff' },
     { label: t('home.stats.intelSources') || 'Intel Sources', value: 35, suffix: '+', color: '#00ff88' },
     { label: t('home.stats.riskTiers') || 'Risk Tiers', value: 5, suffix: '', color: '#ff2244' },
     { label: t('home.stats.responseTime') || 'Response Time', value: 15, suffix: 's', color: '#e0e6ff' },
@@ -645,9 +666,15 @@ export default function HomePage() {
               }}
             >
               <motion.a
-                href="https://haveibeenpwned.com/"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={user ? 'https://haveibeenpwned.com/' : '/login?returnTo=%2Fdashboard'}
+                target={user ? '_blank' : undefined}
+                rel={user ? 'noopener noreferrer' : undefined}
+                onClick={(e) => {
+                  if (!user) {
+                    e.preventDefault();
+                    navigate('/login?returnTo=%2Fdashboard');
+                  }
+                }}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
                 style={{
@@ -1015,10 +1042,14 @@ export default function HomePage() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
                 onClick={() => {
+                  if (!user) {
+                    navigate('/login?returnTo=%2Fdashboard');
+                    return;
+                  }
                   if (src.externalUrl) {
                     window.open(src.externalUrl, '_blank', 'noopener,noreferrer');
                   } else {
-                    navigate(user ? src.path : '/signup');
+                    navigate(src.path);
                   }
                 }}
                 style={{
@@ -1049,18 +1080,24 @@ export default function HomePage() {
           {/* Discreet HIBP Entry */}
           <div style={{ marginTop: 24 }}>
             <a
-              href="https://haveibeenpwned.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href={user ? 'https://haveibeenpwned.com/' : '/login?returnTo=%2Fdashboard'}
+              target={user ? '_blank' : undefined}
+              rel={user ? 'noopener noreferrer' : undefined}
+              onClick={(e) => {
+                if (!user) {
+                  e.preventDefault();
+                  navigate('/login?returnTo=%2Fdashboard');
+                }
+              }}
               style={{
                 fontSize: 11,
-                color: '#5a7fa8',
+                color: '#94a3b8',
                 textDecoration: 'none',
                 letterSpacing: '1px',
                 transition: 'color 0.2s',
               }}
               onMouseEnter={(e) => (e.currentTarget.style.color = '#00bfff')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#5a7fa8')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
             >
               Check Your Data: Have I Been Pwned ↗
             </a>
@@ -1118,7 +1155,7 @@ export default function HomePage() {
             }}
           >
             {t('home.finalCta.desc') ||
-              'Access 125+ cybersecurity utilities, automated cloud telemetry, and centralized security workstations in one unified interface.'}
+              'Access 100+ cybersecurity utilities, automated cloud telemetry, and centralized security workstations in one unified interface.'}
           </p>
           <div
             style={{
@@ -1347,7 +1384,7 @@ export default function HomePage() {
       {/* ── Verified External Alternatives Modal ── */}
       <ExternalAlternativesModal
         tool={selectedAlternativeTool}
-        isOpen={Boolean(selectedAlternativeTool)}
+        isOpen={Boolean(user && selectedAlternativeTool)}
         onClose={() => setSelectedAlternativeTool(null)}
       />
     </div>

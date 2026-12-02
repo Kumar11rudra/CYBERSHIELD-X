@@ -201,14 +201,14 @@
 
     <!-- 3 High-Impact Cyber Feature Cards (x=0, y=595) -->
     <g transform="translate(0, 595)">
-      <!-- Card 1: 125 Canonical Tools -->
+      <!-- Card 1: 100+ Security Tools -->
       <g transform="translate(0, 0)">
         <rect width="195" height="74" rx="14" fill="url(#cardGrad)" stroke="rgba(0, 212, 255, 0.3)" stroke-width="1.2"/>
         <text x="16" y="32" font-family="'Orbitron', monospace" font-weight="900" font-size="20" fill="#00d4ff">
-          125
+          100+
         </text>
         <text x="16" y="54" font-family="'JetBrains Mono', monospace" font-weight="600" font-size="10" fill="#94a3b8" letter-spacing="1">
-          CANONICAL TOOLS
+          SECURITY TOOLS
         </text>
       </g>
 

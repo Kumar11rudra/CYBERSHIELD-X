@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/Platform-v63.5.0%20Production-00ff88?style=for-the-badge&logo=cloudflare&logoColor=black" alt="Production Version" /></a>
   <a href="https://cybershield-x.onrender.com/health"><img src="https://img.shields.io/badge/Backend%20API-HTTP%20200%20OK-00ff88?style=for-the-badge&logo=render&logoColor=white" alt="Render API" /></a>
-  <a href="https://www.cybershieldx.in/dashboard"><img src="https://img.shields.io/badge/Security%20Catalog-125%20Canonical%20Tools-b400ff?style=for-the-badge" alt="Security Catalog" /></a>
+  <a href="https://www.cybershieldx.in/dashboard"><img src="https://img.shields.io/badge/Security%20Catalog-100%2B%20Security%20Tools-b400ff?style=for-the-badge" alt="Security Catalog" /></a>
   <a href="https://www.cybershieldx.in/terminal"><img src="https://img.shields.io/badge/CyberSOC%20Terminal-Host%20Native%20Online-00bfff?style=for-the-badge&logo=gnubash&logoColor=white" alt="Terminal" /></a>
   <br/>
   <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/CyberBot%20AI-Dual--Model%20Resilient-cyan?style=for-the-badge&logo=google&logoColor=white" alt="CyberBot AI" /></a>
@@ -39,16 +39,16 @@
 
 **CyberShield X** is a production-grade, enterprise cybersecurity operations platform engineered for Security Operations Centers (SOC), Red/Blue Teams, DevSecOps professionals, and security researchers.
 
-Modern security workflows suffer from severe tool fragmentation: analysts are forced to juggle dozens of separate websites, CLI utilities, cloud consoles, and threat advisories. CyberShield X solves this by aggregating an authoritative **125-tool canonical security catalog across 24 domains**, an interactive **subprocess-sandboxed CyberSOC Terminal**, real-time **CISA Known Exploited Vulnerabilities (KEV) live streaming**, a resilient **dual-model AI Security Copilot (Google Gemini 2.5 Flash + Groq Qwen 27B)**, and a **multi-cloud event normalization fabric** into a unified, high-performance cyber command center.
+Modern security workflows suffer from severe tool fragmentation: analysts are forced to juggle dozens of separate websites, CLI utilities, cloud consoles, and threat advisories. CyberShield X solves this by aggregating **100+ security tools across 24 domains**, an interactive **subprocess-sandboxed CyberSOC Terminal**, real-time **CISA Known Exploited Vulnerabilities (KEV) live streaming**, a resilient **dual-model AI Security Copilot (Google Gemini 2.5 Flash + Groq Qwen 27B)**, and a **multi-cloud event normalization fabric** into a unified, zero-trust cyber command center.
 
 > [!IMPORTANT]
-> **Production Status (Phase 88 Certified)**: CyberShield X is active at **[cybershieldx.in](https://www.cybershieldx.in)**. The platform features the **Dashboard RGB Typewriter Animation**, **Google Gemini-Style Full-Pill Search Bar**, **Living Homepage Holographic Brand**, verified **RFC 9116 security.txt**, and strict **Cloudflare Full Strict TLS 1.3** protection.
+> **Production Status (Certified 2026)**: CyberShield X is active at **[cybershieldx.in](https://www.cybershieldx.in)**. All tool workspaces enforce sign-in authentication (`/login`), while informational, legal, and security posture routes remain publicly accessible. Backed by verified **RFC 9116 security.txt** and **Cloudflare Full Strict TLS 1.3** protection.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        CYBERSHIELD X AT A GLANCE                       │
 ├────────────────────────────────────────────────────────────────────────┤
-│  • 125 Canonical Security Tools across 24 Specialized Domains          │
+│  • 100+ Security Tools across 24 Specialized Domains                   │
 │  • Real-Time CISA KEV Live Exploit Stream with 15-Min Cache Proxy      │
 │  • Subprocess-Sandboxed Interactive CyberSOC Terminal (/terminal)      │
 │  • 7 Automated Multi-Vector Offensive & Defensive SOC Playbooks        │
@@ -83,11 +83,11 @@ Modern security workflows suffer from severe tool fragmentation: analysts are fo
 
 ## 🌟 Core Platform Pillars & Phase 88 Innovations
 
-### 1. 🧰 125 Canonical Security Tools across 24 Domains
-An exhaustive, categorized directory of verified cybersecurity utilities:
-* **55 Working Web Scanners**: Direct browser-based diagnostic platforms (Shodan, SSL Labs, MXToolbox, crt.sh, PacketTotal, CloudShark, FIRST EPSS, CISA KEV, URLScan, AlienVault OTX, TruffleHog, GitGuardian).
-* **70 Coming Soon / Repository Tools**: Curated native and enterprise tools with direct references to official repositories and secure alternative guidance.
-* **Dynamic Status Breakdown**: Dashboard header dynamically indicates exact live census: `125 tools available (55 Working Websites • 70 Coming Soon / Repository)`.
+### 1. 🧰 100+ Security Tools across 24 Domains
+An exhaustive, categorized directory of verified cybersecurity utilities with instant **Available / Coming Soon / All** status filters and domain filtering:
+* **Available Web Scanners (55+)**: Direct browser-based diagnostic platforms (Shodan, SSL Labs, MXToolbox, crt.sh, PacketTotal, CloudShark, FIRST EPSS, CISA KEV, URLScan, AlienVault OTX, TruffleHog, GitGuardian).
+* **Coming Soon / Repository Tools**: Curated native and enterprise tools with direct references to official repositories and secure alternative guidance.
+* **Dynamic Status Breakdown**: Dashboard header filters clearly separate active tools (`Available`) from `Coming Soon` items, sorting active tools first (`100+ tools available`).
 
 ### 2. 💻 Sandboxed Interactive CyberSOC Terminal (`/terminal`)
 A standalone, high-octane command-line workstation embedded directly in the browser:
@@ -133,7 +133,7 @@ CyberShield X follows a decoupled client-server architecture with strict separat
 ┌────────────────────────────────────────────────────────────────────────┐
 │                    Frontend Tier (React 18 SPA)                        │
 │  • HomePage: CISA KEV Live Marquee, Matrix Rain, Living Brand Lockup   │
-│  • Dashboard: 125 Canonical Tool Cards, Gemini Search Bar, RGB Typing  │
+│  • Dashboard: 100+ Tool Cards, Available/Coming Soon Filter & Search   │
 │  • CyberSOC Terminal: Subprocess-Sandboxed Console (/terminal)         │
 │  • CyberBot Copilot: Dual-Model AI (Gemini 2.5 Flash + Groq Qwen 27B)  │
 │  • Mobile & PWA: Capacitor iOS/Android + Offline Service Worker        │
@@ -161,7 +161,7 @@ CyberShield X follows a decoupled client-server architecture with strict separat
 ---
 
 <a id="tools-registry"></a><a id="tools"></a>
-## 🧰 125 Canonical Security Tools / 24 Domains
+## 🧰 100+ Security Tools / 24 Domains
 
 > [!NOTE]
 > The full interactive directory is browsable on the homepage and dashboard at [cybershieldx.in/dashboard](https://www.cybershieldx.in/dashboard).
