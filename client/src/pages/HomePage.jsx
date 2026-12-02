@@ -191,19 +191,10 @@ export default function HomePage() {
 
         @keyframes glitch1 { 0%,100%{transform:translate(0)} 20%{transform:translate(-2px,1px)} 40%{transform:translate(2px,-1px)} 60%{transform:translate(-1px,2px)} }
         @keyframes glitch2 { 0%,100%{transform:translate(0)} 20%{transform:translate(2px,-1px)} 40%{transform:translate(-2px,1px)} 60%{transform:translate(1px,-2px)} }
-        @keyframes fadeSlideUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
         @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-        @keyframes pulse-ring { 0%{transform:scale(0.8);opacity:0.8} 100%{transform:scale(2.2);opacity:0} }
-        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
-        @keyframes scanline { 0%{top:-10%} 100%{top:110%} }
-        @keyframes borderGlow {
-          0%,100%{border-color:rgba(0,191,255,0.3)}
-          50%{border-color:rgba(0,191,255,0.8)}
-        }
+        @keyframes cursorBlink { 0%,100%{opacity:1} 50%{opacity:0} }
         .hero-title { font-family:'Orbitron',monospace; }
         .glow-text { text-shadow: 0 0 18px rgba(0,191,255,0.35); }
-        .card-hover { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card-hover:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 15px 40px rgba(0,191,255,0.2); }
         .btn-primary {
           background: linear-gradient(135deg,#0066cc,#00bfff);
           border: none; border-radius: 8px; color: #fff;
@@ -376,14 +367,14 @@ export default function HomePage() {
           transition={{ duration: 0.6, delay: 0.4 }}
           style={{
             fontSize: 13,
-            color: '#3b7a9e',
+            color: '#7dd3fc',
             letterSpacing: 3,
             marginBottom: 16,
             minHeight: 22,
           }}
         >
           {typedText}
-          <span style={{ animation: 'pulse-ring 1s infinite', color: '#00bfff' }}>|</span>
+          <span style={{ animation: 'cursorBlink 1s step-end infinite', color: '#00bfff' }}>|</span>
         </motion.p>
 
         {/* Description */}

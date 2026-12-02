@@ -10,7 +10,7 @@ All notable changes to this project will be documented in this file.
   - Replaced all 24 raw OS category emojis (`🌐`, `🧪`, `☣️`, etc.) and `🔥`/`⚡` badge emojis with crisp `lucide-react` icons while preserving `data-testid="high-demand-badge"` and `data-testid="trending-badge"` test contracts.
   - Removed continuous `animate-pulse` blinking from category dots and tool card badges.
   - Replaced rainbow 4-color shifting Gemini border/glow & RGB flowing headline in `DashboardPage.jsx` with a precision single-accent cyan focus ring and static cyan-to-emerald headline gradient; removed corner blur orbs.
-  - Calmed `HomePage.jsx` hero (`neonBreathing` purple shadow, pulsing `X`, floating radial orbs, scanline overlay, and pulsing CTA ring).
+  - Calmed `HomePage.jsx` hero (`neonBreathing` purple shadow, pulsing `X`, floating radial orbs, scanline overlay, and pulsing CTA ring), fixed typewriter cursor `cursorBlink` animation, removed unused CSS keyframes, and raised subtitle contrast.
 - **Step 1 — Locale Copy, Contrast & Link Fixes (`en.json`, `hi.json`, `HomePage.jsx`, `DashboardPage.jsx`)**:
 
 - **Locale Copy & Emoji Cleanup (`client/src/locales/en.json`, `client/src/locales/hi.json`)**:
