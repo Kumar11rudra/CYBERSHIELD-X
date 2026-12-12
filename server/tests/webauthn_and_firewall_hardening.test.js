@@ -73,12 +73,11 @@ describe('WebAuthn Biometric Passkeys & Firewall Hardening', () => {
       expect(evilRefererRes.body.code).toBe('CSRF_ORIGIN_FORBIDDEN');
 
       const trustedRes = await request(app)
-        .post('/api/auth/webauthn/login/options')
+        .post('/api/auth/webauthn/check-status')
         .set('Origin', 'https://www.cybershieldx.in')
         .send({ scope: 'user' });
       expect(trustedRes.status).toBe(200);
-      expect(trustedRes.body.options).toBeDefined();
-      expect(trustedRes.body.challengeToken).toBeDefined();
+      expect(trustedRes.body.success).toBe(true);
     });
 
     it('enforces SystemSettings maintenanceMode with 503 while preserving admin & login recovery exemptions', async () => {
@@ -95,11 +94,11 @@ describe('WebAuthn Biometric Passkeys & Firewall Hardening', () => {
       const healthRes = await request(app).get('/health');
       expect(healthRes.status).toBe(200);
 
-      const loginOptionsRes = await request(app)
-        .post('/api/auth/webauthn/login/options')
+      const loginStatusRes = await request(app)
+        .post('/api/auth/webauthn/check-status')
         .set('Origin', 'https://www.cybershieldx.in')
         .send({ scope: 'admin' });
-      expect(loginOptionsRes.status).toBe(200);
+      expect(loginStatusRes.status).toBe(200);
 
       const adminToken = jwt.sign(
         { id: '000000000000000000000001', role: 'admin', type: 'access' },
@@ -159,9 +158,86 @@ describe('WebAuthn Biometric Passkeys & Firewall Hardening', () => {
       expect(spoofed.status).toBe(403);
     });
 
+    it('blocks biometric login for un-enrolled accounts and permits only accounts with enrolled passkeys', async () => {
+      const unique = crypto.randomBytes(4).toString('hex');
+      const legacyEmail = `legacy_${unique}@cybershieldx.in`;
+      const unEnrolledUser = await User.create({
+        username: `legacy_${unique}`,
+        fullName: 'Legacy User',
+        email: legacyEmail,
+        password: 'StrongPassword#123!',
+        role: 'user',
+        emailVerified: true,
+      });
+
+      const statusRes = await request(app)
+        .post('/api/auth/webauthn/check-status')
+        .set('Origin', 'https://www.cybershieldx.in')
+        .send({ identity: legacyEmail, scope: 'user' });
+      expect(statusRes.status).toBe(200);
+      expect(statusRes.body.biometricEnabled).toBe(false);
+
+      const blockedOptRes = await request(app)
+        .post('/api/auth/webauthn/login/options')
+        .set('Origin', 'https://www.cybershieldx.in')
+        .send({ identity: legacyEmail, scope: 'user' });
+      expect(blockedOptRes.status).toBe(403);
+      expect(blockedOptRes.body.code).toBe('BIOMETRIC_NOT_ENROLLED');
+
+      await User.updateOne(
+        { _id: unEnrolledUser._id },
+        {
+          $push: {
+            webAuthnCredentials: {
+              credentialID: `enrolled_${unique}`,
+              publicKey: Buffer.from('mock-public-key').toString('base64'),
+              counter: 0,
+              deviceName: 'Mac Touch ID',
+              userVerified: true,
+            },
+          },
+        }
+      );
+
+      const upgradedStatusRes = await request(app)
+        .post('/api/auth/webauthn/check-status')
+        .set('Origin', 'https://www.cybershieldx.in')
+        .send({ identity: legacyEmail, scope: 'user' });
+      expect(upgradedStatusRes.status).toBe(200);
+      expect(upgradedStatusRes.body.biometricEnabled).toBe(true);
+
+      const allowedOptRes = await request(app)
+        .post('/api/auth/webauthn/login/options')
+        .set('Origin', 'https://www.cybershieldx.in')
+        .send({ identity: legacyEmail, scope: 'user' });
+      expect(allowedOptRes.status).toBe(200);
+      expect(allowedOptRes.body.options.allowCredentials).toHaveLength(1);
+      expect(allowedOptRes.body.challengeToken).toBeTruthy();
+
+      await User.deleteOne({ _id: unEnrolledUser._id });
+      await WebAuthnChallenge.deleteMany({});
+    });
+
     it('rejects non-admin user passkey authentication in Admin Portal scope and enforces single-use challenges', async () => {
       const unique = crypto.randomBytes(4).toString('hex');
       const credId = `cred_${unique}`;
+      const adminUser = await User.create({
+        username: `adm_${unique}`,
+        fullName: 'Admin Operator',
+        email: `adm_${unique}@cybershieldx.in`,
+        password: 'StrongPassword#123!',
+        role: 'admin',
+        emailVerified: true,
+        webAuthnCredentials: [
+          {
+            credentialID: `adm_cred_${unique}`,
+            publicKey: Buffer.from('mock-admin-key').toString('base64'),
+            counter: 0,
+            deviceName: 'Admin Touch ID',
+            userVerified: true,
+          },
+        ],
+      });
       const regularUser = await User.create({
         username: `regular_${unique}`,
         fullName: 'Regular Operator',
@@ -212,6 +288,7 @@ describe('WebAuthn Biometric Passkeys & Firewall Hardening', () => {
         });
       expect(replayRes.status).toBe(400);
 
+      await User.deleteOne({ _id: adminUser._id });
       await User.deleteOne({ _id: regularUser._id });
       await WebAuthnChallenge.deleteMany({});
     });

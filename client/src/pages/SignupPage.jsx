@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, Check, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Check, ArrowRight, ShieldCheck, Fingerprint } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import BrandLogo from '../components/common/BrandLogo';
 import CyberBadgeModal from '../components/auth/CyberBadgeModal';
 import GoogleSignInButton from '../components/auth/GoogleSignInButton';
 import AuthShowcasePanel from '../components/auth/AuthShowcasePanel';
+import { detectPlatformBiometrics, enrollDevicePasskey } from '../utils/biometricDevice';
 import {
   formatApiError,
   getPasswordRequirements,
@@ -52,8 +53,15 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [createdBadge, setCreatedBadge] = useState(null);
   const [showBadgeModal, setShowBadgeModal] = useState(false);
+  const [biometricDevice, setBiometricDevice] = useState({
+    checked: false,
+    supported: false,
+    platformSensorAvailable: false,
+    deviceLabel: 'Checking sensor...',
+  });
+  const [enableFingerprint, setEnableFingerprint] = useState(false);
 
-  const { signup, acceptGoogleSession } = useAuth();
+  const { signup, acceptGoogleSession, updateUser } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -107,13 +115,53 @@ export default function SignupPage() {
     }
   };
 
-  const handleGoogleSuccess = (authData) => {
+  useEffect(() => {
+    let active = true;
+    detectPlatformBiometrics().then((info) => {
+      if (!active) return;
+      setBiometricDevice({
+        checked: true,
+        supported: Boolean(info.supported),
+        platformSensorAvailable: Boolean(info.platformSensorAvailable),
+        deviceLabel: info.deviceLabel || 'Biometric Sensor',
+      });
+      if (info.platformSensorAvailable) {
+        setEnableFingerprint(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const maybeEnrollBiometricOnSignup = async () => {
+    if (!enableFingerprint || !biometricDevice.platformSensorAvailable) return false;
+    try {
+      const bioRes = await enrollDevicePasskey({ deviceName: biometricDevice.deviceLabel });
+      const passkeyCount = Array.isArray(bioRes?.passkeys) ? bioRes.passkeys.length : 1;
+      updateUser({ biometricEnabled: true, passkeyCount });
+      toast.success(`Fingerprint linked (${biometricDevice.deviceLabel})! You can now sign in with 1 tap.`);
+      return true;
+    } catch (bioErr) {
+      if (bioErr?.name === 'NotAllowedError') {
+        toast('Account created! Fingerprint prompt cancelled — you can attach it anytime from Dashboard or Settings.');
+      } else {
+        toast('Account created! Biometric setup skipped — you can attach your fingerprint inside Settings.');
+      }
+      return false;
+    }
+  };
+
+  const handleGoogleSuccess = async (authData) => {
     acceptGoogleSession(authData);
     toast.success(
       authData?.isNewUser
         ? 'Google account provisioned! Welcome to CyberShield X.'
         : 'Signed in with Google.'
     );
+    if (authData?.isNewUser) {
+      await maybeEnrollBiometricOnSignup();
+    }
     if (authData?.cyberPassBadge) {
       setCreatedBadge(authData.cyberPassBadge);
       setShowBadgeModal(true);
@@ -169,6 +217,7 @@ export default function SignupPage() {
         form.fullName.trim()
       );
       toast.success('Account successfully registered! Welcome to CyberShield X.');
+      await maybeEnrollBiometricOnSignup();
       if (result?.cyberPassBadge) {
         setCreatedBadge(result.cyberPassBadge);
         setShowBadgeModal(true);
@@ -190,7 +239,7 @@ export default function SignupPage() {
 
       <AuthShowcasePanel
         variant="emerald"
-        badgeText="OPERATOR PROVISIONING • v63.6.0"
+        badgeText="OPERATOR PROVISIONING • v63.7.0"
         headingPrimary="OPERATOR"
         headingAccent="PROVISIONING"
         subtitle="Create your authenticated cryptographic identity to access CyberShield X threat feeds and 100+ security tools."
@@ -216,7 +265,7 @@ export default function SignupPage() {
             <div className="flex items-center justify-center gap-2">
               <h1 className="font-display text-lg font-bold text-white tracking-widest">CYBERSHIELD X</h1>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyber-green/10 text-cyber-green border border-cyber-green/30">
-                v63.6.0
+                v63.7.0
               </span>
             </div>
           </div>
@@ -410,6 +459,58 @@ export default function SignupPage() {
                   />
                 </div>
                 {errors.mobileNumber && <p className="text-red-400 text-[11px] font-mono mt-1">{errors.mobileNumber}</p>}
+              </div>
+
+              {/* Device-Aware Hardware Biometric Enrollment Option */}
+              <div
+                data-testid="signup-biometric-card"
+                className={`rounded-xl border p-3 transition-all ${
+                  biometricDevice.platformSensorAvailable
+                    ? 'border-cyan-500/35 bg-cyan-950/25'
+                    : 'border-white/10 bg-black/35'
+                }`}
+              >
+                {biometricDevice.platformSensorAvailable ? (
+                  <label className="flex items-start gap-3 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={enableFingerprint}
+                      onChange={() => setEnableFingerprint(!enableFingerprint)}
+                      data-testid="signup-fingerprint-toggle"
+                      className="sr-only"
+                    />
+                    <span
+                      className={`mt-0.5 w-4 h-4 shrink-0 border rounded flex items-center justify-center transition-all ${
+                        enableFingerprint ? 'bg-cyan-400 border-cyan-400 text-slate-950' : 'border-white/25'
+                      }`}
+                    >
+                      {enableFingerprint && <Check size={12} strokeWidth={3} />}
+                    </span>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <Fingerprint size={13} className="text-cyan-400 shrink-0" />
+                        <span className="font-mono text-[11px] font-bold text-white">
+                          Add Fingerprint / Biometric Sign-In
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 font-mono text-[9px] text-emerald-300">
+                          {biometricDevice.deviceLabel}
+                        </span>
+                      </div>
+                      <p className="font-mono text-[10px] text-slate-300 mt-0.5">
+                        Sensor detected — enroll right after signup to unlock 1-tap Fingerprint Sign-In.
+                      </p>
+                    </div>
+                  </label>
+                ) : (
+                  <div className="flex items-center gap-2.5 text-slate-400">
+                    <Fingerprint size={14} className="text-slate-500 shrink-0" />
+                    <p className="font-mono text-[10px]">
+                      {biometricDevice.checked
+                        ? 'No built-in fingerprint/biometric sensor detected on this device — continue with Password, Google, or CyberPass™.'
+                        : 'Checking device biometric sensor availability...'}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div>

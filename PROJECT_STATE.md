@@ -1,16 +1,17 @@
 # CyberShield X - Project State
 
 ## Current Status
-- **Architecture Version**: v63.6.0 (FIDO2/WebAuthn Biometric Passkeys, Active Firewall/CSRF/Maintenance Enforcement & Dead Code Purge)
-- **Phase**: PHASE 89 — ZERO-TRUST WEBAUTHN PASSKEYS, FIREWALL GLITCH REMEDIATION & ATTACK-SURFACE PRUNE (ACTIVE)
-- **Status**: 🚀 **CYBERSHIELD X SUPPORTS REAL FIDO2 HARDWARE BIOMETRIC PASSKEYS (USER & ADMIN), ENFORCES GLOBAL API RATE LIMITING / ORIGIN CSRF / MAINTENANCE MODE / DETECTION ROUTE AUTH, AND PURGES 25 UNUSED/PLACEHOLDER/RISK FILES.**
+- **Architecture Version**: v63.7.0 (Device-Aware Biometric Signup Enrollment, Account-Gated Login & Existing-Account Upgrade)
+- **Phase**: PHASE 90 — SMART DEVICE + ACCOUNT FIDO2 BIOMETRIC LIFECYCLE (ACTIVE)
+- **Status**: 🚀 **CYBERSHIELD X AUTO-DETECTS HARDWARE BIOMETRIC SENSORS AT SIGNUP & LOGIN, ENFORCES ACCOUNT-ENROLLMENT GATING AT SIGN-IN, AND OFFERS 1-TAP BIOMETRIC UPGRADE FOR LEGACY ACCOUNTS.**
+  - **Device + Account Smart Biometric Flow (`biometricDevice.js`, `SignupPage.jsx`, `PasskeyAuthButton.jsx`, `BiometricUpgradeBanner.jsx`, `WebAuthnService.js`)**: Automatically detects hardware platform biometric sensors via `PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()`, supports seamless FIDO2 enrollment during Create Account (both manual & Google signup), enforces `POST /api/auth/webauthn/check-status` + `BIOMETRIC_NOT_ENROLLED` guard on Sign-In with `emailHash`/`mobileHash` lookup support, and surfaces a 1-tap `BiometricUpgradeBanner` in `DashboardPage.jsx` & `AdminPage.jsx` when existing accounts sign in on biometric-capable hardware.
   - **Real WebAuthn / FIDO2 Biometric Passkeys (`WebAuthnService.js`, `WebAuthnChallenge.js`, `webauthnController.js`, `PasskeyAuthButton.jsx`, `LoginPage.jsx`, `SettingsPage.jsx`)**: Integrated `@simplewebauthn/server` & `@simplewebauthn/browser` v13 with atomic single-use challenges, monotonic counter clone checks, strict `cybershieldx.in` RP binding, `requireUserVerification: true` for Admins, passkey attachment/revocation in Settings, and 1-tap User + Admin passkey sign-in plus `logoutAll` / session monitor endpoints.
   - **Firewall & Security Glitch Fixes (`server/index.js`, `server/middleware/auth.js`, `server/middleware/csrf.js`, `DetectionRulesPage.jsx`)**: Mounted `globalLimiter` + dynamic `csrfProtection` on `/api`, enforced `SystemSettings.maintenanceMode` (with safe admin/recovery bypass), locked `/api/detection-coverage`, `/api/attack-coverage`, `/api/detection-health`, `/api/detection-tests` behind `authenticate`, fixed missing `ActivityLog` & `logger` imports in `auth.js`, set CORS denial HTTP 403, and removed `server/wipe_db.js` + 24 unused dead/placeholder files.
 
 # CyberShield-X — Single Source of Truth (SSOT)
 
-> **Platform Version**: `v63.6.0`
-> **AI Architecture Version**: `v63.6.0`
+> **Platform Version**: `v63.7.0`
+> **AI Architecture Version**: `v63.7.0`
 > **Status**: `PRODUCTION_FROZEN` | `MAINTENANCE_ONLY` | `V63_5_0_CERTIFIED` | `125_CANONICAL_TOOLS_ACTIVE` | `RGB_TYPEWRITER_ACTIVE` | `GEMINI_SEARCH_BAR_ACTIVE` | `LIVING_HOMEPAGE_BRAND_ACTIVE` | `DASHBOARD_BREAKDOWN_ACTIVE` | `WELCOME_MODAL_RELIABLE` | `GROQ_MULTI_CLOUD_AI_ACTIVE` | `VISUAL_ENTITY_HIGHLIGHTING_ACTIVE` | `CLASSIC_HOMEPAGE_ACTIVE` | `DIRECT_DASHBOARD_LANDING_ACTIVE` | `RENDER_KEEP_ALIVE_ACTIVE` | `CYBERPASS_AUTHENTICATION_ACTIVE` | `CLOUDFLARE_PAGES_LIVE` | `RENDER_BACKEND_LIVE` | `ALL_TESTS_GREEN`
 > **Last Synchronized & Audited**: 2026-11-20 (Phase 88 Global SSOT & 125 Canonical Tools Alignment — All Systems Verified PASS)
 > **Lead Architect**: Lead Architect (ChatGPT)

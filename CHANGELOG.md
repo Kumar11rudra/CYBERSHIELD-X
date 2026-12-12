@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v63.7.0] - 2026-12-12
+### Device-Aware Biometric Signup Enrollment, Account-Gated Login & Existing-Account Upgrade
+> **Completes end-to-end FIDO2 biometric lifecycle across Signup, Login, Dashboard, and Admin Portal.**
+
+- **Create Account Biometric Enrollment (`SignupPage.jsx`, `biometricDevice.js`)**: Detects platform fingerprint / Face ID / Windows Hello hardware automatically (`PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()`), presents an interactive enrollment toggle when supported, and binds the passkey immediately after registration (or falls back gracefully when no sensor is present or prompt is cancelled).
+- **Account + Device Login Gating (`WebAuthnService.js`, `webauthnController.js`, `PasskeyAuthButton.jsx`, `auth.js`)**: Added `POST /api/auth/webauthn/check-status` with encrypted `emailHash`/`mobileHash` lookup support and atomic credential updates (`$push`/`$pull`/`$set`); `/login` disables Fingerprint login with an upgrade hint if the account has not enrolled a passkey (`403 BIOMETRIC_NOT_ENROLLED`).
+- **Existing-Account Biometric Upgrade (`BiometricUpgradeBanner.jsx`, `DashboardPage.jsx`, `AdminPage.jsx`, `UserDTO.js`, `authController.js`)**: Exposes `biometricEnabled` and `passkeyCount` on auth user payloads and prompts existing operators/admins on biometric-capable devices to attach their fingerprint in 1 tap.
+
 ## [v63.6.0] - 2026-12-12
 ### Real FIDO2/WebAuthn Biometric Passkeys (User & Admin), Firewall/CSRF/Maintenance Hardening & Attack-Surface Purge
 > **Upgrades biometric authentication to real hardware-backed FIDO2/WebAuthn Passkeys, seals firewall & CSRF glitches discovered during live audit, adds easy Sign-In/Sign-Out controls, and purges 25 dead/placeholder/risk files.**

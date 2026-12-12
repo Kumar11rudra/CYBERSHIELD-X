@@ -52,13 +52,27 @@ class WebAuthnController {
     }
   };
 
+  checkStatus = async (req, res) => {
+    try {
+      const { identity, scope } = req.body || {};
+      const status = await webAuthnService.checkBiometricEnrollment({ identity, scope });
+      res.json({ success: true, ...status });
+    } catch (err) {
+      res.status(err.status || 400).json({ success: false, error: err.message });
+    }
+  };
+
   getLoginOptions = async (req, res) => {
     try {
       const { identity, scope } = req.body || {};
       const payload = await webAuthnService.createAuthenticationOptions({ identity, scope }, req);
       res.json({ success: true, ...payload });
     } catch (err) {
-      res.status(err.status || 400).json({ success: false, error: err.message });
+      res.status(err.status || 400).json({
+        success: false,
+        error: err.message,
+        ...(err.code ? { code: err.code } : {}),
+      });
     }
   };
 

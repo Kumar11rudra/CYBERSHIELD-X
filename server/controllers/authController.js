@@ -68,7 +68,7 @@ class AuthController {
             res.status(201).json({
                 success: true,
                 authenticated: true,
-                user: { id: user.id, username: user.username, email: user.email, role: user.role, status: user.status },
+                user: { id: user.id, username: user.username, email: user.email, role: user.role, status: user.status, passkeyCount: 0, biometricEnabled: false },
                 token: accessToken,
                 refreshToken: refreshToken,
                 cyberPassBadge
@@ -251,7 +251,21 @@ class AuthController {
 
     getProfile = async (req, res) => {
         try {
-            res.json({ success: true, user: req.user });
+            const raw = req.user;
+            const passkeyCount = Array.isArray(raw?.webAuthnCredentials)
+                ? raw.webAuthnCredentials.length
+                : (typeof raw?.passkeyCount === 'number' ? raw.passkeyCount : 0);
+            const biometricEnabled = typeof raw?.biometricEnabled === 'boolean'
+                ? raw.biometricEnabled
+                : passkeyCount > 0;
+            const safeUser = raw && typeof raw.toObject === 'function'
+                ? (() => {
+                    const obj = raw.toObject();
+                    delete obj.webAuthnCredentials;
+                    return { ...obj, passkeyCount, biometricEnabled };
+                })()
+                : { ...raw, passkeyCount, biometricEnabled };
+            res.json({ success: true, user: safeUser });
         } catch (err) {
             res.status(500).json({ success: false, error: 'Failed to fetch profile' });
         }
@@ -813,6 +827,8 @@ class AuthController {
                     role: user.role,
                     status: user.status,
                     avatar: user.avatar,
+                    passkeyCount: Array.isArray(user.webAuthnCredentials) ? user.webAuthnCredentials.length : 0,
+                    biometricEnabled: Array.isArray(user.webAuthnCredentials) && user.webAuthnCredentials.length > 0,
                 },
                 token: accessToken,
                 refreshToken,

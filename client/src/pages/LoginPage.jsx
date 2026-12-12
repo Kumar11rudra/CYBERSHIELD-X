@@ -251,7 +251,7 @@ export default function LoginPage() {
 
       <AuthShowcasePanel
         variant={isAdminTab ? 'crimson' : 'emerald'}
-        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v63.6.0'}
+        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v63.7.0'}
         headingPrimary={isAdminTab ? 'COMMAND' : 'SECURE'}
         headingAccent={isAdminTab ? 'CONTROL' : 'ACCESS'}
         subtitle={
@@ -290,7 +290,7 @@ export default function LoginPage() {
                     : 'bg-cyber-green/10 text-cyber-green border-cyber-green/30'
                 }`}
               >
-                v63.6.0
+                v63.7.0
               </span>
             </div>
           </div>
@@ -373,7 +373,7 @@ export default function LoginPage() {
                       </p>
                     </div>
 
-                    {/* Continue with Google & Biometric Passkey */}
+                    {/* Continue with Google & Account/Device-Aware Biometric Passkey */}
                     <div className="space-y-2.5">
                       <GoogleSignInButton label="Continue with Google" onSuccess={handleGoogleSuccess} />
                       <PasskeyAuthButton

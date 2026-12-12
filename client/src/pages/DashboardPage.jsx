@@ -8,6 +8,7 @@ import ToolGrid from '../components/toolkit/cards/ToolGrid';
 import ExternalAlternativesModal from '../components/toolkit/cards/ExternalAlternativesModal';
 import BrandLogo from '../components/common/BrandLogo';
 import BinaryMatrixRain from '../components/home/BinaryMatrixRain';
+import BiometricUpgradeBanner from '../components/auth/BiometricUpgradeBanner';
 import { Search, X, Terminal, LogOut, Shield, Wrench, Activity, Compass, ChevronDown } from 'lucide-react';
 
 /**
@@ -494,6 +495,9 @@ export default function DashboardPage() {
             </button>
           )}
         </div>
+
+        {/* Existing Account Biometric Upgrade Prompt */}
+        <BiometricUpgradeBanner compact />
 
         {/* ── 4-Column Pastel Tool Grid (Authoritative Reference: design img..png) ── */}
         <ToolGrid

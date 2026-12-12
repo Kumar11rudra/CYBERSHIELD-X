@@ -122,6 +122,26 @@ const verifyChallengeToken = (challengeToken, expectedPurpose) => {
   return decoded;
 };
 
+const findUserByIdentity = async ({ identity, scope = 'user', select = '_id isBanned webAuthnCredentials' }) => {
+  const trimmed = String(identity || '').trim();
+  if (!trimmed) return null;
+
+  const emailHash = crypto.createHash('sha256').update(trimmed.toLowerCase()).digest('hex');
+  const digits = trimmed.replace(/\D/g, '');
+  const orClauses = [
+    { emailHash },
+    { email: trimmed.toLowerCase() },
+    { username: trimmed },
+  ];
+  if (digits) {
+    const mobileHash = crypto.createHash('sha256').update(digits).digest('hex');
+    orClauses.push({ mobileHash }, { mobileNumber: trimmed });
+  }
+
+  const query = scope === 'admin' ? { role: 'admin', $or: orClauses } : { $or: orClauses };
+  return User.findOne(query).select(select);
+};
+
 class WebAuthnService {
   async listUserPasskeys(userId) {
     const user = await User.findById(userId).select('webAuthnCredentials role email username');
@@ -252,18 +272,24 @@ class WebAuthnService {
 
     const serializedPublicKey = Buffer.from(credential.publicKey).toString('base64');
 
-    user.webAuthnCredentials.push({
-      credentialID: credential.id,
-      publicKey: serializedPublicKey,
-      counter: credential.counter || 0,
-      transports: Array.isArray(credential.transports) ? credential.transports : [],
-      deviceName: cleanName,
-      credentialDeviceType: credentialDeviceType || 'singleDevice',
-      credentialBackedUp: Boolean(credentialBackedUp),
-      userVerified: Boolean(userVerified),
-      createdAt: new Date(),
-    });
-    await user.save();
+    await User.updateOne(
+      { _id: user._id },
+      {
+        $push: {
+          webAuthnCredentials: {
+            credentialID: credential.id,
+            publicKey: serializedPublicKey,
+            counter: credential.counter || 0,
+            transports: Array.isArray(credential.transports) ? credential.transports : [],
+            deviceName: cleanName,
+            credentialDeviceType: credentialDeviceType || 'singleDevice',
+            credentialBackedUp: Boolean(credentialBackedUp),
+            userVerified: Boolean(userVerified),
+            createdAt: new Date(),
+          },
+        },
+      }
+    );
 
     try {
       await ActivityLog.create({
@@ -291,18 +317,20 @@ class WebAuthnService {
       throw err;
     }
 
-    const beforeCount = (user.webAuthnCredentials || []).length;
-    user.webAuthnCredentials = (user.webAuthnCredentials || []).filter(
+    const remaining = (user.webAuthnCredentials || []).filter(
       (c) => c.credentialID !== credentialId
     );
 
-    if (user.webAuthnCredentials.length === beforeCount) {
+    if (remaining.length === (user.webAuthnCredentials || []).length) {
       const err = new Error('Passkey not found');
       err.status = 404;
       throw err;
     }
 
-    await user.save();
+    await User.updateOne(
+      { _id: user._id },
+      { $pull: { webAuthnCredentials: { credentialID: credentialId } } }
+    );
 
     try {
       await ActivityLog.create({
@@ -320,6 +348,27 @@ class WebAuthnService {
     return this.listUserPasskeys(user._id);
   }
 
+  async checkBiometricEnrollment({ identity, scope = 'user' } = {}) {
+    const normalizedScope = scope === 'admin' ? 'admin' : 'user';
+    if (!identity || typeof identity !== 'string' || !identity.trim()) {
+      const anyEnrolled = await User.exists({
+        ...(normalizedScope === 'admin' ? { role: 'admin' } : {}),
+        'webAuthnCredentials.0': { $exists: true },
+      });
+      return {
+        biometricEnabled: Boolean(anyEnrolled),
+        accountChecked: false,
+      };
+    }
+
+    const user = await findUserByIdentity({ identity, scope: normalizedScope });
+    const enrolled = Boolean(user && !user.isBanned && (user.webAuthnCredentials || []).length > 0);
+    return {
+      biometricEnabled: enrolled,
+      accountChecked: true,
+    };
+  }
+
   async createAuthenticationOptions({ identity, scope = 'user' } = {}, req) {
     const normalizedScope = scope === 'admin' ? 'admin' : 'user';
     const { rpID, expectedOrigin } = resolveWebAuthnContext(req);
@@ -328,25 +377,33 @@ class WebAuthnService {
     let allowCredentials;
 
     if (identity && typeof identity === 'string' && identity.trim()) {
-      const trimmed = identity.trim();
-      const query = normalizedScope === 'admin'
-        ? {
-            role: 'admin',
-            $or: [{ email: trimmed.toLowerCase() }, { username: trimmed }, { mobileNumber: trimmed }],
-          }
-        : {
-            $or: [{ email: trimmed.toLowerCase() }, { username: trimmed }, { mobileNumber: trimmed }],
-          };
-      const user = await User.findOne(query).select('_id webAuthnCredentials');
-      if (user && (user.webAuthnCredentials || []).length > 0) {
-        targetUserId = user._id;
-        allowCredentials = user.webAuthnCredentials.map((cred) => ({
-          id: cred.credentialID,
-          transports: cred.transports || [],
-        }));
-      } else {
-        // Constant-shape fail-safe: return generic challenge options without revealing existence
-        allowCredentials = undefined;
+      const user = await findUserByIdentity({ identity, scope: normalizedScope });
+      if (!user || user.isBanned || (user.webAuthnCredentials || []).length === 0) {
+        const err = new Error(
+          'Fingerprint / Biometric login is not enabled for this account yet. Sign in with Password, Google, or CyberPass™ to upgrade your account.'
+        );
+        err.status = 403;
+        err.code = 'BIOMETRIC_NOT_ENROLLED';
+        throw err;
+      }
+      targetUserId = user._id;
+      allowCredentials = user.webAuthnCredentials.map((cred) => ({
+        id: cred.credentialID,
+        transports: cred.transports || [],
+      }));
+    } else {
+      const anyEnrolled = await User.exists({
+        ...(normalizedScope === 'admin' ? { role: 'admin' } : {}),
+        isBanned: { $ne: true },
+        'webAuthnCredentials.0': { $exists: true },
+      });
+      if (!anyEnrolled) {
+        const err = new Error(
+          'No fingerprint / passkey is registered yet for this portal. Sign in with Password, Google, or CyberPass™ to add one.'
+        );
+        err.status = 403;
+        err.code = 'BIOMETRIC_NOT_ENROLLED';
+        throw err;
       }
     }
 
@@ -461,12 +518,18 @@ class WebAuthnService {
       throw err;
     }
 
-    // Update monotonic signature counter & audit timestamps
-    storedCred.counter = verification.authenticationInfo.newCounter;
-    storedCred.lastUsedAt = new Date();
-    storedCred.userVerified = Boolean(verification.authenticationInfo.userVerified);
-    user.lastLoginAt = new Date();
-    await user.save();
+    // Update monotonic signature counter & audit timestamps atomically
+    await User.updateOne(
+      { _id: user._id, 'webAuthnCredentials.credentialID': credentialId },
+      {
+        $set: {
+          'webAuthnCredentials.$.counter': verification.authenticationInfo.newCounter,
+          'webAuthnCredentials.$.lastUsedAt': new Date(),
+          'webAuthnCredentials.$.userVerified': Boolean(verification.authenticationInfo.userVerified),
+          lastLoginAt: new Date(),
+        },
+      }
+    );
 
     const sessionId = crypto.randomUUID();
     const ip = req.ip;
@@ -503,6 +566,8 @@ class WebAuthnService {
       role: user.role,
       status: user.status,
       isFounder: user.role === 'admin',
+      passkeyCount: (user.webAuthnCredentials || []).length,
+      biometricEnabled: (user.webAuthnCredentials || []).length > 0,
     };
 
     return {

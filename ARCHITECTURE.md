@@ -538,4 +538,10 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 2. **Global Firewall, Origin CSRF & Maintenance Gate (`server/index.js`, `server/middleware/auth.js`, `server/middleware/csrf.js`)**: Enforces global `/api` rate limiting (`globalLimiter`), origin-checked `csrfProtection` (with signed webhook exemptions), `SystemSettings.maintenanceMode` enforcement inside `ipFirewall`, HTTP `403` CORS denials, and `authenticate` protection on detection coverage/regression routes.
 3. **Session Control & Attack-Surface Reduction**: Wires `GET /api/auth/sessions`, `POST /api/auth/sessions/revoke`, and `POST /api/auth/logout-all`, and prunes 25 unreferenced dead/placeholder/risk files including `server/wipe_db.js`.
 
+## 14. v63.7.0 — Device-Aware Biometric Lifecycle & Existing-Account Upgrade
+
+1. **Hardware Sensor Detection (`biometricDevice.js`)**: Evaluates `PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()` so non-biometric devices cleanly bypass hardware prompts and fall back to Google, Password, or CyberPass™.
+2. **Create Account Enrollment (`SignupPage.jsx`) & Account-Enrolled Login Gate (`WebAuthnService.js`, `PasskeyAuthButton.jsx`)**: Enrolls FIDO2 passkeys at signup when opted in; `/api/auth/webauthn/check-status` and `/login/options` block biometric login (`BIOMETRIC_NOT_ENROLLED`) unless the target account (resolved safely via `emailHash`/`mobileHash`/`username`) already owns an enrolled credential.
+3. **Existing-Account Upgrade (`BiometricUpgradeBanner.jsx`, `DashboardPage.jsx`, `AdminPage.jsx`)**: Auth payloads expose non-sensitive `biometricEnabled` and `passkeyCount` flags so existing accounts signing in on biometric hardware can attach their sensor in 1 tap.
+
 

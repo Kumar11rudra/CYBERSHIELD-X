@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { startRegistration } from '@simplewebauthn/browser';
+import { enrollDevicePasskey } from '../utils/biometricDevice';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import api from '../services/api';
@@ -52,29 +52,14 @@ const SettingsPage = () => {
   };
 
   const handleRegisterPasskey = async () => {
-    if (typeof window === 'undefined' || !window.PublicKeyCredential) {
-      return toast.error(t('settings.webAuthnNotSupported', 'WebAuthn is not supported by your browser.'));
-    }
     setPasskeyRegistering(true);
     try {
-      const optRes = await api.post('/auth/webauthn/register/options');
-      const { options, challengeToken } = optRes.data || {};
-      if (!options || !challengeToken) {
-        throw new Error('Failed to generate passkey registration challenge.');
-      }
-
-      const registrationResponse = await startRegistration({ optionsJSON: options });
-      const verifyRes = await api.post('/auth/webauthn/register/verify', {
-        challengeToken,
-        response: registrationResponse,
-        deviceName: passkeyDeviceName.trim() || undefined,
-      });
-
-      if (verifyRes.data?.success) {
-        setPasskeys(verifyRes.data.passkeys || []);
-        setPasskeyDeviceName('');
-        toast.success(t('settings.biometricRegistered', 'Biometric Passkey verified and bound to your account!'));
-      }
+      const verifyRes = await enrollDevicePasskey({ deviceName: passkeyDeviceName.trim() || undefined });
+      const updatedList = verifyRes.passkeys || [];
+      setPasskeys(updatedList);
+      setPasskeyDeviceName('');
+      updateUser({ biometricEnabled: updatedList.length > 0, passkeyCount: updatedList.length });
+      toast.success(t('settings.biometricRegistered', 'Biometric Passkey verified and bound to your account!'));
     } catch (err) {
       if (err?.name === 'NotAllowedError') {
         toast.error('Biometric prompt was cancelled or timed out.');
@@ -90,7 +75,9 @@ const SettingsPage = () => {
     try {
       const res = await api.delete(`/auth/webauthn/passkeys/${encodeURIComponent(credentialID)}`);
       if (res.data?.success) {
-        setPasskeys(res.data.passkeys || []);
+        const updatedList = res.data.passkeys || [];
+        setPasskeys(updatedList);
+        updateUser({ biometricEnabled: updatedList.length > 0, passkeyCount: updatedList.length });
         toast.success('Passkey removed from your account.');
       }
     } catch (err) {

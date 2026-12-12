@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import BrandLogo from '../components/common/BrandLogo';
 import RiskBadge from '../components/common/RiskBadge';
 import ActivityTimeline from '../components/admin/ActivityTimeline';
+import BiometricUpgradeBanner from '../components/auth/BiometricUpgradeBanner';
 import usePdfExport from '../hooks/usePdfExport';
 import {
   Shield,
@@ -292,6 +293,7 @@ export default function AdminPage() {
 
       {/* ── MAIN WORKSPACE CONTAINER ── */}
       <main className="max-w-7xl mx-auto px-4 lg:px-8 py-6 relative z-10 space-y-6">
+        <BiometricUpgradeBanner compact />
 
         {/* ── TOP TITLE & WORKSPACE TABS ── */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cyan-500/20 pb-4">

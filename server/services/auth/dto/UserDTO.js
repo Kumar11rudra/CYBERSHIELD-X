@@ -31,6 +31,11 @@ class UserDTO {
         this.trustedDevices = data.trustedDevices || [];
         this.twoFactorEnabled = data.twoFactorEnabled;
         this.isTotpEnabled = data.isTotpEnabled;
+        const passkeyCount = Array.isArray(data.webAuthnCredentials)
+            ? data.webAuthnCredentials.length
+            : (typeof data.passkeyCount === 'number' ? data.passkeyCount : 0);
+        this.passkeyCount = passkeyCount;
+        this.biometricEnabled = typeof data.biometricEnabled === 'boolean' ? data.biometricEnabled : passkeyCount > 0;
         this.isBanned = data.isBanned;
         this.blockedIPs = data.blockedIPs || [];
         

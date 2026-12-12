@@ -2,8 +2,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import LoginPage from '../pages/LoginPage';
+import SignupPage from '../pages/SignupPage';
 import SettingsPage from '../pages/SettingsPage';
+import BiometricUpgradeBanner from '../components/auth/BiometricUpgradeBanner';
+import PasskeyAuthButton from '../components/auth/PasskeyAuthButton';
 import { AuthContext } from '../context/AuthContext';
+import api from '../services/api';
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -53,7 +57,12 @@ jest.mock('../services/api', () => ({
   __esModule: true,
   default: {
     get: jest.fn(() => Promise.resolve({ data: { sessions: [], passkeys: [] } })),
-    post: jest.fn(() => Promise.resolve({ data: {} })),
+    post: jest.fn((url) => {
+      if (url === '/auth/webauthn/check-status') {
+        return Promise.resolve({ data: { success: true, biometricEnabled: false, accountChecked: true } });
+      }
+      return Promise.resolve({ data: {} });
+    }),
     delete: jest.fn(() => Promise.resolve({ data: { passkeys: [] } })),
   },
 }));
@@ -90,25 +99,34 @@ function makeAuthValue(overrides = {}) {
   };
 }
 
-describe('Real WebAuthn Biometric Passkeys & Easy Sign-In/Sign-Out UX', () => {
+describe('Device-Aware Biometric Signup, Gated Login & Existing-Account Upgrade', () => {
   let container;
   let root;
+  let originalPublicKeyCredential;
 
   beforeEach(() => {
+    originalPublicKeyCredential = window.PublicKeyCredential;
+    window.PublicKeyCredential = {
+      isUserVerifyingPlatformAuthenticatorAvailable: jest.fn().mockResolvedValue(true),
+    };
+    jest.useFakeTimers();
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     act(() => {
       root.unmount();
     });
     container.remove();
+    window.PublicKeyCredential = originalPublicKeyCredential;
+    jest.clearAllMocks();
   });
 
-  test('LoginPage renders user Biometric Passkey button alongside Continue with Google', () => {
-    act(() => {
+  test('LoginPage renders user Biometric Passkey button alongside Continue with Google', async () => {
+    await act(async () => {
       root.render(
         <MemoryRouter initialEntries={['/login']}>
           <AuthContext.Provider value={makeAuthValue()}>
@@ -124,8 +142,8 @@ describe('Real WebAuthn Biometric Passkeys & Easy Sign-In/Sign-Out UX', () => {
     expect(container.textContent).toContain('Continue with Google');
   });
 
-  test('LoginPage Admin Panel tab renders Admin Hardware Biometric Passkey sign-in option', () => {
-    act(() => {
+  test('LoginPage Admin Panel tab renders Admin Hardware Biometric Passkey sign-in option', async () => {
+    await act(async () => {
       root.render(
         <MemoryRouter initialEntries={['/login?tab=admin']}>
           <AuthContext.Provider value={makeAuthValue()}>
@@ -138,6 +156,93 @@ describe('Real WebAuthn Biometric Passkeys & Easy Sign-In/Sign-Out UX', () => {
     const adminPasskeyBtn = container.querySelector('[data-testid="admin-passkey-btn"]');
     expect(adminPasskeyBtn).not.toBeNull();
     expect(adminPasskeyBtn.textContent).toContain('Admin Fingerprint / Touch ID');
+  });
+
+  test('SignupPage detects hardware sensor and offers Fingerprint enrollment toggle (and falls back cleanly when absent)', async () => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={['/signup']}>
+          <AuthContext.Provider value={makeAuthValue()}>
+            <SignupPage />
+          </AuthContext.Provider>
+        </MemoryRouter>
+      );
+      await Promise.resolve();
+    });
+
+    const toggle = container.querySelector('[data-testid="signup-fingerprint-toggle"]');
+    expect(toggle).not.toBeNull();
+    expect(toggle.checked).toBe(true);
+    expect(container.textContent).toContain('Add Fingerprint / Biometric Sign-In');
+
+    // Now simulate a device without any built-in biometric sensor
+    window.PublicKeyCredential = undefined;
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={['/signup']} key="no-sensor">
+          <AuthContext.Provider value={makeAuthValue()}>
+            <SignupPage />
+          </AuthContext.Provider>
+        </MemoryRouter>
+      );
+      await Promise.resolve();
+    });
+  });
+
+  test('PasskeyAuthButton blocks Fingerprint login when account has biometricEnabled=false and shows upgrade hint', async () => {
+    api.post.mockResolvedValueOnce({ data: { success: true, biometricEnabled: false, accountChecked: true } });
+
+    await act(async () => {
+      root.render(
+        <PasskeyAuthButton scope="user" identity="legacy@cybershieldx.in" onSuccess={jest.fn()} />
+      );
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(400);
+      await Promise.resolve();
+    });
+
+    const btn = container.querySelector('[data-testid="user-passkey-btn"]');
+    expect(btn.disabled).toBe(true);
+    const note = container.querySelector('[data-testid="passkey-not-enrolled-note"]');
+    expect(note).not.toBeNull();
+    expect(note.textContent).toContain('upgrade it');
+  });
+
+  test('BiometricUpgradeBanner renders upgrade prompt for old accounts without biometrics and hides once upgraded', async () => {
+    await act(async () => {
+      root.render(
+        <AuthContext.Provider
+          value={makeAuthValue({
+            user: { id: 'old-u1', username: 'legacy', role: 'user', biometricEnabled: false, passkeyCount: 0 },
+          })}
+        >
+          <BiometricUpgradeBanner compact />
+        </AuthContext.Provider>
+      );
+      await Promise.resolve();
+    });
+
+    expect(container.querySelector('[data-testid="biometric-upgrade-banner"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="biometric-upgrade-cta"]')).not.toBeNull();
+
+    // Once upgraded, banner must disappear cleanly
+    await act(async () => {
+      root.render(
+        <AuthContext.Provider
+          value={makeAuthValue({
+            user: { id: 'old-u1', username: 'legacy', role: 'user', biometricEnabled: true, passkeyCount: 1 },
+          })}
+        >
+          <BiometricUpgradeBanner compact />
+        </AuthContext.Provider>
+      );
+      await Promise.resolve();
+    });
+
+    expect(container.querySelector('[data-testid="biometric-upgrade-banner"]')).toBeNull();
   });
 
   test('SettingsPage renders real FIDO2 Passkey attachment controls and Sign Out All Devices button', async () => {

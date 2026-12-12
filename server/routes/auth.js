@@ -31,6 +31,7 @@ router.get('/webauthn/passkeys', authenticate, webauthnController.listPasskeys);
 router.post('/webauthn/register/options', authenticate, webauthnController.getRegistrationOptions);
 router.post('/webauthn/register/verify', authenticate, webauthnController.verifyRegistration);
 router.delete('/webauthn/passkeys/:credentialId', authenticate, webauthnController.deletePasskey);
+router.post('/webauthn/check-status', webauthnController.checkStatus);
 router.post('/webauthn/login/options', webauthnController.getLoginOptions);
 router.post('/webauthn/login/verify', webauthnController.verifyLogin);
 
