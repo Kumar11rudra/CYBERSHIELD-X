@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v63.7.1] - 2026-12-12
+### Optional Biometric Skip Controls & Flicker-Free Google Sign-In / Sign-Up Popup UX
+- **Optional Sensor + Skip Option (`SignupPage.jsx`, `BiometricUpgradeBanner.jsx`)**: Keeps biometric sensor detection ON by default while explicitly marking it `Optional` and providing clear one-click `Skip` controls on both Create Account and Legacy Upgrade Banner.
+- **Google Button & Popup Glitch Fixes (`GoogleSignInButton.jsx`, `LoginPage.jsx`, `SignupPage.jsx`)**: Stabilized `onSuccess` ref so typing never tears down or flickers the GSI iframe, added `ResizeObserver` width syncing (`min-h-[42px]`), matched `ux_mode: 'popup'` + `contextMode` (`signin`/`signup`), hardened script load race conditions, and added verification in `GoogleSignInButtonUX.test.jsx`.
+
 ## [v63.7.0] - 2026-12-12
 ### Device-Aware Biometric Signup Enrollment, Account-Gated Login & Existing-Account Upgrade
 > **Completes end-to-end FIDO2 biometric lifecycle across Signup, Login, Dashboard, and Admin Portal.**

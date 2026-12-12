@@ -239,7 +239,7 @@ export default function SignupPage() {
 
       <AuthShowcasePanel
         variant="emerald"
-        badgeText="OPERATOR PROVISIONING • v63.7.0"
+        badgeText="OPERATOR PROVISIONING • v63.7.1"
         headingPrimary="OPERATOR"
         headingAccent="PROVISIONING"
         subtitle="Create your authenticated cryptographic identity to access CyberShield X threat feeds and 100+ security tools."
@@ -265,7 +265,7 @@ export default function SignupPage() {
             <div className="flex items-center justify-center gap-2">
               <h1 className="font-display text-lg font-bold text-white tracking-widest">CYBERSHIELD X</h1>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyber-green/10 text-cyber-green border border-cyber-green/30">
-                v63.7.0
+                v63.7.1
               </span>
             </div>
           </div>
@@ -282,7 +282,7 @@ export default function SignupPage() {
             </div>
 
             {/* Continue with Google Tab / CTA */}
-            <GoogleSignInButton label="Continue with Google" onSuccess={handleGoogleSuccess} />
+            <GoogleSignInButton label="Continue with Google" contextMode="signup" onSuccess={handleGoogleSuccess} />
 
             <div className="flex items-center gap-3 text-[10px] font-mono text-slate-500 uppercase">
               <span className="h-px flex-1 bg-white/10" />
@@ -461,46 +461,80 @@ export default function SignupPage() {
                 {errors.mobileNumber && <p className="text-red-400 text-[11px] font-mono mt-1">{errors.mobileNumber}</p>}
               </div>
 
-              {/* Device-Aware Hardware Biometric Enrollment Option */}
+              {/* Device-Aware Optional Hardware Biometric Enrollment + Skip */}
               <div
                 data-testid="signup-biometric-card"
                 className={`rounded-xl border p-3 transition-all ${
                   biometricDevice.platformSensorAvailable
-                    ? 'border-cyan-500/35 bg-cyan-950/25'
+                    ? enableFingerprint
+                      ? 'border-cyan-500/35 bg-cyan-950/25'
+                      : 'border-white/10 bg-black/35'
                     : 'border-white/10 bg-black/35'
                 }`}
               >
                 {biometricDevice.platformSensorAvailable ? (
-                  <label className="flex items-start gap-3 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={enableFingerprint}
-                      onChange={() => setEnableFingerprint(!enableFingerprint)}
-                      data-testid="signup-fingerprint-toggle"
-                      className="sr-only"
-                    />
-                    <span
-                      className={`mt-0.5 w-4 h-4 shrink-0 border rounded flex items-center justify-center transition-all ${
-                        enableFingerprint ? 'bg-cyan-400 border-cyan-400 text-slate-950' : 'border-white/25'
-                      }`}
-                    >
-                      {enableFingerprint && <Check size={12} strokeWidth={3} />}
-                    </span>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <Fingerprint size={13} className="text-cyan-400 shrink-0" />
-                        <span className="font-mono text-[11px] font-bold text-white">
-                          Add Fingerprint / Biometric Sign-In
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 font-mono text-[9px] text-emerald-300">
-                          {biometricDevice.deviceLabel}
-                        </span>
+                  <div className="space-y-2">
+                    <label className="flex items-start gap-3 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={enableFingerprint}
+                        onChange={() => setEnableFingerprint(!enableFingerprint)}
+                        data-testid="signup-fingerprint-toggle"
+                        className="sr-only"
+                      />
+                      <span
+                        className={`mt-0.5 w-4 h-4 shrink-0 border rounded flex items-center justify-center transition-all ${
+                          enableFingerprint ? 'bg-cyan-400 border-cyan-400 text-slate-950' : 'border-white/25'
+                        }`}
+                      >
+                        {enableFingerprint && <Check size={12} strokeWidth={3} />}
+                      </span>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Fingerprint size={13} className="text-cyan-400 shrink-0" />
+                          <span className="font-mono text-[11px] font-bold text-white">
+                            Add Fingerprint / Biometric Sign-In
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 font-mono text-[9px] text-emerald-300">
+                            {biometricDevice.deviceLabel}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 font-mono text-[9px] text-slate-300 uppercase">
+                            Optional
+                          </span>
+                        </div>
+                        <p className="font-mono text-[10px] text-slate-300 mt-0.5">
+                          {enableFingerprint
+                            ? 'Sensor enabled by default — you can add fingerprint now or skip if you prefer Password/Google only.'
+                            : 'Fingerprint skipped — continuing with Password, Google, or CyberPass™. You can add it anytime later.'}
+                        </p>
                       </div>
-                      <p className="font-mono text-[10px] text-slate-300 mt-0.5">
-                        Sensor detected — enroll right after signup to unlock 1-tap Fingerprint Sign-In.
-                      </p>
+                    </label>
+
+                    <div className="flex items-center justify-end gap-3 pt-1 border-t border-white/5">
+                      {enableFingerprint ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEnableFingerprint(false);
+                            toast('Fingerprint setup skipped for now — continuing with standard sign-in methods.');
+                          }}
+                          data-testid="signup-fingerprint-skip"
+                          className="font-mono text-[10px] text-slate-400 hover:text-cyan-300 underline underline-offset-2 cursor-pointer"
+                        >
+                          Skip for now (Don&apos;t add fingerprint) →
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setEnableFingerprint(true)}
+                          data-testid="signup-fingerprint-enable"
+                          className="font-mono text-[10px] text-cyan-400 hover:text-cyan-300 underline underline-offset-2 cursor-pointer"
+                        >
+                          Enable Fingerprint again
+                        </button>
+                      )}
                     </div>
-                  </label>
+                  </div>
                 ) : (
                   <div className="flex items-center gap-2.5 text-slate-400">
                     <Fingerprint size={14} className="text-slate-500 shrink-0" />

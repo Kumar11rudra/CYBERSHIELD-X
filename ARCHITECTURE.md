@@ -542,6 +542,7 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 
 1. **Hardware Sensor Detection (`biometricDevice.js`)**: Evaluates `PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()` so non-biometric devices cleanly bypass hardware prompts and fall back to Google, Password, or CyberPass™.
 2. **Create Account Enrollment (`SignupPage.jsx`) & Account-Enrolled Login Gate (`WebAuthnService.js`, `PasskeyAuthButton.jsx`)**: Enrolls FIDO2 passkeys at signup when opted in; `/api/auth/webauthn/check-status` and `/login/options` block biometric login (`BIOMETRIC_NOT_ENROLLED`) unless the target account (resolved safely via `emailHash`/`mobileHash`/`username`) already owns an enrolled credential.
-3. **Existing-Account Upgrade (`BiometricUpgradeBanner.jsx`, `DashboardPage.jsx`, `AdminPage.jsx`)**: Auth payloads expose non-sensitive `biometricEnabled` and `passkeyCount` flags so existing accounts signing in on biometric hardware can attach their sensor in 1 tap.
+3. **Existing-Account Upgrade (`BiometricUpgradeBanner.jsx`, `DashboardPage.jsx`, `AdminPage.jsx`)**: Auth payloads expose non-sensitive `biometricEnabled` and `passkeyCount` flags so existing accounts signing in on biometric hardware can attach their sensor in 1 tap or dismiss via Skip.
+4. **Google Identity Button Stability (`GoogleSignInButton.jsx`)**: Uses ref-stabilized callbacks, `ResizeObserver` sizing, `ux_mode: 'popup'`, and context-matched (`signin`/`signup`) button text to prevent typing-triggered iframe tear-downs across `/login` and `/signup`.
 
 

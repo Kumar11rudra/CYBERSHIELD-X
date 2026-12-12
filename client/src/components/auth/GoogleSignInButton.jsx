@@ -10,18 +10,43 @@ function loadGoogleIdentityScript() {
   if (gsiScriptPromise) return gsiScriptPromise;
 
   gsiScriptPromise = new Promise((resolve, reject) => {
+    const waitForGoogleGlobal = (attemptsLeft = 30) => {
+      if (window.google?.accounts?.id) {
+        resolve();
+        return;
+      }
+      if (attemptsLeft <= 0) {
+        gsiScriptPromise = null;
+        reject(new Error('Google Sign-In library unavailable'));
+        return;
+      }
+      setTimeout(() => waitForGoogleGlobal(attemptsLeft - 1), 100);
+    };
+
     const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
     if (existing) {
-      existing.addEventListener('load', () => resolve());
-      existing.addEventListener('error', () => reject(new Error('Failed to load Google Sign-In script')));
+      if (window.google?.accounts?.id) {
+        resolve();
+      } else {
+        existing.addEventListener('load', () => waitForGoogleGlobal());
+        existing.addEventListener('error', () => {
+          gsiScriptPromise = null;
+          reject(new Error('Failed to load Google Sign-In script'));
+        });
+        waitForGoogleGlobal();
+      }
       return;
     }
+
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load Google Sign-In script'));
+    script.onload = () => waitForGoogleGlobal();
+    script.onerror = () => {
+      gsiScriptPromise = null;
+      reject(new Error('Failed to load Google Sign-In script'));
+    };
     document.head.appendChild(script);
   });
 
@@ -29,20 +54,29 @@ function loadGoogleIdentityScript() {
 }
 
 /**
- * Continue with Google button backed by official Google Identity Services (OIDC ID Token)
+ * Continue with Google button & popup backed by official Google Identity Services (OIDC ID Token)
  * verified server-side via google-auth-library on POST /api/auth/google.
  */
 export default function GoogleSignInButton({
   label = 'Continue with Google',
+  contextMode = 'signin', // 'signin' | 'signup'
   onSuccess,
   disabled = false,
   className = '',
 }) {
   const wrapperRef = useRef(null);
   const containerRef = useRef(null);
+  const onSuccessRef = useRef(onSuccess);
+  const lastRenderedWidthRef = useRef(0);
+
   const [gsiReady, setGsiReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [clientId, setClientId] = useState(() => (process.env.REACT_APP_GOOGLE_CLIENT_ID || '').trim());
+
+  // Always keep latest callback without tearing down & re-rendering the GSI iframe on typing
+  useEffect(() => {
+    onSuccessRef.current = onSuccess;
+  }, [onSuccess]);
 
   // Resolve public Google Client ID from backend runtime config if not baked into build env
   useEffect(() => {
@@ -65,12 +99,39 @@ export default function GoogleSignInButton({
   useEffect(() => {
     if (!clientId || !containerRef.current) return undefined;
     let cancelled = false;
+    let resizeObserver = null;
+
+    const renderGoogleButton = () => {
+      if (cancelled || !window.google?.accounts?.id || !containerRef.current) return;
+      const measured = wrapperRef.current?.offsetWidth || 360;
+      const targetWidth = Math.min(Math.max(Math.floor(measured), 260), 400);
+
+      if (Math.abs(lastRenderedWidthRef.current - targetWidth) < 8 && containerRef.current.childElementCount > 0) {
+        return;
+      }
+
+      lastRenderedWidthRef.current = targetWidth;
+      containerRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(containerRef.current, {
+        theme: 'filled_black',
+        size: 'large',
+        shape: 'rectangular',
+        width: targetWidth,
+        text: contextMode === 'signup' ? 'signup_with' : 'continue_with',
+        logo_alignment: 'center',
+      });
+      setGsiReady(true);
+    };
 
     loadGoogleIdentityScript()
       .then(() => {
         if (cancelled || !window.google?.accounts?.id || !containerRef.current) return;
         window.google.accounts.id.initialize({
           client_id: clientId,
+          ux_mode: 'popup',
+          context: contextMode === 'signup' ? 'signup' : 'signin',
+          itp_support: true,
+          cancel_on_tap_outside: true,
           callback: async (response) => {
             if (!response?.credential) {
               toast.error('Google authentication did not return a valid credential.');
@@ -79,7 +140,7 @@ export default function GoogleSignInButton({
             setSubmitting(true);
             try {
               const res = await api.post('/auth/google', { credential: response.credential });
-              onSuccess?.(res.data);
+              await onSuccessRef.current?.(res.data);
             } catch (err) {
               toast.error(err.response?.data?.error || 'Google Sign-In failed.');
             } finally {
@@ -87,19 +148,15 @@ export default function GoogleSignInButton({
             }
           },
         });
-        const parentWidth = wrapperRef.current?.offsetWidth || 360;
-        const targetWidth = Math.min(Math.max(parentWidth, 260), 400);
-        containerRef.current.innerHTML = '';
-        // Rectangular shape prevents white corners inside Google's cross-origin iframe on dark surfaces
-        window.google.accounts.id.renderButton(containerRef.current, {
-          theme: 'filled_black',
-          size: 'large',
-          shape: 'rectangular',
-          width: targetWidth,
-          text: 'continue_with',
-          logo_alignment: 'left',
-        });
-        setGsiReady(true);
+
+        renderGoogleButton();
+
+        if (typeof ResizeObserver !== 'undefined' && wrapperRef.current) {
+          resizeObserver = new ResizeObserver(() => {
+            renderGoogleButton();
+          });
+          resizeObserver.observe(wrapperRef.current);
+        }
       })
       .catch(() => {
         if (!cancelled) setGsiReady(false);
@@ -107,38 +164,61 @@ export default function GoogleSignInButton({
 
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
     };
-  }, [clientId, onSuccess]);
+  }, [clientId, contextMode]);
 
   const handleFallbackClick = () => {
     if (disabled || submitting) return;
     if (!clientId) {
-      toast('Google Sign-In is not enabled yet on this server. Please sign in with Credentials or CyberPass™.', {
+      toast('Google Sign-In is not configured yet on this server. Please use Password, Biometrics, or CyberPass™.', {
         icon: '🔐',
       });
       return;
     }
-    window.google?.accounts?.id?.prompt?.();
+    if (window.google?.accounts?.id?.prompt) {
+      window.google.accounts.id.prompt((notification) => {
+        if (notification?.isNotDisplayed?.() || notification?.isSkippedMoment?.()) {
+          toast('Google popup was blocked or dismissed by the browser. Allow popups for cybershieldx.in or use Password/Passkey.', {
+            icon: 'ℹ️',
+          });
+        }
+      });
+    } else {
+      toast.error('Google Sign-In script could not be loaded (check ad/tracker blocker).');
+    }
   };
 
   return (
-    <div ref={wrapperRef} className={`w-full ${className}`} data-testid="google-signin-wrapper">
+    <div
+      ref={wrapperRef}
+      className={`w-full min-h-[42px] flex flex-col items-center justify-center relative ${className}`}
+      data-testid="google-signin-wrapper"
+    >
       {clientId && (
         <div
-          className={`w-full rounded-xl overflow-hidden border border-white/15 bg-[#131314] flex items-center justify-center ${
-            gsiReady ? '' : 'hidden'
-          }`}
+          style={{ colorScheme: 'dark' }}
+          className={`inline-flex items-center justify-center rounded-xl overflow-hidden border border-white/15 bg-[#131314] shadow-sm transition-opacity ${
+            gsiReady ? 'opacity-100' : 'opacity-0 pointer-events-none absolute'
+          } ${submitting ? 'opacity-50 pointer-events-none' : ''}`}
         >
-          <div ref={containerRef} className="flex items-center justify-center w-full" />
+          <div ref={containerRef} className="flex items-center justify-center min-h-[40px]" />
         </div>
       )}
+
+      {submitting && (
+        <div className="mt-1.5 font-mono text-[10px] text-cyan-300 animate-pulse">
+          Verifying Google account clearance...
+        </div>
+      )}
+
       {(!clientId || !gsiReady) && (
         <button
           type="button"
           onClick={handleFallbackClick}
           disabled={disabled || submitting}
           data-testid="google-signin-button"
-          className="w-full py-2.5 px-4 rounded-xl bg-[#131314] hover:bg-[#1f2023] border border-white/15 hover:border-cyan-400/50 text-slate-100 font-mono text-xs font-semibold flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50"
+          className="w-full max-w-[400px] min-h-[42px] py-2.5 px-4 rounded-xl bg-[#131314] hover:bg-[#1f2023] border border-white/15 hover:border-cyan-400/50 text-slate-100 font-mono text-xs font-semibold flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path

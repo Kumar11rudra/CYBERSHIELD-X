@@ -1365,7 +1365,7 @@ export default function HomePage() {
                 border: '1px solid rgba(0, 212, 255, 0.25)',
               }}
             >
-              v63.7.0
+              v63.7.1
             </span>
           </div>
 

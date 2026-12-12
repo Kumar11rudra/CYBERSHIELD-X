@@ -103,6 +103,14 @@ export default function BiometricUpgradeBanner({ compact = false }) {
         <button
           type="button"
           onClick={handleDismiss}
+          data-testid="biometric-upgrade-skip"
+          className="px-2.5 py-2 rounded-xl border border-white/10 text-[10px] font-mono text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+        >
+          Skip
+        </button>
+        <button
+          type="button"
+          onClick={handleDismiss}
           aria-label="Dismiss biometric upgrade prompt"
           className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
         >

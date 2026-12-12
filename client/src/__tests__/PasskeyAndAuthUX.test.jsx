@@ -173,7 +173,16 @@ describe('Device-Aware Biometric Signup, Gated Login & Existing-Account Upgrade'
     const toggle = container.querySelector('[data-testid="signup-fingerprint-toggle"]');
     expect(toggle).not.toBeNull();
     expect(toggle.checked).toBe(true);
+    expect(container.textContent).toContain('Optional');
     expect(container.textContent).toContain('Add Fingerprint / Biometric Sign-In');
+
+    const skipBtn = container.querySelector('[data-testid="signup-fingerprint-skip"]');
+    expect(skipBtn).not.toBeNull();
+    await act(async () => {
+      skipBtn.click();
+    });
+    expect(container.querySelector('[data-testid="signup-fingerprint-toggle"]').checked).toBe(false);
+    expect(container.querySelector('[data-testid="signup-fingerprint-enable"]')).not.toBeNull();
 
     // Now simulate a device without any built-in biometric sensor
     window.PublicKeyCredential = undefined;
@@ -227,6 +236,7 @@ describe('Device-Aware Biometric Signup, Gated Login & Existing-Account Upgrade'
 
     expect(container.querySelector('[data-testid="biometric-upgrade-banner"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="biometric-upgrade-cta"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="biometric-upgrade-skip"]')).not.toBeNull();
 
     // Once upgraded, banner must disappear cleanly
     await act(async () => {
