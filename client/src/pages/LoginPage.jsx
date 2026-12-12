@@ -21,6 +21,7 @@ import api from '../services/api';
 import BrandLogo from '../components/common/BrandLogo';
 import CyberPassScanner from '../components/auth/CyberPassScanner';
 import GoogleSignInButton from '../components/auth/GoogleSignInButton';
+import PasskeyAuthButton from '../components/auth/PasskeyAuthButton';
 import AuthShowcasePanel from '../components/auth/AuthShowcasePanel';
 
 const TAB_IDS = {
@@ -69,7 +70,7 @@ export default function LoginPage() {
   const [setupPasskey, setSetupPasskey] = useState('');
   const [setupLoading, setSetupLoading] = useState(false);
 
-  const { user, login, adminLogin, cyberPassLogin, acceptGoogleSession, founderSetup } = useAuth();
+  const { user, login, adminLogin, cyberPassLogin, acceptGoogleSession, acceptPasskeySession, founderSetup } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -107,15 +108,19 @@ export default function LoginPage() {
     setSearchParams(nextParams, { replace: true });
   };
 
-  const handleGoogleSuccess = (authData) => {
-    acceptGoogleSession(authData);
-    toast.success(`Signed in with Google as ${authData?.user?.fullName || authData?.user?.username || 'Operator'}`);
+  const handleExternalAuthSuccess = (authData, providerLabel, isAdminPortal = false) => {
+    (isAdminPortal ? acceptPasskeySession : acceptGoogleSession)(authData);
+    toast.success(`Signed in with ${providerLabel} as ${authData?.user?.fullName || authData?.user?.username || 'Operator'}`);
     const dest =
       authData?.user?.role === 'admin'
         ? '/nexus-admin/dashboard'
         : getSafeReturnUrl(returnTo);
     navigate(dest, { replace: true });
   };
+
+  const handleGoogleSuccess = (authData) => handleExternalAuthSuccess(authData, 'Google');
+  const handlePasskeySuccess = (authData, isAdminPortal = false) =>
+    handleExternalAuthSuccess(authData, 'Fingerprint / Passkey', isAdminPortal);
 
   const handleCyberPassLogin = async (passkeyData, identityInput = null) => {
     setIsAuthenticatingPasskey(true);
@@ -246,7 +251,7 @@ export default function LoginPage() {
 
       <AuthShowcasePanel
         variant={isAdminTab ? 'crimson' : 'emerald'}
-        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v63.5.4'}
+        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v63.6.0'}
         headingPrimary={isAdminTab ? 'COMMAND' : 'SECURE'}
         headingAccent={isAdminTab ? 'CONTROL' : 'ACCESS'}
         subtitle={
@@ -285,7 +290,7 @@ export default function LoginPage() {
                     : 'bg-cyber-green/10 text-cyber-green border-cyber-green/30'
                 }`}
               >
-                v63.5.4
+                v63.6.0
               </span>
             </div>
           </div>
@@ -368,8 +373,16 @@ export default function LoginPage() {
                       </p>
                     </div>
 
-                    {/* Continue with Google Tab / CTA */}
-                    <GoogleSignInButton label="Continue with Google" onSuccess={handleGoogleSuccess} />
+                    {/* Continue with Google & Biometric Passkey */}
+                    <div className="space-y-2.5">
+                      <GoogleSignInButton label="Continue with Google" onSuccess={handleGoogleSuccess} />
+                      <PasskeyAuthButton
+                        scope="user"
+                        identity={identity}
+                        label="Sign In with Fingerprint / Passkey"
+                        onSuccess={(data) => handlePasskeySuccess(data, false)}
+                      />
+                    </div>
 
                     <div className="flex items-center gap-3 text-[10px] font-mono text-slate-500 uppercase">
                       <span className="h-px flex-1 bg-white/10" />
@@ -640,13 +653,39 @@ export default function LoginPage() {
                     >
                       {adminLoading ? 'Verifying Clearance...' : 'Authorize Admin Session →'}
                     </button>
+
+                    <div className="flex items-center gap-2 text-[10px] font-mono text-red-300/60 uppercase pt-1">
+                      <span className="h-px flex-1 bg-red-500/20" />
+                      <span>Or Hardware Biometric</span>
+                      <span className="h-px flex-1 bg-red-500/20" />
+                    </div>
+
+                    <PasskeyAuthButton
+                      scope="admin"
+                      identity={adminIdentity}
+                      variant="admin"
+                      label="Admin Fingerprint / Touch ID"
+                      onSuccess={(data) => handlePasskeySuccess(data, true)}
+                    />
                   </form>
                 )}
 
                 {adminMode === 'passkey' && (
                   <div className="space-y-3">
+                    <PasskeyAuthButton
+                      scope="admin"
+                      identity={adminIdentity}
+                      variant="admin"
+                      label="Verify Admin Fingerprint / Hardware Key"
+                      onSuccess={(data) => handlePasskeySuccess(data, true)}
+                    />
+                    <div className="flex items-center gap-2 text-[10px] font-mono text-red-300/60 uppercase">
+                      <span className="h-px flex-1 bg-red-500/20" />
+                      <span>Or CyberPass™ / Authenticator</span>
+                      <span className="h-px flex-1 bg-red-500/20" />
+                    </div>
                     <p className="text-[11px] font-mono text-slate-300 leading-relaxed">
-                      Present an authorized Founder CyberPass badge or 6-digit RFC 6238 Authenticator code. Secret provisioning is available strictly inside the authenticated Nexus Dashboard.
+                      Present an authorized Founder CyberPass badge or 6-digit RFC 6238 Authenticator code. Passkeys & secrets are attached strictly inside authenticated Security Settings.
                     </p>
                     <CyberPassScanner
                       onPasskeyDetected={handleCyberPassLogin}

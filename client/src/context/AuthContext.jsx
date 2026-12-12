@@ -257,6 +257,8 @@ export const AuthProvider = ({ children }) => {
     return authData;
   };
 
+  const acceptPasskeySession = acceptGoogleSession;
+
   const founderSetup = async (setupData) => {
     setAuthState(AUTH_STATE.AUTHENTICATING);
     try {
@@ -283,9 +285,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = async ({ redirectTo = '/' } = {}) => {
+  const performLogout = async (endpoint, { redirectTo = '/' } = {}) => {
     try {
-      await api.post('/auth/logout');
+      await api.post(endpoint);
     } catch (err) {
       console.warn('[AUTH] Logout notification failed:', err.message);
     } finally {
@@ -308,6 +310,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const logout = (options) => performLogout('/auth/logout', options);
+  const logoutAll = (options) => performLogout('/auth/logout-all', options);
+
   const updateUser = (updates) => setUser((prev) => ({ ...prev, ...updates }));
 
   return (
@@ -321,9 +326,11 @@ export const AuthProvider = ({ children }) => {
       adminLogin,
       cyberPassLogin,
       acceptGoogleSession,
+      acceptPasskeySession,
       founderSetup,
       signup,
       logout,
+      logoutAll,
       updateUser,
       loadUser,
       AUTH_STATE
@@ -345,9 +352,11 @@ export const useAuth = () => {
       login: async () => {},
       cyberPassLogin: async () => {},
       acceptGoogleSession: () => {},
+      acceptPasskeySession: () => {},
       founderSetup: async () => {},
       signup: async () => {},
       logout: async () => {},
+      logoutAll: async () => {},
       updateUser: () => {},
       loadUser: async () => {},
       AUTH_STATE,

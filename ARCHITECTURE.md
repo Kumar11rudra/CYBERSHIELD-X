@@ -532,4 +532,10 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 2. **Unified `/login` Portal & Verified Google OIDC (`POST /api/auth/google`)**: Consolidates Operator Sign-In (`Sign In` + `Continue with Google` verified via `google-auth-library`), `CyberPass™`, and `Admin Panel` into `/login` tabs. `/nexus-admin` redirects to `/login?tab=admin` while `/nexus-admin/dashboard` stays protected by `<AdminRoute>`.
 3. **Compact Dashboard Grid & Clean Vector Graphics**: Tightens `DashboardPage.jsx`, `ToolGrid.jsx`, and `CyberToolCard.jsx` (`min-h-[225px]`, `2xl:grid-cols-5`, custom `ChevronDown` domain dropdown), upgrades all 8 avatar SVG faces (`AnimatedToolAvatar.jsx`), and expands `BrandLogo.jsx` `viewBox` (`-14 -14 128 128`) with `overflow="visible"` to prevent square glow clipping.
 
+## 13. v63.6.0 — FIDO2 WebAuthn Biometric Passkeys, Firewall Enforcement & Attack-Surface Purge
+
+1. **Real FIDO2 / WebAuthn Biometric Authentication (`WebAuthnService.js`, `WebAuthnChallenge.js`)**: Uses `@simplewebauthn/server` + `@simplewebauthn/browser` with atomic single-use challenge tokens, monotonic counter tracking, and strict RP origin allowlisting (`cybershieldx.in`). Enforces `userVerification: required` and `role === 'admin'` isolation for Admin Passkey authentication.
+2. **Global Firewall, Origin CSRF & Maintenance Gate (`server/index.js`, `server/middleware/auth.js`, `server/middleware/csrf.js`)**: Enforces global `/api` rate limiting (`globalLimiter`), origin-checked `csrfProtection` (with signed webhook exemptions), `SystemSettings.maintenanceMode` enforcement inside `ipFirewall`, HTTP `403` CORS denials, and `authenticate` protection on detection coverage/regression routes.
+3. **Session Control & Attack-Surface Reduction**: Wires `GET /api/auth/sessions`, `POST /api/auth/sessions/revoke`, and `POST /api/auth/logout-all`, and prunes 25 unreferenced dead/placeholder/risk files including `server/wipe_db.js`.
+
 

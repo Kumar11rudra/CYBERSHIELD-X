@@ -120,11 +120,25 @@ const verifyRefreshToken = (token, options = {}) => {
   }
 };
 
+const getAuthCookieOptions = (req, maxAge, path = '/') => {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isSecure = Boolean(isProduction || req.secure || req.headers['x-forwarded-proto'] === 'https');
+  const sameSite = isProduction ? 'none' : 'lax';
+  return {
+    httpOnly: true,
+    secure: isSecure,
+    sameSite,
+    maxAge,
+    path,
+  };
+};
+
 module.exports = {
   JWT_ISSUER,
   JWT_AUDIENCE,
   generateToken,
   verifyToken,
   generateRefreshToken,
-  verifyRefreshToken
+  verifyRefreshToken,
+  getAuthCookieOptions,
 };

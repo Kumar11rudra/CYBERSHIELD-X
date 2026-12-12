@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const { verifyToken } = require('../utils/jwt');
 const User = require('../models/User');
 const SystemSettings = require('../models/SystemSettings');
+const ActivityLog = require('../models/ActivityLog');
+const logger = require('../utils/logger');
 
 const resolveUser = async (id) => {
   try {
@@ -280,30 +282,74 @@ const requireCapability = (capabilitySource) => {
   };
 };
 
-// ─── IP Firewall: Enforce globally blocked IPs ─────────────────────────────────
+// ─── IP Firewall & Maintenance Mode Enforcement ───────────────────────────────
+const MAINTENANCE_EXEMPT_PREFIXES = [
+  '/health',
+  '/api/status',
+  '/api/health',
+  '/api/readiness',
+  '/api/auth/login',
+  '/api/auth/admin-login',
+  '/api/auth/cyberpass-login',
+  '/api/auth/google',
+  '/api/auth/webauthn',
+  '/api/auth/founder-setup',
+  '/api/auth/refresh',
+  '/api/auth/logout',
+  '/api/auth/me',
+  '/api/admin',
+];
+
 const ipFirewall = async (req, res, next) => {
   try {
-    // Get real IP (account for proxies)
+    // Get real IP (prefer Cloudflare header only if behind trusted proxy chain, else req.ip)
     const clientIP = req.ip || req.connection?.remoteAddress || '';
-    
+
     // Skip for health check and status (avoid DB call on monitoring pings)
     if (req.path === '/health' || req.path === '/api/status' || req.path === '/api/admin/system-health' || req.path.startsWith('/api/admin/deployments')) return next();
     if (mongoose.connection.readyState !== 1) return next();
 
-    const settings = await SystemSettings.findById('global').select('blockedIPs').lean();
+    const settings = await SystemSettings.findById('global').select('blockedIPs maintenanceMode maintenanceMessage').lean();
     const blockedIPs = settings?.blockedIPs || [];
 
     if (blockedIPs.includes(clientIP)) {
-      console.warn(`[FIREWALL] Blocked request from IP: ${clientIP} → ${req.path}`);
+      logger.warn(`[FIREWALL] Blocked request from IP: ${clientIP} -> ${req.path}`);
       return res.status(403).json({
         error: 'Access denied. Your IP address has been blocked.',
         code: 'IP_BLOCKED',
       });
     }
+
+    if (settings?.maintenanceMode) {
+      const isExemptPath = MAINTENANCE_EXEMPT_PREFIXES.some((prefix) => req.path.startsWith(prefix));
+      if (!isExemptPath) {
+        // Allow authenticated administrators to continue managing the platform
+        let isAdminRequest = false;
+        try {
+          const bearer = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.split(' ')[1] : null;
+          const token = req.cookies?.token || bearer;
+          if (token) {
+            const decoded = verifyToken(token);
+            if (decoded?.role === 'admin') {
+              isAdminRequest = true;
+            }
+          }
+        } catch {}
+
+        if (!isAdminRequest) {
+          return res.status(503).json({
+            success: false,
+            error: settings.maintenanceMessage || 'CyberShield X is currently undergoing scheduled maintenance.',
+            code: 'MAINTENANCE_MODE',
+          });
+        }
+      }
+    }
+
     next();
   } catch (err) {
     // Don't fail the request if firewall lookup fails — fail open safely
-    console.error('[FIREWALL ERROR]', err.message);
+    logger.error('[FIREWALL ERROR]', err.message);
     next();
   }
 };

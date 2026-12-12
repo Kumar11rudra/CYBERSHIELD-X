@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { startRegistration } from '@simplewebauthn/browser';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import api from '../services/api';
@@ -9,7 +10,7 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
 const SettingsPage = () => {
-  const { user, logout, updateUser } = useAuth();
+  const { user, logout, logoutAll, updateUser } = useAuth();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
@@ -26,12 +27,76 @@ const SettingsPage = () => {
   // New Security States
   const [sessions, setSessions] = useState([]);
   const [sessionsLoading, setSessionsLoading] = useState(false);
+  const [passkeys, setPasskeys] = useState([]);
+  const [passkeysLoading, setPasskeysLoading] = useState(false);
+  const [passkeyRegistering, setPasskeyRegistering] = useState(false);
+  const [passkeyDeviceName, setPasskeyDeviceName] = useState('');
   const [passForm, setPassForm] = useState({ current: '', next: '', confirm: '' });
   const [passLoading, setPassLoading] = useState(false);
 
   React.useEffect(() => {
     fetchSessions();
+    fetchPasskeys();
   }, []);
+
+  const fetchPasskeys = async () => {
+    setPasskeysLoading(true);
+    try {
+      const res = await api.get('/auth/webauthn/passkeys');
+      setPasskeys(res.data?.passkeys || []);
+    } catch {
+      setPasskeys([]);
+    } finally {
+      setPasskeysLoading(false);
+    }
+  };
+
+  const handleRegisterPasskey = async () => {
+    if (typeof window === 'undefined' || !window.PublicKeyCredential) {
+      return toast.error(t('settings.webAuthnNotSupported', 'WebAuthn is not supported by your browser.'));
+    }
+    setPasskeyRegistering(true);
+    try {
+      const optRes = await api.post('/auth/webauthn/register/options');
+      const { options, challengeToken } = optRes.data || {};
+      if (!options || !challengeToken) {
+        throw new Error('Failed to generate passkey registration challenge.');
+      }
+
+      const registrationResponse = await startRegistration({ optionsJSON: options });
+      const verifyRes = await api.post('/auth/webauthn/register/verify', {
+        challengeToken,
+        response: registrationResponse,
+        deviceName: passkeyDeviceName.trim() || undefined,
+      });
+
+      if (verifyRes.data?.success) {
+        setPasskeys(verifyRes.data.passkeys || []);
+        setPasskeyDeviceName('');
+        toast.success(t('settings.biometricRegistered', 'Biometric Passkey verified and bound to your account!'));
+      }
+    } catch (err) {
+      if (err?.name === 'NotAllowedError') {
+        toast.error('Biometric prompt was cancelled or timed out.');
+      } else {
+        toast.error(err?.response?.data?.error || err?.message || t('settings.biometricFailed', 'Registration cancelled or failed.'));
+      }
+    } finally {
+      setPasskeyRegistering(false);
+    }
+  };
+
+  const handleDeletePasskey = async (credentialID) => {
+    try {
+      const res = await api.delete(`/auth/webauthn/passkeys/${encodeURIComponent(credentialID)}`);
+      if (res.data?.success) {
+        setPasskeys(res.data.passkeys || []);
+        toast.success('Passkey removed from your account.');
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.error || 'Failed to remove passkey');
+    }
+  };
 
   const fetchSessions = async () => {
     setSessionsLoading(true);
@@ -344,47 +409,78 @@ const SettingsPage = () => {
             )}
           </AnimatePresence>
 
-          {/* Biometric / WebAuthn Section */}
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between p-4 rounded-2xl bg-black/40 border border-white/5 gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <p className="text-sm font-bold text-white">
-                  {t('settings.biometricTitle', 'Biometric / Hardware Key (WebAuthn)')}
+          {/* Real WebAuthn / FIDO2 Biometric Passkeys Section */}
+          <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="text-sm font-bold text-white">
+                    {t('settings.biometricTitle', 'Biometric / Hardware Key (WebAuthn FIDO2)')}
+                  </p>
+                  <span className="text-[8px] font-mono bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded uppercase border border-emerald-500/30">
+                    {user?.role === 'admin' ? 'ADMIN ZERO-TRUST' : 'FIDO2 VERIFIED'}
+                  </span>
+                </div>
+                <p className="text-xs text-cyber-muted">
+                  {t('settings.biometricDescription', 'Attach Touch ID, Face ID, Android Fingerprint, Windows Hello, or YubiKey for cryptographic sign-in.')}
                 </p>
-                <span className="text-[8px] font-mono bg-cyber-accent/20 text-cyber-accent px-1.5 py-0.5 rounded uppercase border border-cyber-accent/30">PRO</span>
               </div>
-              <p className="text-xs text-cyber-muted">
-                {t('settings.biometricDescription', 'Use Apple TouchID, FaceID, Windows Hello, or YubiKey for passwordless security.')}
-              </p>
+              <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <input
+                  type="text"
+                  value={passkeyDeviceName}
+                  onChange={(e) => setPasskeyDeviceName(e.target.value)}
+                  placeholder="Label (e.g. Mac Touch ID)"
+                  maxLength={48}
+                  className="bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono placeholder:text-white/30 focus:outline-none focus:border-cyber-accent w-44"
+                />
+                <button
+                  type="button"
+                  disabled={passkeyRegistering}
+                  onClick={handleRegisterPasskey}
+                  className="px-4 py-2 rounded-xl bg-cyber-accent/10 border border-cyber-accent/30 text-[10px] font-black text-cyber-accent uppercase tracking-widest hover:bg-cyber-accent/20 transition-all whitespace-nowrap disabled:opacity-50"
+                >
+                  {passkeyRegistering ? 'Verifying Sensor...' : t('settings.registerDevice', 'Attach Passkey')}
+                </button>
+              </div>
             </div>
-            <button
-              onClick={async () => {
-                if (!window.PublicKeyCredential) {
-                  return toast.error(t('settings.webAuthnNotSupported', 'WebAuthn is not supported by your browser.'));
-                }
-                try {
-                  const challenge = new Uint8Array(32);
-                  window.crypto.getRandomValues(challenge);
-                  const cred = await navigator.credentials.create({
-                    publicKey: {
-                      challenge,
-                      rp: { name: 'CyberShield X', id: window.location.hostname },
-                      user: { id: new Uint8Array(16), name: user?.email, displayName: user?.username },
-                      pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-                      authenticatorSelection: { userVerification: 'preferred' },
-                      timeout: 60000,
-                      attestation: 'none'
-                    }
-                  });
-                  if (cred) toast.success(t('settings.biometricRegistered', 'Biometric Authenticator registered successfully! 🔐'));
-                } catch {
-                  toast.error(t('settings.biometricFailed', 'Registration cancelled or failed.'));
-                }
-              }}
-              className="px-4 py-2 rounded-xl bg-cyber-accent/10 border border-cyber-accent/30 text-[10px] font-black text-cyber-accent uppercase tracking-widest hover:bg-cyber-accent/20 transition-all whitespace-nowrap"
-            >
-              {t('settings.registerDevice', 'Register Device')}
-            </button>
+
+            {passkeysLoading ? (
+              <div className="text-[11px] font-mono text-cyber-muted">Loading registered passkeys...</div>
+            ) : passkeys.length > 0 ? (
+              <div className="space-y-2 pt-2 border-t border-white/5">
+                {passkeys.map((pk) => (
+                  <div
+                    key={pk.credentialID}
+                    className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/50 border border-white/5 text-xs"
+                  >
+                    <div>
+                      <p className="font-mono font-bold text-white">
+                        {pk.deviceName || 'Biometric Passkey'}{' '}
+                        <span className="text-[10px] text-emerald-400 font-normal">
+                          ({pk.credentialBackedUp ? 'Synced Passkey' : 'Hardware Bound'})
+                        </span>
+                      </p>
+                      <p className="text-[10px] font-mono text-cyber-muted">
+                        Added {new Date(pk.createdAt).toLocaleDateString()}
+                        {pk.lastUsedAt ? ` · Last used ${new Date(pk.lastUsedAt).toLocaleString()}` : ''}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePasskey(pk.credentialID)}
+                      className="px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/30 text-[10px] font-mono text-red-300 hover:bg-red-500/20"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[11px] font-mono text-slate-400 pt-1">
+                No biometric passkey attached yet. Click &quot;Attach Passkey&quot; to bind your fingerprint or Face ID.
+              </p>
+            )}
           </div>
         </section>
 
@@ -505,13 +601,31 @@ const SettingsPage = () => {
 
         {/* Session Intelligence Section */}
         <section className="cyber-bento-card p-8">
-          <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
-            <h2 className="text-sm font-display font-bold text-cyber-accent uppercase tracking-widest">
-              Session Intelligence Monitor
-            </h2>
-            <span className="text-[9px] font-mono text-cyber-muted uppercase tracking-widest">
-              Active Nodes: {sessions.length}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6 border-b border-white/5 pb-4">
+            <div>
+              <h2 className="text-sm font-display font-bold text-cyber-accent uppercase tracking-widest">
+                Session Intelligence Monitor
+              </h2>
+              <span className="text-[9px] font-mono text-cyber-muted uppercase tracking-widest">
+                Active Nodes: {sessions.length}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => logout?.({ redirectTo: '/login' })}
+                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-mono uppercase tracking-wider text-slate-200 hover:bg-white/10"
+              >
+                Sign Out
+              </button>
+              <button
+                type="button"
+                onClick={() => logoutAll?.({ redirectTo: '/login' })}
+                className="px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-[10px] font-mono uppercase tracking-wider text-red-300 hover:bg-red-500/20"
+              >
+                Sign Out All Devices
+              </button>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -530,7 +644,7 @@ const SettingsPage = () => {
                       {sess.userAgent}
                     </p>
                     <p className="text-[9px] font-mono text-cyber-muted uppercase tracking-widest mt-1">
-                      Last Active: {new Date(sess.lastUsedAt).toLocaleString()}
+                      IP: {sess.ipAddress || 'Unknown'} · Active: {new Date(sess.lastUsedAt || sess.createdAt).toLocaleString()}
                     </p>
                   </div>
                 </div>

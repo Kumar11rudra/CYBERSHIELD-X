@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/Platform-v63.5.4%20Production-00ff88?style=for-the-badge&logo=cloudflare&logoColor=black" alt="Production Version" /></a>
+  <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/Platform-v63.6.0%20Production-00ff88?style=for-the-badge&logo=cloudflare&logoColor=black" alt="Production Version" /></a>
   <a href="https://cybershield-x.onrender.com/health"><img src="https://img.shields.io/badge/Backend%20API-HTTP%20200%20OK-00ff88?style=for-the-badge&logo=render&logoColor=white" alt="Render API" /></a>
   <a href="https://www.cybershieldx.in/dashboard"><img src="https://img.shields.io/badge/Security%20Catalog-100%2B%20Security%20Tools-b400ff?style=for-the-badge" alt="Security Catalog" /></a>
   <a href="https://www.cybershieldx.in/terminal"><img src="https://img.shields.io/badge/CyberSOC%20Terminal-Host%20Native%20Online-00bfff?style=for-the-badge&logo=gnubash&logoColor=white" alt="Terminal" /></a>
@@ -55,7 +55,9 @@ Modern security workflows suffer from severe tool fragmentation: analysts are fo
 │  • Resilient Dual-Model AI Copilot (Gemini 2.5 Flash ➔ Groq Qwen 27B)  │
 │  • Normalized Multi-Cloud Ingestion (AWS CloudTrail, GCP, Azure Logs)  │
 │  • Enterprise ITSM & SOAR Dispatch (Jira, ServiceNow, PagerDuty)       │
+│  • WebAuthn FIDO2 Biometric Passkeys (User & Admin Zero-Trust)       │
 │  • RFC 6238 TOTP Google Authenticator + CyberPass Cryptographic Passkey│
+│  • Active IP Firewall, Origin CSRF Shield, Rate Limit & Maintenance   │
 │  • Full RFC 9116 security.txt, humans.txt & Google Console Verified    │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -297,6 +299,7 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 | `GOOGLE_CLIENT_ID` | Server | Optional | Google OAuth 2.0 Client ID for `POST /api/auth/google` ID-token verification |
 | `ADMIN_PASSKEY_SECRET` | Server | Prod Req | Founder Master Passkey secret (fails closed in production if unset) |
 | `CYBERPASS_SIGNING_KEY` | Server | Optional | Dedicated HMAC-SHA256 key for CyberPass™ badges (defaults to `JWT_SECRET`) |
+| `WEBAUTHN_ORIGIN` | Server | Optional | Override RP origin allowlist for FIDO2 WebAuthn passkeys |
 | `REACT_APP_API_URL` | Client | Optional | Custom backend API base URL (defaults to production backend) |
 | `REACT_APP_GOOGLE_CLIENT_ID` | Client | Optional | Google Identity Services Client ID for Continue with Google UI |
 
@@ -308,7 +311,7 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 Run the verified frontend and backend test suites locally or in CI (`.github/workflows/main.yml` with MongoDB 7 service):
 
 ```bash
-# ─── 1. Run Complete Client Test Suite (19 Suites) ────────────────────────
+# ─── 1. Run Complete Client Test Suite (20 Suites) ────────────────────────
 CI=true npm --prefix client test -- --watchAll=false --runInBand
 
 # ─── 2. Compile Production Frontend Bundle ────────────────────────────────
@@ -426,5 +429,5 @@ SOFTWARE.
 <p align="center">
   Built with ❤️ by the <strong>CyberShield X Team</strong> · Deployed globally at <a href="https://www.cybershieldx.in">cybershieldx.in</a>
   <br/>
-  <sub>CyberShield X Platform · Version v63.5.4 Production · Certified 2026 · All Rights Reserved</sub>
+  <sub>CyberShield X Platform · Version v63.6.0 Production · Certified 2026 · All Rights Reserved</sub>
 </p>

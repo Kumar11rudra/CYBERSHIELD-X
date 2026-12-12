@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v63.6.0] - 2026-12-12
+### Real FIDO2/WebAuthn Biometric Passkeys (User & Admin), Firewall/CSRF/Maintenance Hardening & Attack-Surface Purge
+> **Upgrades biometric authentication to real hardware-backed FIDO2/WebAuthn Passkeys, seals firewall & CSRF glitches discovered during live audit, adds easy Sign-In/Sign-Out controls, and purges 25 dead/placeholder/risk files.**
+
+- **Real Hardware Biometric Authentication (`WebAuthnChallenge.js`, `WebAuthnService.js`, `webauthnController.js`, `User.js`, `PasskeyAuthButton.jsx`, `LoginPage.jsx`, `SettingsPage.jsx`)**:
+  - Installed `@simplewebauthn/server` & `@simplewebauthn/browser` v13 (`node >= 20` compatible) with atomic single-use `WebAuthnChallenge` nonce consumption, strict `cybershieldx.in` RP ID + origin binding, signature counter anti-cloning checks, and `requireUserVerification: true` + `role === 'admin'` enforcement for Admin Portal passkeys.
+  - Replaced frontend-only demo registration in `SettingsPage.jsx` with cryptographically verified passkey enrollment, naming, listing, and deletion (`GET/POST/DELETE /api/auth/webauthn/...`).
+  - Added 1-tap `Sign In with Fingerprint / Passkey` on `/login` User tab & Admin Portal tab (`PasskeyAuthButton.jsx`), plus 1-click Sign Out / Sign Out All Devices (`POST /api/auth/logout-all`, `GET /api/auth/sessions`, `POST /api/auth/sessions/revoke`).
+- **Firewall, Rate-Limiter & Endpoint Audit Fixes (`server/index.js`, `server/middleware/auth.js`, `server/middleware/csrf.js`, `DetectionRulesPage.jsx`)**:
+  - Protected `/api/detection-coverage`, `/api/attack-coverage`, `/api/detection-health`, and `GET/POST /api/detection-tests` behind `authenticate`, and migrated `DetectionRulesPage.jsx` from raw `axios` to authenticated `api`.
+  - Enabled global `/api` `globalLimiter` and upgraded `csrfProtection` to allow trusted origins while blocking cross-site untrusted origins with HTTP `403`.
+  - Enforced `SystemSettings.maintenanceMode` inside `ipFirewall` (HTTP `503` while exempting health, login/webauthn recovery, and authenticated admins), fixed missing `ActivityLog` & `logger` imports in `server/middleware/auth.js`, and set HTTP `403` on CORS origin rejections.
+- **Attack-Surface & Dead-Code Purge (25 Files Removed)**:
+  - Removed unreferenced `server/wipe_db.js` DB drop script, unused PM2/composition/adapter/governance/safety/shared interface placeholders, unused DTOs, `ProviderResponseSanitizer.js`, unused `auditMiddleware.js`, and orphaned legacy admin/dashboard panels (`AnalyticsPanel`, `FirewallPanel`, `MaintenancePanel`, `NexusDeploymentHealth`, `TelemetryPanel`, `dashboardService`).
+
 ## [v63.5.4] - 2026-12-03
 ### Zero-Trust Admin Endpoint Lock, Unified Sign-In/Google/Admin Portal, Compact Dashboard & SVG Face Fixes
 > **Closes unauthenticated Founder secret exposure, patches critical/high server CVEs, fixes CI workflow, cleans legal/license pages, and upgrades Auth & Dashboard UI.**

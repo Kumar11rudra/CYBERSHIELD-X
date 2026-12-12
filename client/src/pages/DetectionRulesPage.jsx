@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import toast from 'react-hot-toast';
 
 export default function DetectionRulesPage() {
@@ -66,8 +66,8 @@ export default function DetectionRulesPage() {
       if (statusFilter) params.append('status', statusFilter);
 
       const [rulesRes, healthRes] = await Promise.all([
-        axios.get(`/api/detections/rules?${params.toString()}`),
-        axios.get('/api/detection-health').catch(() => ({ data: null })),
+        api.get(`/detections/rules?${params.toString()}`),
+        api.get('/detection-health').catch(() => ({ data: null })),
       ]);
 
       if (rulesRes.data?.success) {
@@ -91,7 +91,7 @@ export default function DetectionRulesPage() {
   const fetchCoverage = async () => {
     try {
       setLoadingCoverage(true);
-      const res = await axios.get('/api/detection-coverage');
+      const res = await api.get('/detection-coverage');
       if (res.data?.success) {
         setCoverageData(res.data.data);
       }
@@ -106,7 +106,7 @@ export default function DetectionRulesPage() {
   const fetchGaps = async () => {
     try {
       setLoadingGaps(true);
-      const res = await axios.get('/api/detection-gaps');
+      const res = await api.get('/detection-gaps');
       if (res.data?.success) {
         setGapsData(res.data.data || []);
       }
@@ -121,7 +121,7 @@ export default function DetectionRulesPage() {
   const fetchPacks = async () => {
     try {
       setLoadingPacks(true);
-      const res = await axios.get('/api/detection-packs');
+      const res = await api.get('/detection-packs');
       if (res.data?.success) {
         setPacksData(res.data.data || []);
       }
@@ -144,7 +144,7 @@ export default function DetectionRulesPage() {
     setTuningConditions(rule.conditions || []);
     setModalTab('details');
     try {
-      const res = await axios.get(`/api/detections/${rule.ruleId}/versions`);
+      const res = await api.get(`/detections/${rule.ruleId}/versions`);
       if (res.data?.success) {
         setRuleRevisions(res.data.data || []);
       }
@@ -156,12 +156,12 @@ export default function DetectionRulesPage() {
   // Run Test Fixtures on Rule
   const handleRunRuleTests = async (ruleId) => {
     try {
-      const res = await axios.post(`/api/detections/${ruleId}/test`, {});
+      const res = await api.post(`/detections/${ruleId}/test`, {});
       if (res.data?.success) {
         toast.success(`Tested ${res.data.data.total} fixtures (${res.data.data.passed} passed)`);
         fetchRules();
         if (selectedRule && selectedRule.ruleId === ruleId) {
-          const updatedRule = await axios.get(`/api/detections/rules/${ruleId}`);
+          const updatedRule = await api.get(`/detections/rules/${ruleId}`);
           if (updatedRule.data?.success) setSelectedRule(updatedRule.data.data);
         }
       }
@@ -174,7 +174,7 @@ export default function DetectionRulesPage() {
   const handleSubmitReview = async () => {
     if (!reviewModalRule) return;
     try {
-      await axios.post(`/api/detections/${reviewModalRule.ruleId}/review`, {
+      await api.post(`/detections/${reviewModalRule.ruleId}/review`, {
         decision: reviewDecision,
         decisionReason: reviewReason || `Marked ${reviewDecision} via Detection Center`,
         risk: reviewRisk,
@@ -190,7 +190,7 @@ export default function DetectionRulesPage() {
   // Activate Rule
   const handleActivateRule = async (ruleId) => {
     try {
-      await axios.post(`/api/detections/${ruleId}/activate`);
+      await api.post(`/detections/${ruleId}/activate`);
       toast.success(`Rule ${ruleId} activated for production`);
       fetchRules();
     } catch (err) {
@@ -201,7 +201,7 @@ export default function DetectionRulesPage() {
   // Disable Rule
   const handleDisableRule = async (ruleId) => {
     try {
-      await axios.post(`/api/detections/${ruleId}/disable`, { reason: 'Disabled via UI' });
+      await api.post(`/detections/${ruleId}/disable`, { reason: 'Disabled via UI' });
       toast.success(`Rule ${ruleId} disabled`);
       fetchRules();
     } catch (err) {
@@ -212,14 +212,14 @@ export default function DetectionRulesPage() {
   // Rollback Rule
   const handleRollbackRule = async (ruleId, targetRevision) => {
     try {
-      await axios.post(`/api/detections/${ruleId}/rollback`, {
+      await api.post(`/detections/${ruleId}/rollback`, {
         targetRevision,
         reason: 'Rollback initiated from version history workspace',
       });
       toast.success(`Rolled back rule ${ruleId} to revision r${targetRevision}`);
       fetchRules();
       if (selectedRule) {
-        const updated = await axios.get(`/api/detections/rules/${ruleId}`);
+        const updated = await api.get(`/detections/rules/${ruleId}`);
         if (updated.data?.success) setSelectedRule(updated.data.data);
       }
     } catch (err) {
@@ -231,13 +231,13 @@ export default function DetectionRulesPage() {
   const handleSaveTuning = async () => {
     if (!selectedRule) return;
     try {
-      await axios.post(`/api/detections/${selectedRule.ruleId}/versions`, {
+      await api.post(`/detections/${selectedRule.ruleId}/versions`, {
         updates: { conditions: tuningConditions },
         changeReason: tuningReason || 'Tuned conditions via Detection Engineering Center',
       });
       toast.success(`New revision created for ${selectedRule.ruleId} (Status: TESTING)`);
       fetchRules();
-      const updated = await axios.get(`/api/detections/rules/${selectedRule.ruleId}`);
+      const updated = await api.get(`/detections/rules/${selectedRule.ruleId}`);
       if (updated.data?.success) setSelectedRule(updated.data.data);
       setModalTab('details');
     } catch (err) {
@@ -257,7 +257,7 @@ export default function DetectionRulesPage() {
         return;
       }
 
-      await axios.post(`/api/detections/${fixtureRule.ruleId}/fixtures`, {
+      await api.post(`/detections/${fixtureRule.ruleId}/fixtures`, {
         name: newFixture.name,
         expectedResult: newFixture.expectedResult,
         input: parsedInput,
@@ -275,7 +275,7 @@ export default function DetectionRulesPage() {
   const handleScanGaps = async () => {
     try {
       setLoadingGaps(true);
-      const res = await axios.post('/api/detection-gaps/scan');
+      const res = await api.post('/detection-gaps/scan');
       if (res.data?.success) {
         toast.success(`Scan completed. Discovered ${res.data.data.length} gap(s)`);
         setGapsData(res.data.data || []);
@@ -290,7 +290,7 @@ export default function DetectionRulesPage() {
   // Promote Gap to Candidate Rule
   const handlePromoteGap = async (gapId) => {
     try {
-      const res = await axios.post(`/api/detection-gaps/${gapId}/promote`);
+      const res = await api.post(`/detection-gaps/${gapId}/promote`);
       if (res.data?.success) {
         toast.success(`Drafted candidate rule ${res.data.data.ruleId} in DRAFT status`);
         fetchGaps();
@@ -304,7 +304,7 @@ export default function DetectionRulesPage() {
   // Content Pack Actions
   const handleValidatePack = async (packId) => {
     try {
-      const res = await axios.post(`/api/detection-packs/${packId}/validate`);
+      const res = await api.post(`/detection-packs/${packId}/validate`);
       if (res.data?.success) {
         toast.success(`Pack validated: ${res.data.data.isValid ? 'VALID' : 'ISSUES FOUND'}`);
         fetchPacks();
@@ -316,7 +316,7 @@ export default function DetectionRulesPage() {
 
   const handleTestPack = async (packId) => {
     try {
-      const res = await axios.post(`/api/detection-packs/${packId}/test`);
+      const res = await api.post(`/detection-packs/${packId}/test`);
       if (res.data?.success) {
         toast.success(`Pack tests executed: ${res.data.data.passedTests}/${res.data.data.totalTests} passed`);
         fetchPacks();
@@ -328,7 +328,7 @@ export default function DetectionRulesPage() {
 
   const handleActivatePack = async (packId) => {
     try {
-      const res = await axios.post(`/api/detection-packs/${packId}/activate`);
+      const res = await api.post(`/detection-packs/${packId}/activate`);
       if (res.data?.success) {
         toast.success(`Content Pack ${packId} activated (${res.data.data.rules.length} rules active)`);
         fetchPacks();
@@ -343,7 +343,7 @@ export default function DetectionRulesPage() {
   const handleRunRegression = async () => {
     try {
       setRunningRegression(true);
-      const res = await axios.post('/api/detection-tests');
+      const res = await api.post('/detection-tests');
       if (res.data?.success) {
         setRegressionReport(res.data.data);
         toast.success(`Regression complete: ${res.data.data.overallPassRate}% overall pass rate`);
@@ -365,7 +365,7 @@ export default function DetectionRulesPage() {
         payload = { rule: selectedRule, conditions: selectedRule.conditions };
       }
 
-      const res = await axios.post(`/api/chatbot/detection/${endpoint}`, payload);
+      const res = await api.post(`/chatbot/detection/${endpoint}`, payload);
       if (res.data?.success) {
         setAiOutput(res.data.data);
       }

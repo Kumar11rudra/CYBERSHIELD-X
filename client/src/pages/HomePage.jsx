@@ -168,7 +168,7 @@ function LiveTicker() {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function HomePage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [typedText, setTypedText] = useState('');
@@ -422,26 +422,53 @@ export default function HomePage() {
           transition={{ duration: 0.6, delay: 0.65 }}
           style={{
             display: 'flex',
-            gap: 16,
-            flexWrap: 'wrap',
-            justifyContent: 'center',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 12,
             marginBottom: 52,
           }}
         >
-          <button
-            className="btn-primary"
-            onClick={() => navigate('/signup')}
-            style={{ fontSize: 14, padding: '14px 36px' }}
+          <div
+            style={{
+              display: 'flex',
+              gap: 16,
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+            }}
           >
-            {t('home.hero.ctaCreate') || 'CREATE ACCOUNT'}
-          </button>
-          <button
-            className="btn-secondary"
-            onClick={() => navigate('/login')}
-            style={{ fontSize: 14, padding: '14px 36px' }}
-          >
-            {t('home.hero.ctaSignIn') || 'SIGN IN'}
-          </button>
+            <button
+              className="btn-primary"
+              onClick={() => navigate('/signup')}
+              style={{ fontSize: 14, padding: '14px 36px' }}
+            >
+              {t('home.hero.ctaCreate') || 'CREATE ACCOUNT'}
+            </button>
+            <button
+              className="btn-secondary"
+              onClick={() => navigate('/login')}
+              style={{ fontSize: 14, padding: '14px 36px' }}
+            >
+              {t('home.hero.ctaSignIn') || 'SIGN IN'}
+            </button>
+          </div>
+          {user && (
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button
+                className="btn-secondary"
+                onClick={() => navigate(user.role === 'admin' ? '/nexus-admin/dashboard' : '/dashboard')}
+                style={{ fontSize: 12, padding: '8px 20px', borderColor: 'rgba(0,255,136,0.45)', color: '#00ff88' }}
+              >
+                {user.role === 'admin' ? 'OPEN ADMIN NEXUS →' : 'OPEN DASHBOARD →'}
+              </button>
+              <button
+                className="btn-secondary"
+                onClick={() => logout?.({ redirectTo: '/login' })}
+                style={{ fontSize: 12, padding: '8px 20px', borderColor: 'rgba(248,113,113,0.45)', color: '#fca5a5' }}
+              >
+                SIGN OUT
+              </button>
+            </div>
+          )}
         </motion.div>
 
         {/* Stats Row */}
@@ -1338,7 +1365,7 @@ export default function HomePage() {
                 border: '1px solid rgba(0, 212, 255, 0.25)',
               }}
             >
-              v63.5.4
+              v63.6.0
             </span>
           </div>
 

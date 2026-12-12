@@ -15,16 +15,8 @@ class AuthController {
 
     // Cookie configuration helper supporting local dev (HTTP) and production (HTTPS)
     _getCookieOptions(req, maxAge, path = '/') {
-        const isProduction = process.env.NODE_ENV === 'production';
-        const isSecure = Boolean(isProduction || req.secure || req.headers['x-forwarded-proto'] === 'https');
-        const sameSite = isProduction ? 'none' : 'lax';
-        return {
-            httpOnly: true,
-            secure: isSecure,
-            sameSite,
-            maxAge,
-            path,
-        };
+        const { getAuthCookieOptions } = require('../utils/jwt');
+        return getAuthCookieOptions(req, maxAge, path);
     }
 
     // Arrow functions to maintain 'this' binding when used in Express routes
@@ -883,6 +875,71 @@ class AuthController {
             });
         } catch (err) {
             return res.status(500).json({ success: false, error: err.message });
+        }
+    };
+
+    /**
+     * Sign out across all active sessions for the current user/admin
+     */
+    logoutAll = async (req, res) => {
+        try {
+            const userId = req.user.id || req.user._id;
+            const sessionService = require('../services/sessionService');
+            await sessionService.revokeAllUserSessions(userId);
+            await this.authService.logout(userId);
+
+            const clearOpts = this._getCookieOptions(req, 0);
+            res.clearCookie('token', { ...clearOpts, path: '/' });
+            res.clearCookie('refreshToken', { ...clearOpts, path: '/api/auth/refresh' });
+            return res.json({ success: true, message: 'Signed out from all active devices.' });
+        } catch (err) {
+            return res.status(500).json({ success: false, error: 'Failed to revoke all sessions' });
+        }
+    };
+
+    /**
+     * List active sessions for Settings / Security Audit panel
+     */
+    getSessions = async (req, res) => {
+        try {
+            const userId = req.user.id || req.user._id;
+            const sessionService = require('../services/sessionService');
+            const active = await sessionService.getUserActiveSessions(userId);
+            const sessions = (active || []).map((s) => ({
+                deviceId: String(s._id),
+                ipAddress: s.ipAddress || 'Unknown IP',
+                userAgent: s.userAgent || 'Browser Session',
+                createdAt: s.createdAt,
+            }));
+            return res.json({ success: true, sessions });
+        } catch (err) {
+            return res.status(500).json({ success: false, error: 'Failed to fetch active sessions' });
+        }
+    };
+
+    /**
+     * Revoke a specific session node by Session _id
+     */
+    revokeSession = async (req, res) => {
+        try {
+            const userId = req.user.id || req.user._id;
+            const { deviceId } = req.body || {};
+            if (!deviceId) {
+                return res.status(400).json({ success: false, error: 'Session deviceId is required' });
+            }
+            const Session = require('../models/Session');
+            const cache = require('../utils/cache');
+            const sessionDoc = await Session.findOneAndUpdate(
+                { _id: deviceId, userId },
+                { isRevoked: true },
+                { new: true }
+            );
+            if (sessionDoc?.tokenHash) {
+                await cache.set(`session:${sessionDoc.tokenHash}`, { isRevoked: true, userId: String(userId) }, 24 * 3600);
+            }
+            return res.json({ success: true, message: 'Session revoked successfully.' });
+        } catch (err) {
+            return res.status(500).json({ success: false, error: 'Session revocation failed' });
         }
     };
 }

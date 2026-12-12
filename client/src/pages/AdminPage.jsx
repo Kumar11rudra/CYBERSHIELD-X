@@ -265,6 +265,14 @@ export default function AdminPage() {
 
         <div className="flex items-center gap-2.5">
           <Link
+            to="/settings"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-950/50 hover:bg-cyan-900/60 text-cyan-300 hover:text-white border border-cyan-500/35 text-xs font-bold transition-all shadow-sm"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="hidden md:inline">Biometric Passkeys</span>
+          </Link>
+
+          <Link
             to="/dashboard"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition-all shadow-sm"
           >

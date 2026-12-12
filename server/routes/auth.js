@@ -7,6 +7,7 @@ const { authValidationRules, handleValidationErrors } = require('../utils/valida
 const { storageManager, eventPublisher, activeStorageProvider, permissionManager, capabilityResolver } = require('../controllers/chatbot/chatbotController');
 const { getAuthModule } = require('../services/authComposition');
 const { authController } = getAuthModule({ storageManager, eventPublisher, activeStorageProvider, permissionManager, capabilityResolver });
+const webauthnController = require('../controllers/webauthnController');
 
 // Registration & Login
 router.post('/signup', authValidationRules.signup, handleValidationErrors, authController.register);
@@ -20,7 +21,18 @@ router.get('/founder-totp-setup', authenticate, requireAdmin, authController.get
 router.get('/founder-cyberpass-badge', authenticate, requireAdmin, authController.getFounderBadge);
 router.get('/cyberpass-badge', authenticate, authController.getUserBadge);
 router.post('/logout', authenticate, authController.logout);
+router.post('/logout-all', authenticate, authController.logoutAll);
+router.get('/sessions', authenticate, authController.getSessions);
+router.post('/sessions/revoke', authenticate, authController.revokeSession);
 router.post('/refresh', authController.refresh);
+
+// WebAuthn / FIDO2 Biometric Passkeys (User & Admin)
+router.get('/webauthn/passkeys', authenticate, webauthnController.listPasskeys);
+router.post('/webauthn/register/options', authenticate, webauthnController.getRegistrationOptions);
+router.post('/webauthn/register/verify', authenticate, webauthnController.verifyRegistration);
+router.delete('/webauthn/passkeys/:credentialId', authenticate, webauthnController.deletePasskey);
+router.post('/webauthn/login/options', webauthnController.getLoginOptions);
+router.post('/webauthn/login/verify', webauthnController.verifyLogin);
 
 // Password Reset
 router.post('/request-password-reset', authValidationRules.requestPasswordReset, handleValidationErrors, authController.requestPasswordReset);

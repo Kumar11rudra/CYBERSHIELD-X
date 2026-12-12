@@ -38,7 +38,8 @@ const toolkitRoutes = require('./routes/toolkit');
 const iocRoutes = require('./routes/ioc');
 const reportRoutes = require('./routes/report');
 const capabilityRoutes = require('./routes/capabilities');
-const { ipFirewall } = require('./middleware/auth');
+const { ipFirewall, authenticate } = require('./middleware/auth');
+const { csrfProtection } = require('./middleware/csrf');
 const logger = require('./utils/logger');
 const { observabilityMiddleware, getMetrics } = require('./middleware/observability');
 
@@ -89,7 +90,9 @@ const corsOptions = {
     if (allowed.includes(origin) || isCloudflarePagesOrigin(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('Not allowed by CORS'));
+    const corsErr = new Error('Not allowed by CORS');
+    corsErr.status = 403;
+    return callback(corsErr);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS']
@@ -214,7 +217,13 @@ const buildStatusPayload = () => {
   const databaseOnline = mongoose.connection.readyState === 1;
   const emailConfigured = isEmailDeliveryConfigured();
   const emailPreview = isEmailPreviewModeEnabled() || (!emailConfigured && !isProduction);
-  const threatIntelConfigured = Boolean(process.env.UrlEngine_API_KEY || process.env.UrlEngine_API_KEY);
+  const threatIntelConfigured = Boolean(
+    process.env.ALIENVAULT_API_KEY ||
+    process.env.SHODAN_API_KEY ||
+    process.env.VIRUSTOTAL_API_KEY ||
+    process.env.ABUSEIPDB_API_KEY ||
+    process.env.UrlEngine_API_KEY
+  );
 
   const services = [
     {
@@ -293,7 +302,13 @@ const { createRateLimitHandler } = require('./middleware/rateLimitAnalytics');
 // Rate Limiting
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: process.env.NODE_ENV === 'test' ? 10000 : 300,
+  skip: (req) =>
+    req.method === 'OPTIONS' ||
+    req.path === '/status' ||
+    req.path.startsWith('/ingestion/cloud') ||
+    req.path.startsWith('/webhooks') ||
+    req.path === '/auth/me',
   message: { error: 'Too many requests from this IP, please try again after 15 minutes.' },
   handler: createRateLimitHandler('global')
 });
@@ -353,8 +368,9 @@ app.get('/api/status', (req, res) => {
 
 // IP Firewall has been registered early. No duplicate registration here.
 
-// CSRF Protection (Global for mutations)
-// app.use(csrfProtection); // Disabled: csrfProtection is undefined
+// Global API Rate Limiter & Cross-Site Origin/CSRF Protection
+app.use('/api', globalLimiter);
+app.use('/api', csrfProtection);
 
 // Routes
 app.use('/api/auth', authLimiter, authRoutes);
@@ -404,11 +420,11 @@ app.use('/api/search', require('./routes/search'));
 app.use('/api/detections', require('./routes/detection'));
 app.use('/api/detection-packs', require('./routes/detectionPack'));
 app.use('/api/detection-gaps', require('./routes/detectionGap'));
-app.get('/api/detection-coverage', require('./controllers/detectionController').getCoverage);
-app.get('/api/attack-coverage', require('./controllers/detectionController').getCoverage);
-app.get('/api/detection-health', require('./controllers/detectionController').getHealthMetrics);
-app.get('/api/detection-tests', require('./controllers/detectionController').runRegressionSuite);
-app.post('/api/detection-tests', require('./controllers/detectionController').runRegressionSuite);
+app.get('/api/detection-coverage', authenticate, require('./controllers/detectionController').getCoverage);
+app.get('/api/attack-coverage', authenticate, require('./controllers/detectionController').getCoverage);
+app.get('/api/detection-health', authenticate, require('./controllers/detectionController').getHealthMetrics);
+app.get('/api/detection-tests', authenticate, require('./controllers/detectionController').runRegressionSuite);
+app.post('/api/detection-tests', authenticate, require('./controllers/detectionController').runRegressionSuite);
 app.use('/api/incidents', require('./routes/incident'));
 app.use('/api/approvals', require('./routes/approval'));
 app.use('/api/iocs', require('./routes/ioc'));

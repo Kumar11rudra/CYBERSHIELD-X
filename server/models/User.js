@@ -111,7 +111,7 @@ const userSchema = new mongoose.Schema(
     },
     authProvider: {
       type: String,
-      enum: ['local', 'google', 'cyberpass'],
+      enum: ['local', 'google', 'cyberpass', 'webauthn'],
       default: 'local',
     },
     emailVerified: {
@@ -189,6 +189,33 @@ const userSchema = new mongoose.Schema(
     cyberPassEnabled: {
       type: Boolean,
       default: true,
+    },
+
+    // WebAuthn / FIDO2 Hardware Biometric Passkeys (Touch ID, Face ID, Fingerprint, YubiKey)
+    webAuthnCredentials: {
+      type: [
+        {
+          credentialID: { type: String, required: true },
+          publicKey: { type: String, required: true },
+          counter: { type: Number, required: true, default: 0 },
+          transports: { type: [String], default: [] },
+          deviceName: { type: String, default: 'Biometric Passkey' },
+          credentialDeviceType: {
+            type: String,
+            enum: ['singleDevice', 'multiDevice'],
+            default: 'singleDevice',
+          },
+          credentialBackedUp: { type: Boolean, default: false },
+          userVerified: { type: Boolean, default: false },
+          createdAt: { type: Date, default: Date.now },
+          lastUsedAt: { type: Date },
+        },
+      ],
+      default: [],
+      validate: {
+        validator: (arr) => arr.length <= 10,
+        message: 'Max 10 biometric passkeys allowed per account',
+      },
     },
     blockedIPs: [{
       type: String,
