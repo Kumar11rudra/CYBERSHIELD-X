@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v63.7.2] - 2026-12-12
+### CyberBot Outside-Tap Hide, Conversation Persistence, XSS Defense & Audit Fixes
+- **CyberBot Copilot UX & Security (`SecurityCopilot.jsx`, `SecurityCopilotAvatar.test.jsx`)**: Added click/touch-outside (`mousedown`/`touchstart`) & `Escape` minimize behavior so tapping the main screen hides the popup cleanly while tapping the CyberBot avatar re-opens it; persisted conversation history in `sessionStorage` until explicit `Clear`; escaped raw HTML before markdown rendering to prevent XSS injection inside `dangerouslySetInnerHTML`.
+- **Platform Audit Fixes (`server/index.js`)**: Synchronized `/api/status` version payload with live `server/package.json` version instead of hardcoded `'4.0.0'`.
+
 ## [v63.7.1] - 2026-12-12
 ### Optional Biometric Skip Controls & Flicker-Free Google Sign-In / Sign-Up Popup UX
 - **Optional Sensor + Skip Option (`SignupPage.jsx`, `BiometricUpgradeBanner.jsx`)**: Keeps biometric sensor detection ON by default while explicitly marking it `Optional` and providing clear one-click `Skip` controls on both Create Account and Legacy Upgrade Banner.

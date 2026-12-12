@@ -1,7 +1,7 @@
 # CyberShield X - Project State
 
 ## Current Status
-- **Architecture Version**: v63.7.1 (Optional Biometric Skip UX, Flicker-Free Google Sign-In/Signup Popup & Zero-Trust Auth)
+- **Architecture Version**: v63.7.2 (CyberBot Outside-Click Minimize + Chat Persistence + XSS Escaping & Platform Audit)
 - **Phase**: PHASE 90 — SMART DEVICE + ACCOUNT FIDO2 BIOMETRIC LIFECYCLE (ACTIVE)
 - **Status**: 🚀 **CYBERSHIELD X AUTO-DETECTS HARDWARE BIOMETRIC SENSORS AT SIGNUP & LOGIN, ENFORCES ACCOUNT-ENROLLMENT GATING AT SIGN-IN, AND OFFERS 1-TAP BIOMETRIC UPGRADE FOR LEGACY ACCOUNTS.**
   - **Device + Account Smart Biometric Flow (`biometricDevice.js`, `SignupPage.jsx`, `PasskeyAuthButton.jsx`, `BiometricUpgradeBanner.jsx`, `WebAuthnService.js`)**: Automatically detects hardware platform biometric sensors via `PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()`, supports seamless FIDO2 enrollment during Create Account (both manual & Google signup), enforces `POST /api/auth/webauthn/check-status` + `BIOMETRIC_NOT_ENROLLED` guard on Sign-In with `emailHash`/`mobileHash` lookup support, and surfaces a 1-tap `BiometricUpgradeBanner` in `DashboardPage.jsx` & `AdminPage.jsx` when existing accounts sign in on biometric-capable hardware.
@@ -10,8 +10,8 @@
 
 # CyberShield-X — Single Source of Truth (SSOT)
 
-> **Platform Version**: `v63.7.1`
-> **AI Architecture Version**: `v63.7.1`
+> **Platform Version**: `v63.7.2`
+> **AI Architecture Version**: `v63.7.2`
 > **Status**: `PRODUCTION_FROZEN` | `MAINTENANCE_ONLY` | `V63_5_0_CERTIFIED` | `125_CANONICAL_TOOLS_ACTIVE` | `RGB_TYPEWRITER_ACTIVE` | `GEMINI_SEARCH_BAR_ACTIVE` | `LIVING_HOMEPAGE_BRAND_ACTIVE` | `DASHBOARD_BREAKDOWN_ACTIVE` | `WELCOME_MODAL_RELIABLE` | `GROQ_MULTI_CLOUD_AI_ACTIVE` | `VISUAL_ENTITY_HIGHLIGHTING_ACTIVE` | `CLASSIC_HOMEPAGE_ACTIVE` | `DIRECT_DASHBOARD_LANDING_ACTIVE` | `RENDER_KEEP_ALIVE_ACTIVE` | `CYBERPASS_AUTHENTICATION_ACTIVE` | `CLOUDFLARE_PAGES_LIVE` | `RENDER_BACKEND_LIVE` | `ALL_TESTS_GREEN`
 > **Last Synchronized & Audited**: 2026-11-20 (Phase 88 Global SSOT & 125 Canonical Tools Alignment — All Systems Verified PASS)
 > **Lead Architect**: Lead Architect (ChatGPT)

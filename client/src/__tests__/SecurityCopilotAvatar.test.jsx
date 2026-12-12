@@ -1,22 +1,50 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import SecurityCopilot from '../components/chatbot/SecurityCopilot';
+import api from '../services/api';
+
+// Mock framer-motion cleanly for deterministic JSDOM AnimatePresence behavior
+jest.mock('framer-motion', () => {
+  const ReactLib = require('react');
+  const stripMotionProps = ({
+    initial,
+    animate,
+    exit,
+    transition,
+    whileHover,
+    whileTap,
+    whileInView,
+    viewport,
+    layoutId,
+    ...rest
+  }) => rest;
+
+  const motionCache = {};
+  return {
+    motion: new Proxy(motionCache, {
+      get: (target, tag) => {
+        if (!target[tag]) {
+          target[tag] = ReactLib.forwardRef(({ children, ...props }, ref) =>
+            ReactLib.createElement(tag, { ref, ...stripMotionProps(props) }, children)
+          );
+        }
+        return target[tag];
+      },
+    }),
+    AnimatePresence: ({ children }) => <>{children}</>,
+    useReducedMotion: () => true,
+  };
+});
 
 // Mock API service
 jest.mock('../services/api', () => ({
   __esModule: true,
   default: {
-    post: jest.fn().mockResolvedValue({
-      data: {
-        content: 'Test reply from CyberBot',
-        model: 'Google Gemini 2.5 Flash',
-        provider: 'Google AI Studio'
-      }
-    })
-  }
+    post: jest.fn(),
+  },
 }));
 
-describe('SecurityCopilot — CyberBot Avatar & Visual Identity', () => {
+describe('SecurityCopilot — CyberBot Avatar, Outside-Click Hide & Chat Persistence', () => {
   let container;
   let root;
 
@@ -26,6 +54,14 @@ describe('SecurityCopilot — CyberBot Avatar & Visual Identity', () => {
   });
 
   beforeEach(() => {
+    window.sessionStorage.clear();
+    api.post.mockResolvedValue({
+      data: {
+        content: 'Test reply from CyberBot',
+        model: 'Google Gemini 2.5 Flash',
+        provider: 'Google AI Studio',
+      },
+    });
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -81,5 +117,56 @@ describe('SecurityCopilot — CyberBot Avatar & Visual Identity', () => {
     });
 
     expect(container.textContent).toContain('CyberBot Intelligence');
+  });
+
+  test('4. Tapping outside hides popup while preserving chat until Clear is clicked, and escapes HTML payloads', async () => {
+    act(() => {
+      root.render(<SecurityCopilot />);
+    });
+
+    const trigger = container.querySelector('button[aria-label="Open Security Copilot"]');
+    act(() => {
+      trigger.click();
+    });
+    expect(container.querySelector('[data-testid="cyberbot-popup"]')).not.toBeNull();
+
+    // Send a message containing an HTML injection attempt
+    const input = container.querySelector('input[type="text"]');
+    const form = input.closest('form');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(input, '<img src=x onerror=alert(1)> audit ports');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(container.textContent).toContain('Test reply from CyberBot');
+    // Must escape raw <img> XSS payload instead of rendering an actual injected <img> tag
+    expect(container.querySelector('img[src="x"]')).toBeNull();
+
+    // Tap main screen outside popup -> popup closes cleanly
+    await act(async () => {
+      document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    });
+    expect(container.querySelector('img[alt="CyberBot Copilot"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="cyberbot-popup"]')).toBeNull();
+
+    // Re-open by tapping CyberBot face -> previous messages are still preserved!
+    await act(async () => {
+      trigger.click();
+    });
+    expect(container.querySelector('[data-testid="cyberbot-popup"]')).not.toBeNull();
+    expect(container.textContent).toContain('Test reply from CyberBot');
+
+    // Click Clear -> resets chat cleanly
+    const clearBtn = container.querySelector('[data-testid="cyberbot-clear-btn"]');
+    await act(async () => {
+      clearBtn.click();
+    });
+    expect(container.textContent).not.toContain('Test reply from CyberBot');
   });
 });

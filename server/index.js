@@ -261,7 +261,7 @@ const buildStatusPayload = () => {
 
   return {
     status: hasOffline ? 'degraded' : (hasMissing ? 'partial' : 'healthy'),
-    version: '4.0.0',
+    version: require('./package.json').version,
     time: new Date(),
     env: process.env.NODE_ENV,
     services,

@@ -75,9 +75,17 @@ const formatModelDisplay = (rawModel) => {
   return rawModel;
 };
 
+const escapeHtml = (unsafe) =>
+  String(unsafe)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 const renderMarkdownContent = (text) => {
   if (!text) return '';
-  let html = text;
+  let html = escapeHtml(text);
 
   // 1. Code blocks: ```lang\ncode\n```
   html = html.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gi, (match, lang, code) => {
@@ -110,9 +118,22 @@ const renderMarkdownContent = (text) => {
   return html;
 };
 
+const CYBERBOT_STORAGE_KEY = 'cybershield_cyberbot_messages_v1';
+
+const loadPersistedMessages = () => {
+  if (typeof window === 'undefined') return [INITIAL_MESSAGE];
+  try {
+    const raw = window.sessionStorage?.getItem(CYBERBOT_STORAGE_KEY);
+    if (!raw) return [INITIAL_MESSAGE];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+  } catch {}
+  return [INITIAL_MESSAGE];
+};
+
 export default function SecurityCopilot() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
+  const [messages, setMessages] = useState(loadPersistedMessages);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
@@ -120,10 +141,18 @@ export default function SecurityCopilot() {
   const [activeModel, setActiveModel] = useState('Google Gemini 2.5 Flash');
   const [activeProvider, setActiveProvider] = useState('Google AI Studio');
   const messagesEndRef = useRef(null);
+  const popupRef = useRef(null);
+  const triggerRef = useRef(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    try {
+      window.sessionStorage?.setItem(CYBERBOT_STORAGE_KEY, JSON.stringify(messages));
+    } catch {}
+  }, [messages]);
 
   useEffect(() => {
     if (isOpen) {
@@ -132,8 +161,46 @@ export default function SecurityCopilot() {
     }
   }, [messages, isOpen]);
 
+  // Hide popup when tapping/clicking anywhere outside CyberBot or pressing Escape (keep chat preserved)
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return undefined;
+
+    const handleOutsideInteraction = (event) => {
+      const target = event.target;
+      if (
+        (popupRef.current && popupRef.current.contains(target)) ||
+        (triggerRef.current && triggerRef.current.contains(target))
+      ) {
+        return;
+      }
+      setIsOpen(false);
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideInteraction);
+    document.addEventListener('touchstart', handleOutsideInteraction, { passive: true });
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideInteraction);
+      document.removeEventListener('touchstart', handleOutsideInteraction);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isOpen]);
+
   const toggleChat = () => {
-    setIsOpen(!isOpen);
+    setIsOpen((prev) => !prev);
+  };
+
+  const handleClearChat = () => {
+    setMessages([INITIAL_MESSAGE]);
+    try {
+      window.sessionStorage?.removeItem(CYBERBOT_STORAGE_KEY);
+    } catch {}
   };
 
   const handleSend = async (textToSend) => {
@@ -201,6 +268,7 @@ export default function SecurityCopilot() {
     <>
       {/* Floating Action Button */}
       <motion.button
+        ref={triggerRef}
         onClick={toggleChat}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
@@ -235,6 +303,8 @@ export default function SecurityCopilot() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            ref={popupRef}
+            data-testid="cyberbot-popup"
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -271,14 +341,21 @@ export default function SecurityCopilot() {
               </div>
 
               <div className="flex items-center gap-1">
-                <button 
-                  onClick={() => setMessages([INITIAL_MESSAGE])}
-                  className="p-1 text-slate-400 hover:text-white rounded hover:bg-white/5 text-[10px]"
-                  title="Reset conversation"
+                <button
+                  type="button"
+                  onClick={handleClearChat}
+                  data-testid="cyberbot-clear-btn"
+                  className="p-1 text-slate-400 hover:text-white rounded hover:bg-white/5 text-[10px] cursor-pointer"
+                  title="Clear conversation"
                 >
                   Clear
                 </button>
-                <button onClick={toggleChat} className="p-1 text-slate-400 hover:text-white transition-colors">
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close Security Copilot"
+                  className="p-1 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                >
                   <X size={16} />
                 </button>
               </div>

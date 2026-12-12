@@ -545,4 +545,10 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 3. **Existing-Account Upgrade (`BiometricUpgradeBanner.jsx`, `DashboardPage.jsx`, `AdminPage.jsx`)**: Auth payloads expose non-sensitive `biometricEnabled` and `passkeyCount` flags so existing accounts signing in on biometric hardware can attach their sensor in 1 tap or dismiss via Skip.
 4. **Google Identity Button Stability (`GoogleSignInButton.jsx`)**: Uses ref-stabilized callbacks, `ResizeObserver` sizing, `ux_mode: 'popup'`, and context-matched (`signin`/`signup`) button text to prevent typing-triggered iframe tear-downs across `/login` and `/signup`.
 
+## 15. v63.7.2 — CyberBot Outside-Tap Minimize, Session Persistence & Audit Fixes
+
+1. **CyberBot Outside-Tap Minimize & Persistent Chat (`SecurityCopilot.jsx`)**: Tapping outside on the main screen (`mousedown`/`touchstart` outside `popupRef` and `triggerRef`, or pressing `Escape`) collapses the CyberBot drawer while preserving messages inside `sessionStorage` (`cybershield_cyberbot_messages_v1`) until the user explicitly triggers `Clear`.
+2. **Markdown HTML Escaping (`SecurityCopilot.jsx`)**: `renderMarkdownContent` runs `escapeHtml` before markdown formatting transforms inside `dangerouslySetInnerHTML`.
+3. **API Status Version Consistency (`server/index.js`)**: `buildStatusPayload` dynamically reports `require('./package.json').version` instead of a hardcoded `'4.0.0'`.
+
 
