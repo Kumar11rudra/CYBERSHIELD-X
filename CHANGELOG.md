@@ -16,6 +16,8 @@ All notable changes to this project will be documented in this file.
   - Enforced `SystemSettings.maintenanceMode` inside `ipFirewall` (HTTP `503` while exempting health, login/webauthn recovery, and authenticated admins), fixed missing `ActivityLog` & `logger` imports in `server/middleware/auth.js`, and set HTTP `403` on CORS origin rejections.
 - **Attack-Surface & Dead-Code Purge (25 Files Removed)**:
   - Removed unreferenced `server/wipe_db.js` DB drop script, unused PM2/composition/adapter/governance/safety/shared interface placeholders, unused DTOs, `ProviderResponseSanitizer.js`, unused `auditMiddleware.js`, and orphaned legacy admin/dashboard panels (`AnalyticsPanel`, `FirewallPanel`, `MaintenancePanel`, `NexusDeploymentHealth`, `TelemetryPanel`, `dashboardService`).
+- **CI Green Pipeline Alignment (`.github/workflows/main.yml`, `server/package.json`, `phase70_soc_intelligence.test.js`, `phase65_e2e_acceptance.test.js`)**:
+  - Added `socket.io-client` to server `devDependencies`, installed `whois`/`traceroute`/`dnsutils`/`iputils-ping` in GitHub Actions runner before backend tests, handled Azure VM outbound ICMP block cleanly in `phase65`, and aligned `phase70` incident timeline expectation to Phase 72 `IncidentResponseService.transitionState`.
 
 ## [v63.5.4] - 2026-12-03
 ### Zero-Trust Admin Endpoint Lock, Unified Sign-In/Google/Admin Portal, Compact Dashboard & SVG Face Fixes

@@ -361,7 +361,14 @@ describe('🚀 CYBERSHIELD X — PHASE 70 SOC INTELLIGENCE, CORRELATION, DETECTI
       expect(res.body.data.status).toBe('TRIAGING');
 
       const updated = await Incident.findOne({ incidentId: inc.incidentId });
-      expect(updated.timeline.some(t => t.description.includes('Status changed to TRIAGING'))).toBe(true);
+      expect(
+        updated.timeline.some(
+          (t) =>
+            (t.description.includes('State transitioned from DETECTED to TRIAGING') ||
+              t.description.includes('Status changed to TRIAGING')) &&
+            t.description.includes('Assigned to Senior SOC Analyst')
+        )
+      ).toBe(true);
     });
   });
 

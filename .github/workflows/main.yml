@@ -41,6 +41,9 @@ jobs:
           cache-dependency-path: 'server/package-lock.json'
 
       # ── Backend ──
+      - name: 🛠️ Install Native Recon Binaries for Terminal Tests
+        run: sudo apt-get update && sudo apt-get install -y whois traceroute dnsutils iputils-ping
+
       - name: 📦 Install Backend Dependencies
         working-directory: ./server
         run: npm ci --legacy-peer-deps
