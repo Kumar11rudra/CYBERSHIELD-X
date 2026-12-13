@@ -16,7 +16,7 @@ const FALLBACK_KNOWLEDGE = [
   },
   {
     triggers: ['tools', 'what tools', 'catalog', 'list tools', 'categories', 'all tools'],
-    response: "CyberShield X features **100+ security tools** categorized across 24 domains:\n1. **Reconnaissance & OSINT**: Subfinder, Shodan, Censys, crt.sh, theHarvester, Dirsearch, Sherlock\n2. **Web & DAST Security**: SQLMap, Nikto, Burp Suite, WPScan, OWASP ZAP, CORS/CSP\n3. **Network & Host Native**: Nmap, Dig, Curl, Whois, OpenSSL, PacketTotal, CloudShark, Traceroute\n4. **Cloud & DevSecOps**: Prowler AWS CIS, Kube-Bench, Snyk, GitGuardian, TruffleHog, OSV, Docker Bench\n5. **Malware & Forensics**: YARA, PEframe, Volatility, Ghidra, ExifTool, Aperi'Solve, MalwareBazaar\n6. **Vulnerability & Prioritization**: CISA KEV Catalog, EPSS Risk Calculator, NVD CVE Lookup\n7. **AI Security & Red-Teaming**: Garak LLM Scanner, Universal Adversarial Redteam, Prompt Fuzzer\n8. **Identity & Phishing**: Dark Web Breach Checker, Phishing Analyzer, SPF/DMARC\n\nAll tools are accessible in the **Workstation Dashboard** (`/dashboard`) or via the **CyberSOC Terminal** (`/terminal`)."
+    response: "CyberShield X features **100+ security tools** (148 verified tools) categorized across **25 domains**:\n1. **External AI Security Scanners (NEW)**: Lakera Gandalf, Promptfoo, Protect AI Huntr, Enoki AI Agent Guard, ZeroThreat AI DAST, Protect AI ModelScan\n2. **Reconnaissance & OSINT**: Subfinder, Shodan, Censys, crt.sh, theHarvester, Dirsearch, Sherlock\n3. **Web & DAST Security**: MDN HTTP Observatory, SQLMap, Nikto, Burp Suite, WPScan, OWASP ZAP, CORS/CSP\n4. **Network & DNS**: Nmap, Dig, IP Geolocation, Subnet Calculator, Port Checker, Reverse DNS, Traceroute\n5. **Malware & Forensics**: Hybrid Analysis, MalwareBazaar, YARA, Volatility, Ghidra, ExifTool\n6. **Vulnerability & Prioritization**: CISA KEV Catalog, EPSS Risk Calculator, Exploit-DB, GTFOBins, OSV\n7. **Built-in AI Security Analyzers**: AI Phishing Analyzer, AI Code Auditor, AI Log Triage, AI CVE Translator, Prompt Guard, Prompt Fuzzer, LLM Redteam\n\nTap any highlighted tool below or visit the **Workstation Dashboard** (`/dashboard`)."
   },
   {
     triggers: ['playbook', 'playbooks', 'automated', 'chain', 'chained'],
@@ -117,11 +117,52 @@ class AIOrchestrator {
   }
 
   /**
+   * Auto-discovers installed models on local Ollama (http://127.0.0.1:11434) and runs chat completion.
+   */
+  async queryLocalOllama(requestedModel, messages, systemPrompt) {
+    const axios = require('axios');
+    const ollamaUrl = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
+    const pingRes = await axios.get(`${ollamaUrl}/api/tags`, { timeout: 1500 });
+    const installed = Array.isArray(pingRes.data?.models)
+      ? pingRes.data.models.map((m) => m.name || m.model).filter(Boolean)
+      : [];
+    if (installed.length === 0) {
+      return { ok: false, reason: 'Local Ollama daemon has no downloaded models.' };
+    }
+
+    const bareReq = (requestedModel || '').replace(/^ollama:/i, '').trim();
+    const preferredOrder = ['qwen2.5:3b', 'qwen3:4b-q4_K_M', 'llama3.2:3b', 'llama3'];
+    let chosenModel = installed.find((m) => m === bareReq);
+    let substituted = false;
+
+    if (!chosenModel) {
+      substituted = Boolean(bareReq);
+      chosenModel = preferredOrder.find((p) => installed.includes(p)) || installed[0];
+    }
+
+    const ollamaMessages = [
+      { role: 'system', content: systemPrompt },
+      ...(messages || []).map((m) => ({
+        role: m.role === 'user' ? 'user' : 'assistant',
+        content: m.content
+      }))
+    ];
+
+    const ollamaRes = await axios.post(
+      `${ollamaUrl}/api/chat`,
+      { model: chosenModel, messages: ollamaMessages, stream: false },
+      { timeout: 12000 }
+    );
+    const reply = ollamaRes.data?.message?.content;
+    if (reply && reply.trim()) {
+      return { ok: true, content: reply.trim(), model: chosenModel, substituted };
+    }
+    return { ok: false, reason: `Empty response from local Ollama (${chosenModel}).` };
+  }
+
+  /**
    * Processes an incoming chat request with transparent provider routing,
-   * multi-model resilience, automatic retry with backoff, and omniscient technical knowledge.
-   * @param {Object} req - The Express request object.
-   * @param {Array} messages - The conversation messages array.
-   * @returns {Object} Structured response containing the formatted AI output and routing metadata.
+   * multi-model cloud resilience (Gemini + Groq + optional OpenRouter), auto-Ollama backup, and native fallback.
    */
   async processChatRequest(req, messages) {
     const startTime = Date.now();
@@ -134,49 +175,7 @@ class AIOrchestrator {
     try {
       const latestMessage = messages && messages.length > 0 ? messages[messages.length - 1].content : '';
 
-      // 1. Check if user explicitly requested local Ollama model
-      if (requestedModel.toLowerCase().includes('ollama') || requestedModel.toLowerCase().includes('llama')) {
-        const ollamaUrl = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
-        let ollamaOnline = false;
-        try {
-          const axios = require('axios');
-          const pingRes = await axios.get(`${ollamaUrl}/api/tags`, { timeout: 1500 });
-          if (pingRes.status === 200) ollamaOnline = true;
-        } catch {
-          ollamaOnline = false;
-        }
-
-        if (ollamaOnline) {
-          try {
-            const axios = require('axios');
-            const ollamaRes = await axios.post(`${ollamaUrl}/api/chat`, {
-              model: requestedModel.includes(':') ? requestedModel : 'llama3',
-              messages: [{ role: 'user', content: latestMessage }],
-              stream: false
-            }, { timeout: 10000 });
-
-            if (ollamaRes.data?.message?.content) {
-              const latencyMs = Date.now() - startTime;
-              return this.responseFormatter.formatResponse(ollamaRes.data.message.content.trim(), {
-                status: 'COMPLETED',
-                requestedModel,
-                actualModelUsed: requestedModel,
-                provider: 'Ollama (Local)',
-                fallbackUsed: false,
-                latencyMs
-              });
-            }
-          } catch (ollamaErr) {
-            fallbackUsed = true;
-            fallbackReason = `Ollama execution error: ${ollamaErr.message}`;
-          }
-        } else {
-          fallbackUsed = true;
-          fallbackReason = 'Local Ollama daemon is offline (127.0.0.1:11434 unreachable)';
-        }
-      }
-
-      // Prepare system prompt & multi-turn history for all cloud LLM providers
+      // Prepare system prompt & multi-turn history for all LLM providers
       const conversationHistory = (messages || [])
         .slice(-6)
         .map(m => `${m.role === 'user' ? 'User' : 'CyberBot'}: ${m.content}`)
@@ -194,27 +193,47 @@ Core Knowledge & Answering Capabilities:
    - Engineering & Code: Writing, explaining, and debugging code in Python, JavaScript/Node.js, Go, Rust, Bash, C/C++, SQL, and regex. Providing secure coding examples and patches.
    - Infrastructure & Cloud: Linux/Unix systems, Windows security, Docker, Kubernetes, AWS, Azure, GCP, CI/CD DevSecOps, firewalls, reverse proxies, and system administration.
    - Networking: Protocols (TCP/UDP, DNS, HTTP/1-3, TLS/SSL, BGP, ARP, ICMP), packet analysis, routing, VPNs, and proxies.
-   - General, Real-World & Factuality: Answer general technical and real-world inquiries accurately and factually. Be aware of real-world transitions (e.g., in Indian football, Sunil Chhetri retired from international football in June 2024 and Gurpreet Singh Sandhu assumed captaincy; current national leaders; recent tech releases). Always provide genuine, up-to-date facts.
+   - General, Real-World & Factuality: Answer general technical and real-world inquiries accurately and factually.
 
 2. CyberShield X Platform Integration:
-   - When a user's question relates to a security capability, proactively reference relevant tools from CyberShield X's 100+ security tools in the Workstation Dashboard (/dashboard) or CLI commands in the interactive CyberSOC Terminal (/terminal) to give hands-on assistance.
+   - When a user's question relates to a security capability, proactively reference relevant tools from CyberShield X's 100+ security tools (148 verified tools across 25 domains including External AI Security Scanners: Lakera Gandalf, Promptfoo, Enoki, ZeroThreat, Huntr, Protect AI; plus MDN HTTP Observatory, Hybrid Analysis, MITRE ATT&CK Navigator, Exploit-DB, GTFOBins, CrackStation, Regex101) in the Workstation Dashboard (/dashboard) or CLI commands in the CyberSOC Terminal (/terminal).
    - Mention automated SOC playbooks (Perimeter Recon, Web DAST, API Security, Cloud CIS, Threat Forensics, Phishing Defense, AI Red-Teaming) where applicable.
 
 3. Formatting & Aesthetic Highlighting:
    - Provide answers in clean, well-structured GitHub-flavored Markdown.
-   - Highlight key entities, official names, tools, ports, CVEs, and important commands in bold (**like this**) so they render with bright cyber-glow highlighting in the operator console.
-   - Keep narrative descriptions and body text soft, polite, and natural.
-   - Use headings (###), bullet points, and syntax-highlighted code blocks where code or commands are shown.
-   - Be direct, professional, thorough, and helpful. Avoid unhelpful refusals.
+   - Highlight key tool names, entities, ports, CVEs, and important commands in bold (**like this**) so they become interactive clickable links and bright cyber-glow pills in CyberBot.
+   - Keep narrative descriptions clear, concise, and helpful.
 
 4. Ethical Safety Guidelines:
-   - Explain attack concepts and mechanics defensively and educationally.
-   - Provide secure defensive code, detection rules (YARA, Sigma, Snort), and remediation steps rather than creating active exploit weapons against unconsenting targets.
+   - Explain attack concepts defensively and educationally; provide detection rules and remediation steps.
 
 Conversation History:
 ${conversationHistory || latestMessage}
 
 Respond directly to the user's latest query:`;
+
+      // 1. If user explicitly requested local Ollama model
+      if (requestedModel.toLowerCase().includes('ollama') || requestedModel.toLowerCase().includes('llama')) {
+        try {
+          const ollamaTry = await this.queryLocalOllama(requestedModel, messages, systemPrompt);
+          if (ollamaTry.ok) {
+            return this.responseFormatter.formatResponse(ollamaTry.content, {
+              status: 'COMPLETED',
+              requestedModel,
+              actualModelUsed: ollamaTry.model,
+              provider: 'Ollama (Local LLM)',
+              fallbackUsed: Boolean(ollamaTry.substituted),
+              fallbackReason: ollamaTry.substituted ? `Requested ${requestedModel} mapped to local ${ollamaTry.model}` : null,
+              latencyMs: Date.now() - startTime
+            });
+          }
+          fallbackUsed = true;
+          fallbackReason = ollamaTry.reason;
+        } catch (ollamaErr) {
+          fallbackUsed = true;
+          fallbackReason = `Local Ollama offline or unreachable (${ollamaErr.message})`;
+        }
+      }
 
       let geminiSuccess = false;
 
@@ -290,6 +309,8 @@ Respond directly to the user's latest query:`;
       if (!geminiSuccess && groqApiKey) {
         const groqCandidateModels = [
           process.env.GROQ_MODEL || 'qwen/qwen3.8-27b',
+          'llama-3.3-70b-versatile',
+          'llama-3.1-8b-instant',
           'openai/gpt-oss-120b'
         ];
 
@@ -344,7 +365,71 @@ Respond directly to the user's latest query:`;
         }
       }
 
-      // 4. Fallback to built-in cybersecurity knowledge base (clean, friendly presentation)
+      // 4. Optional OpenRouter Free Cloud Backup (when OPENROUTER_API_KEY configured)
+      const openRouterKey = process.env.OPENROUTER_API_KEY;
+      if (openRouterKey) {
+        try {
+          const axios = require('axios');
+          const orRes = await axios.post(
+            'https://openrouter.ai/api/v1/chat/completions',
+            {
+              model: process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free',
+              messages: [
+                { role: 'system', content: systemPrompt },
+                ...(messages || []).map((m) => ({
+                  role: m.role === 'user' ? 'user' : 'assistant',
+                  content: m.content
+                }))
+              ],
+              max_tokens: 1800
+            },
+            {
+              headers: {
+                Authorization: `Bearer ${openRouterKey}`,
+                'Content-Type': 'application/json'
+              },
+              timeout: 10000
+            }
+          );
+          const orText = orRes.data?.choices?.[0]?.message?.content;
+          if (orText && orText.trim().length > 0) {
+            return this.responseFormatter.formatResponse(orText.trim(), {
+              status: 'COMPLETED',
+              requestedModel,
+              actualModelUsed: orRes.data?.model || 'llama-3.3-70b-instruct:free',
+              provider: 'OpenRouter Free Cloud',
+              fallbackUsed: true,
+              fallbackReason: fallbackReason || 'Routed to OpenRouter free backup model',
+              latencyMs: Date.now() - startTime
+            });
+          }
+        } catch (orErr) {
+          fallbackUsed = true;
+          fallbackReason = `OpenRouter backup error: ${orErr.message}`;
+        }
+      }
+
+      // 5. Auto Local Ollama Backup Plan (when local/self-hosted Ollama is alive on 11434)
+      if (!requestedModel.toLowerCase().includes('ollama') && !requestedModel.toLowerCase().includes('llama')) {
+        try {
+          const ollamaBackup = await this.queryLocalOllama('', messages, systemPrompt);
+          if (ollamaBackup.ok) {
+            return this.responseFormatter.formatResponse(ollamaBackup.content, {
+              status: 'COMPLETED',
+              requestedModel,
+              actualModelUsed: ollamaBackup.model,
+              provider: 'Ollama (Local Backup)',
+              fallbackUsed: true,
+              fallbackReason: fallbackReason || 'Cloud quotas unavailable — routed cleanly to local Ollama backup LLM',
+              latencyMs: Date.now() - startTime
+            });
+          }
+        } catch {
+          // Expected on cloud containers without local Ollama sidecar
+        }
+      }
+
+      // 6. Final Fallback to built-in cybersecurity knowledge base (clean, friendly presentation)
       let fallbackText = generateIntelligentFallback(latestMessage);
 
       const latencyMs = Date.now() - startTime;

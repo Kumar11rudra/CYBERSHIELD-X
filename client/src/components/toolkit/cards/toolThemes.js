@@ -343,6 +343,20 @@ export const CATEGORY_THEMES = {
     btnColor: '#475569',
     progress: 50,
   },
+  'External AI Security Scanners': {
+    accent: '#7c3aed',
+    badgeBg: 'rgba(124, 58, 237, 0.14)',
+    badgeBorder: 'rgba(124, 58, 237, 0.35)',
+    badgeText: '#7c3aed',
+    avatarGlow: 'rgba(124, 58, 237, 0.38)',
+    cardBorderHover: 'rgba(124, 58, 237, 0.55)',
+    pastelBg: '#f5f3ff',
+    pastelBorder: '#ddd6fe',
+    pastelPillBg: '#ede9fe',
+    pastelPillText: '#6d28d9',
+    btnColor: '#7c3aed',
+    progress: 90,
+  },
 };
 
 /**
@@ -396,6 +410,7 @@ export const CATEGORY_ARCHETYPE_MAP = {
   'Cloud Security': 'Bio-Scanner',
   'Vulnerability Assessment': 'Bio-Scanner',
   'AI / LLM Security': 'AI Sentinel',
+  'External AI Security Scanners': 'AI Sentinel',
   'Security Monitoring': 'AI Sentinel',
   'Threat Intelligence': 'AI Sentinel',
   'Digital Forensics': 'Forensics Investigator',

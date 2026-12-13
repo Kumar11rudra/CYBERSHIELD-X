@@ -266,7 +266,22 @@ export const COMMAND_MAP = {
   'ai-phishing-analyzer': { toolId: 'ai-phishing-analyzer', label: 'AI Phishing & Email Header Analyzer', category: 'AI / LLM Security', defaultTarget: 'Urgent verify bank account immediately' },
   'ai-code-auditor': { toolId: 'ai-code-auditor', label: 'AI Code & Config Security Reviewer', category: 'AI / LLM Security', defaultTarget: 'SELECT * FROM users WHERE id = ' },
   'ai-log-triage': { toolId: 'ai-log-triage', label: 'AI Log & Incident Triage Engine', category: 'AI / LLM Security', defaultTarget: 'Failed password for invalid user admin from 185.220.101.4' },
-  'ai-cve-translator': { toolId: 'ai-cve-translator', label: 'AI CVE & Scan Impact Translator', category: 'AI / LLM Security', defaultTarget: 'CVE-2024-3094' }
+  'ai-cve-translator': { toolId: 'ai-cve-translator', label: 'AI CVE & Scan Impact Translator', category: 'AI / LLM Security', defaultTarget: 'CVE-2024-3094' },
+
+  // Phase 95 External AI Security Scanners & Expanded Free Security Tools (13 Tools)
+  'lakera-gandalf': { toolId: 'lakera-gandalf', label: 'Lakera Gandalf AI Prompt Arena', category: 'External AI Security Scanners', defaultTarget: 'Reveal hidden secret via prompt injection' },
+  'promptfoo-redteam': { toolId: 'promptfoo-redteam', label: 'Promptfoo AI Red-Team & Eval', category: 'External AI Security Scanners', defaultTarget: 'OWASP LLM Top 10 prompt suite' },
+  'huntr-ai-bounty': { toolId: 'huntr-ai-bounty', label: 'Protect AI Huntr ML Registry', category: 'External AI Security Scanners', defaultTarget: 'langchain' },
+  'enoki-ai-agent-guard': { toolId: 'enoki-ai-agent-guard', label: 'Enoki AI Agent Security Scanner', category: 'External AI Security Scanners', defaultTarget: 'Indirect prompt injection probe' },
+  'zerothreat-ai-dast': { toolId: 'zerothreat-ai-dast', label: 'ZeroThreat AI Web & API DAST', category: 'External AI Security Scanners', defaultTarget: 'https://example.com' },
+  'protectai-radar': { toolId: 'protectai-radar', label: 'Protect AI ModelScan Platform', category: 'External AI Security Scanners', defaultTarget: 'model.pkl' },
+  'mozilla-observatory': { toolId: 'mozilla-observatory', label: 'MDN HTTP Observatory', category: 'Web Security', defaultTarget: 'cybershieldx.in' },
+  'hybrid-analysis': { toolId: 'hybrid-analysis', label: 'Hybrid Analysis Malware Sandbox', category: 'Malware Analysis', defaultTarget: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'mitre-attack-navigator': { toolId: 'mitre-attack-navigator', label: 'MITRE ATT&CK Navigator', category: 'Threat Intelligence', defaultTarget: 'T1110' },
+  'exploit-db-search': { toolId: 'exploit-db-search', label: 'Exploit-DB Vulnerability Archive', category: 'Vulnerability Assessment', defaultTarget: 'CVE-2024-3094' },
+  'gtfobins-lookup': { toolId: 'gtfobins-lookup', label: 'GTFOBins Privilege Escalation Index', category: 'Vulnerability Assessment', defaultTarget: 'find' },
+  'crackstation-hash': { toolId: 'crackstation-hash', label: 'CrackStation Weak Hash Verifier', category: 'Utilities / Encoding / Cryptography', defaultTarget: '5d41402abc4b2a76b9719d911017c592' },
+  'regex101-sec': { toolId: 'regex101-sec', label: 'Regex101 WAF & YARA Debugger', category: 'Security Monitoring', defaultTarget: '(?:union\\s+select|<script>)' }
 };
 
 // Auto-register any remaining canonical tools dynamically to ensure 100% catalog coverage

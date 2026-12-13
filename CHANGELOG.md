@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v63.9.0] - 2026-12-14
+### 148 Tools Across 25 Domains, External AI Security Scanners, Auto-Ollama Backup & ChatGPT-UX CyberBot
+- **25th Category & 13 Verified Free Security Tools (`toolConfig.js`, `externalAlternatives.js`, `toolkitController.js`, `UtilityToolView.jsx`)**: Added `External AI Security Scanners` (`lakera-gandalf`, `promptfoo-redteam`, `huntr-ai-bounty`, `enoki-ai-agent-guard`, `zerothreat-ai-dast`, `protectai-radar`) plus 7 free security tools (`mozilla-observatory`, `hybrid-analysis`, `mitre-attack-navigator`, `exploit-db-search`, `gtfobins-lookup`, `crackstation-hash`, `regex101-sec` with ReDoS-safe interactive `RegexDebuggerView`). Ecosystem totals: **148 Tools across 25 Domains** (`97 Free & Working` [`81` Free Web + `16` Native Free], `46 Tool Repositories`, `5 Pro & Account`).
+- **Multi-Cloud + Auto-Ollama Local LLM Backup (`AIOrchestrator.js`)**: Upgraded AI resilience with multi-model Groq Cloud fallback (`llama-3.3-70b-versatile`, `qwen-qwq-32b`, `llama-3.1-8b-instant`), optional OpenRouter free model tier, dynamic `queryLocalOllama()` discovery (`OLLAMA_BASE_URL` / `127.0.0.1:11434/api/tags`), and 148-tool knowledge base parity.
+- **ChatGPT-Style CyberBot UX & Clickable Tool Launches (`SecurityCopilot.jsx`, `HomePage.jsx`, `DashboardPage.jsx`)**: Scrolls automatically to the **start** (`block: 'start'`) of every new assistant message, shows a floating Scroll-to-Bottom (`↓`) jump arrow when scrolled away from bottom, and renders recommended tool mentions as interactive `[data-cyberbot-tool]` buttons that close the drawer and open `/?tool=<id>` directly on Home (with unauthenticated `/login?returnTo=...` gating preserved).
+
 ## [v63.8.2] - 2026-12-14
 ### Live Free-Tier LLM Pipeline Across Prompt Guard, Prompt Fuzzer, LLM Redteam & Playbook Runner
 - **AI Security Suite Full Upgrade (`aiRedteamPlaybookService.js`, `aiPrivacyIncidentToolService.js`)**: Extracted shared `runFreeAiCompletion` helper backed by `AIOrchestrator` (`Gemini 2.5 Flash` + `Groq Qwen 27B` free tier) and upgraded `auditPromptGuard`, `fuzzPromptBoundaries`, `runLlmRedteam`, and `orchestratePlaybook` from static outputs to input-driven boundary/adversarial/playbook evaluations with live AI analysis + deterministic heuristic fallback.

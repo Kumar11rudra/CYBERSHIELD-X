@@ -1,7 +1,7 @@
 # CyberShield X — Project Handoff
 
 ## Current Release
-`v63.8.2`
+`v63.9.0`
 
 ## Current Git Commit
 `1ce682ea7bd287984682d32bda0625af9dcc4beb` (`HEAD == origin/main`)
@@ -24,12 +24,12 @@ CyberShield X is an enterprise-grade cybersecurity threat detection, threat inte
 - **Network & Host Security**: Defense-in-depth SSRF protection engine with DNS resolution checks, strict binary allowlisting, process spawning with `shell: false`, and 10-second kill timers.
 
 ## Major Capabilities
-- **100+ Security Tools**: Operations coverage across 24 cybersecurity domains (Recon, DNS, Web, Vulnerability, Threat Intel, OSINT, Cloud, Identity, Mobile, Containers, DevSecOps, Forensics, Wireless, etc.).
-- **24 Operational Categories**: Managed via `toolConfig.js`.
-- **External Alternatives & Status Filtering**: 1-to-1 curated mappings in `externalAlternatives.js` with `Available` (55+) / `Coming Soon` filtering, `External Website ↗` modal routing (`ExternalAlternativesModal.jsx`), and zero credential forwarding.
+- **148 Security Tools across 25 Domains**: Full SOC & DevSecOps coverage including **External AI Security Scanners** (`Lakera Gandalf`, `Promptfoo`, `Huntr`, `Enoki AI`, `ZeroThreat AI`, `Protect AI`) plus `Mozilla HTTP Observatory`, `Hybrid Analysis`, `MITRE ATT&CK Navigator`, `Exploit-DB`, `GTFOBins`, `CrackStation`, and ReDoS-safe `Regex101 Security`.
+- **25 Operational Categories**: Managed via `toolConfig.js`.
+- **3-Tab Free-First Ecosystem**: 1-to-1 curated mappings in `externalAlternatives.js` (`97 Free & Working` [`81` Free Web Portals + `16` Native Free], `46 Tool Repositories`, `5 Pro & Account`), visible connected source links on every card, `External Website ↗` modal routing (`ExternalAlternativesModal.jsx`), and zero credential forwarding.
 - **Real-Data Threat Streaming**: Official CISA KEV catalog streaming live CVE exploits to the top alert ticker via an Express proxy with 15-minute caching.
 - **Centralized Native Terminal Workstation**: Dedicated `/terminal` console executing allowlisted host CLI utilities (`nmap`, `dig`, `whois`, `curl`, `openssl`, `ping`, `traceroute`, `host`, `nslookup`) with ANSI output formatting.
-- **AI Security Copilot**: Context-aware security intelligence powered by Google Gemini 2.5 Flash, equipped with adversarial prompt injection defenses and read-only advisory suggestions.
+- **Multi-Cloud + Auto-Ollama AI Security Copilot**: Powered by Gemini 2.5 Flash -> multi-model Groq -> optional OpenRouter -> local Ollama (`/api/tags` discovery), equipped with adversarial prompt injection defenses, ChatGPT-style start-of-answer scrolling + floating `↓` button, and clickable tool buttons launching `/?tool=<id>`.
 - **Phase 80 Cloud Telemetry Ingestion**: Multi-cloud activity ingestion normalizing AWS CloudTrail, GCP Cloud Audit, and Azure Activity Logs into a unified event graph.
 - **Phase 81 External Workflow & SOAR Collaboration**: Bidirectional ticketing and approval webhooks with Jira, ServiceNow, PagerDuty, Slack, and Microsoft Teams. Features constant-time HMAC validation and replay protection.
 

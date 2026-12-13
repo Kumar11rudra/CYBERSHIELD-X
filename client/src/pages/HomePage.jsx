@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { getToolConfig } from '../components/toolkit/toolConfig';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
@@ -171,9 +172,30 @@ export default function HomePage() {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [typedText, setTypedText] = useState('');
   const [selectedAlternativeTool, setSelectedAlternativeTool] = useState(null);
   const fullText = t('home.hero.subtitle') || 'Enterprise Cyber Threat Intelligence & SOC Workstation';
+
+  // Open direct tool link from CyberBot or share URL (/?tool=<toolId>)
+  useEffect(() => {
+    const requestedToolId = searchParams.get('tool');
+    if (!requestedToolId) return;
+    const found = getToolConfig(requestedToolId);
+    if (!found) return;
+
+    if (!user) {
+      navigate(`/login?returnTo=${encodeURIComponent(`/?tool=${found.id}`)}`);
+      return;
+    }
+
+    setSelectedAlternativeTool(found);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('tool');
+      return next;
+    }, { replace: true });
+  }, [searchParams, setSearchParams, user, navigate]);
 
   // Typewriter effect
   useEffect(() => {
@@ -1365,7 +1387,7 @@ export default function HomePage() {
                 border: '1px solid rgba(0, 212, 255, 0.25)',
               }}
             >
-              v63.8.2
+              v63.9.0
             </span>
           </div>
 

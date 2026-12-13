@@ -55,6 +55,7 @@ const CATEGORY_ICON_COMPONENTS = {
   [CATEGORIES.EMAIL]: Mail,
   [CATEGORIES.SOCIAL_PHISHING]: Fish,
   [CATEGORIES.AI]: Bot,
+  [CATEGORIES.AI_CYBER_TOOLS]: Flame,
   [CATEGORIES.PRIVACY]: EyeOff,
   [CATEGORIES.INCIDENT]: Siren,
   [CATEGORIES.MONITORING]: Activity,
@@ -82,6 +83,7 @@ const CATEGORY_DESCS = {
   [CATEGORIES.EMAIL]: 'Audit SPF, DKIM, and DMARC configurations to check for spoofing vectors.',
   [CATEGORIES.SOCIAL_PHISHING]: 'Identify suspect domain markers, brand hijacking parameters, and credential harvest templates.',
   [CATEGORIES.AI]: 'Audit model prompts, detect prompt injections, and verify output guardrails.',
+  [CATEGORIES.AI_CYBER_TOOLS]: 'Launch dedicated AI-operated security websites, LLM red-team arenas, and AI web/ML vulnerability scanners.',
   [CATEGORIES.PRIVACY]: 'Verify encryption settings, audit cookies, and identify metadata leakage.',
   [CATEGORIES.INCIDENT]: 'Coordinate playbooks, trace attack paths, and assemble remediation check-lists.',
   [CATEGORIES.MONITORING]: 'Audit system logs, detect suspicious traffic patterns, and trace anomalous processes.',
@@ -97,6 +99,7 @@ const HIGH_DEMAND_CATEGORIES = new Set([
   CATEGORIES.FORENSICS,
   CATEGORIES.DEVSECOPS,
   CATEGORIES.AI,
+  CATEGORIES.AI_CYBER_TOOLS,
   CATEGORIES.WEB,
 ]);
 

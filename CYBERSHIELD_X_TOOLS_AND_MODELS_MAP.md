@@ -1,8 +1,8 @@
 # CyberShield X — Complete Tools & Models Reference Map
 
-> **Single Source of Truth Reference**: Reference catalog of CyberShield X's **100+ Security Tools** across 24 domains and **82 MongoDB Models**.
-> **Architecture Baseline**: `v63.8.2` (100+ Tool Catalog, Device-Aware FIDO2 Biometrics, Zero-Trust Workstation Auth & CyberBot UX)
-> **Inspection Timestamp**: 2026-12-03
+> **Single Source of Truth Reference**: Reference catalog of CyberShield X's **148 Verified Security Tools** across 25 domains and **82 MongoDB Models**.
+> **Architecture Baseline**: `v63.9.0` (148-Tool 25-Domain Ecosystem, External AI Scanners, Auto-Ollama Local LLM Backup, Device-Aware FIDO2 Biometrics & ChatGPT-UX CyberBot)
+> **Inspection Timestamp**: 2026-12-14
 > **Verification Status**: Synchronized with Codebase
 
 ---
@@ -11,10 +11,10 @@
 
 | Component Category | Total Count | Active / Implemented | Files Implementing |
 |:---|:---:|:---:|:---|
-| **Security Tools Catalog** | **100+** | 55+ Live Web Scanners + Native CLI / Repository Tools | 19 backend services, 1 central controller, 10 UI components |
+| **Security Tools Catalog** | **148** | **97 Free & Working** (`81` Free Web + `16` Native Free), **46 Repositories**, **5 Pro & Account** | 19 backend services, 1 central controller, 10 UI components |
 | **MongoDB Database Models** | **82** | 80 active in code | `server/models/*.js` across server modules |
-| **Tool Categories** | **24** | 24 | Full spectrum SOC & Cyber Defense operations |
-| **Chatbot Interactive Tools** | **2+** | Active | `server/services/chatbot_core/ToolRegistry.js` |
+| **Tool Categories** | **25** | 25 (incl. `External AI Security Scanners`) | Full spectrum SOC, AI & Cyber Defense operations |
+| **Chatbot Interactive Tools** | **2+** | Active (`148`-tool deep-link clickable pills) | `server/services/chatbot_core/ToolRegistry.js` |
 
 ---
 

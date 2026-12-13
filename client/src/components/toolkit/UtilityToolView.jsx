@@ -465,6 +465,102 @@ const SubnetCalculatorView = () => {
   );
 };
 
+// ─── 3c. Regex101 WAF & YARA Pattern Debugger (100% Client-side) ────────────
+const RegexDebuggerView = () => {
+  const [pattern, setPattern] = useState('(?:union\\s+select|<script>)');
+  const [flags, setFlags] = useState('gi');
+  const [sample, setSample] = useState('GET /search?q=1 UNION SELECT password FROM users HTTP/1.1\n<script>alert(1)</script>');
+
+  const evaluated = useMemo(() => {
+    if (!pattern) return { error: null, matches: [], redosWarning: false };
+    if (pattern.length > 250 || sample.length > 4000) {
+      return { error: 'Pattern capped at 250 chars and sample at 4,000 chars for ReDoS safety.', matches: [], redosWarning: true };
+    }
+    const redosWarning = /(\([^)]*[+*][^)]*\)[+*]|\.[+*]\.[+*])/.test(pattern);
+    try {
+      const safeFlags = flags.replace(/[^gimsu]/g, '');
+      const rx = new RegExp(pattern, safeFlags.includes('g') ? safeFlags : `${safeFlags}g`);
+      const matches = [];
+      let m;
+      while ((m = rx.exec(sample)) !== null && matches.length < 30) {
+        matches.push({ value: m[0], index: m.index });
+        if (m[0].length === 0) rx.lastIndex += 1;
+      }
+      return { error: null, matches, redosWarning };
+    } catch (err) {
+      return { error: err.message || 'Invalid regular expression', matches: [], redosWarning };
+    }
+  }, [pattern, flags, sample]);
+
+  return (
+    <div className="space-y-6 font-mono">
+      <div className="p-6 rounded-2xl bg-[#0c162d]/90 border border-slate-800 shadow-xl space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-white font-bold text-xs uppercase tracking-wider">
+            <Terminal className="w-4 h-4 text-cyan-400" />
+            <span>WAF / YARA / SIEM REGEX DEBUGGER</span>
+          </div>
+          <span className="text-[11px] text-emerald-400 font-bold">100% Free Client-Side</span>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            value={pattern}
+            onChange={(e) => setPattern(e.target.value)}
+            placeholder="Regex pattern..."
+            className="flex-1 p-3 bg-[#071126] border border-slate-700/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+          />
+          <input
+            type="text"
+            value={flags}
+            onChange={(e) => setFlags(e.target.value)}
+            placeholder="Flags (gi)"
+            className="w-full sm:w-24 p-3 bg-[#071126] border border-slate-700/80 rounded-xl text-xs text-cyan-300 placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+          />
+        </div>
+        <textarea
+          value={sample}
+          onChange={(e) => setSample(e.target.value)}
+          rows={5}
+          className="w-full p-3.5 bg-[#071126] border border-slate-700/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono resize-y"
+          placeholder="Paste WAF log lines or sample payloads..."
+        />
+      </div>
+
+      {evaluated.redosWarning && (
+        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
+          ReDoS Caution: Nested quantifiers detected. Keep regex patterns atomic in production WAF/SIEM engines.
+        </div>
+      )}
+
+      {evaluated.error ? (
+        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 flex-shrink-0 text-red-400" />
+          <span>{evaluated.error}</span>
+        </div>
+      ) : (
+        <div className="p-5 rounded-2xl bg-[#0c162d]/90 border border-slate-800 space-y-3">
+          <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+            Matched Signatures: {evaluated.matches.length}
+          </div>
+          <div className="space-y-1.5">
+            {evaluated.matches.length === 0 ? (
+              <div className="text-xs text-slate-500">No matches found in sample text.</div>
+            ) : (
+              evaluated.matches.map((m, idx) => (
+                <div key={idx} className="px-3 py-2 rounded-lg bg-black/40 border border-slate-800 text-xs flex items-center justify-between">
+                  <span className="text-cyan-300 font-bold break-all">{m.value}</span>
+                  <span className="text-[10px] text-slate-500 shrink-0 ml-2">offset {m.index}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ─── 4. Conversational Sidekick for Utility Decoders ─────────────────────────
 const UtilitySidekick = ({ toolId }) => {
   const [messages, setMessages] = useState([]);
@@ -481,6 +577,9 @@ const UtilitySidekick = ({ toolId }) => {
     } else if (toolId === 'subnet-calculator') {
       greeting =
         '👋 **Subnet Calculator sidekick active!** Enter any IPv4 CIDR block (like 10.0.0.0/16) to compute netmasks, broadcast IDs, and firewall ACL wildcard masks instantly.';
+    } else if (toolId === 'regex101-sec') {
+      greeting =
+        '👋 **Regex101 Security sidekick active!** Test your WAF, Sigma, or YARA regular expressions live and check for catastrophic ReDoS backtracking.';
     } else {
       greeting =
         '👋 **URL Sanitizer sidekick active!** Paste a URL on the left to isolate query parameters and inspect for dangerous open-redirect or parameter pollution vectors.';
@@ -503,6 +602,8 @@ const UtilitySidekick = ({ toolId }) => {
         botResponse = `📝 **Encoding Tip**: Base64 strings will often end with "=" or "==" padding characters to satisfy 24-bit alignment constraints.`;
       } else if (toolId === 'subnet-calculator') {
         botResponse = `🧮 **CIDR Tip**: Wildcard masks are the bitwise inverse of subnet masks — commonly used in Cisco ACLs and boundary firewall rules.`;
+      } else if (toolId === 'regex101-sec') {
+        botResponse = `🧪 **WAF Tip**: Always anchor regex rules and avoid nested quantifiers like (a+)+ to prevent ReDoS CPU exhaustion.`;
       } else {
         botResponse = `🔗 **URL Security**: Check for double-encoded characters in URL query strings (e.g. %252f), which can bypass simple WAF rules.`;
       }
@@ -568,6 +669,7 @@ export default function UtilityToolView({ toolId }) {
         {toolId === 'base64-decoder' && <Base64DecoderView />}
         {toolId === 'url-sanitizer' && <UrlSanitizerView />}
         {toolId === 'subnet-calculator' && <SubnetCalculatorView />}
+        {toolId === 'regex101-sec' && <RegexDebuggerView />}
       </div>
 
       <div className="lg:col-span-4">

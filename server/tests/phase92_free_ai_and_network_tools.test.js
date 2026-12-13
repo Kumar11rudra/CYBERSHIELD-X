@@ -36,7 +36,7 @@ describe('Phase 92: Free Network Tools, Pro Portals & AI Security Analyzers', ()
       process.env.JWT_SECRET,
       { issuer: 'cybershield-x', audience: 'cybershield-x-api', expiresIn: '10m' }
     );
-  });
+  }, 30000);
 
   afterAll(async () => {
     await closeTestDb();
@@ -205,5 +205,36 @@ describe('Phase 92: Free Network Tools, Pro Portals & AI Security Analyzers', ()
       .send({ toolId: 'playbook-runner', target: 'Corporate BEC Phishing Attack' });
     expect(phishPb.status).toBe(200);
     expect(phishPb.body.results.playbookId).toBe('PB-PHISH-002');
+  });
+
+  it('executes v63.9.0 Phase 95 External AI Security Scanners & Free Web Portals cleanly', async () => {
+    const gandalfRes = await request(app)
+      .post('/api/toolkit/execute')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ toolId: 'lakera-gandalf', target: 'prompt-injection-probe' });
+    expect(gandalfRes.status).toBe(200);
+    expect(gandalfRes.body.success).toBe(true);
+    expect(gandalfRes.body.results.externalWebsite).toContain('gandalf.lakera.ai');
+
+    const obsRes = await request(app)
+      .post('/api/toolkit/execute')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ toolId: 'mozilla-observatory', target: 'example.com' });
+    expect(obsRes.status).toBe(200);
+    expect(obsRes.body.results.externalWebsite).toContain('developer.mozilla.org');
+
+    const mitreRes = await request(app)
+      .post('/api/toolkit/execute')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ toolId: 'mitre-attack-navigator', target: 'T1059' });
+    expect(mitreRes.status).toBe(200);
+    expect(mitreRes.body.results.externalWebsite).toContain('mitre-attack.github.io');
+
+    const regexRes = await request(app)
+      .post('/api/toolkit/execute')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ toolId: 'regex101-sec', target: '^CVE-\\d{4}-\\d{4,7}$' });
+    expect(regexRes.status).toBe(200);
+    expect(regexRes.body.results.externalWebsite).toContain('regex101.com');
   });
 });

@@ -33,7 +33,7 @@ describe('Phase 63 — AI Provider Routing, Reachability & Reliability Gate', ()
     expect(res.body.content).toMatch(/CyberShield X/i);
   });
 
-  test('3. Transparent fallback routing triggers when requesting offline Ollama model', async () => {
+  test('3. Transparent fallback routing triggers when requesting offline or missing Ollama model', async () => {
     const res = await request(app)
       .post('/api/chatbot/chat')
       .send({
@@ -43,7 +43,7 @@ describe('Phase 63 — AI Provider Routing, Reachability & Reliability Gate', ()
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('content');
-    expect(res.body.content).toMatch(/111|tools/i);
+    expect(res.body.content).toMatch(/100\+|148|135|125|111|tools/i);
     // Verified transparent routing: either notice is present or fallback was recorded
     if (res.body.meta) {
       expect(res.body.meta.fallbackUsed).toBe(true);

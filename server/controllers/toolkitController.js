@@ -72,7 +72,10 @@ const ACTIVE_TOOLS = new Set([
   'image-exif-metadata', 'steganography-detector', 'perceptual-image-hash',
   'pcap-threat-analyzer', 'cloudshark-viewer', 'cisa-kev-catalog', 'epss-risk-calculator',
   'secrets-gitguardian', 'trufflehog-secrets', 'certificate-transparency-crt',
-  'malwarebazaar-lookup', 'urlscan-sandbox', 'osv-dependency-audit', 'alienvault-otx-workspace'
+  'malwarebazaar-lookup', 'urlscan-sandbox', 'osv-dependency-audit', 'alienvault-otx-workspace',
+  'lakera-gandalf', 'promptfoo-redteam', 'huntr-ai-bounty', 'enoki-ai-agent-guard',
+  'zerothreat-ai-dast', 'protectai-radar', 'mozilla-observatory', 'hybrid-analysis',
+  'mitre-attack-navigator', 'exploit-db-search', 'gtfobins-lookup', 'crackstation-hash', 'regex101-sec'
 ]);
 
 const parseDnsFromResponse = (resData) => {
@@ -329,6 +332,35 @@ const executeTool = async (req, res) => {
     if (toolId === 'malwarebazaar-lookup') {
       const sampleRes = await threatIntelOsintService.searchVirusShare(target);
       return res.json({ success: true, results: { ...sampleRes, portal: 'https://bazaar.abuse.ch/' } });
+    }
+    const phase95ExternalPortalMap = {
+      'lakera-gandalf': { name: 'Lakera Gandalf AI Prompt Arena', url: 'https://gandalf.lakera.ai/' },
+      'promptfoo-redteam': { name: 'Promptfoo AI Red-Team & Eval', url: 'https://www.promptfoo.dev/' },
+      'huntr-ai-bounty': { name: 'Protect AI Huntr ML Vulnerability Registry', url: 'https://huntr.com/' },
+      'enoki-ai-agent-guard': { name: 'Enoki AI Agent Security Scanner', url: 'https://enokilabs.ai/' },
+      'zerothreat-ai-dast': { name: 'ZeroThreat AI Web & API DAST', url: 'https://zerothreat.ai/' },
+      'protectai-radar': { name: 'Protect AI ModelScan Platform', url: 'https://protectai.com/' },
+      'mozilla-observatory': { name: 'MDN HTTP Observatory', url: 'https://developer.mozilla.org/en-US/observatory' },
+      'hybrid-analysis': { name: 'Hybrid Analysis Malware Sandbox', url: 'https://www.hybrid-analysis.com/' },
+      'mitre-attack-navigator': { name: 'MITRE ATT&CK Navigator', url: 'https://mitre-attack.github.io/attack-navigator/' },
+      'exploit-db-search': { name: 'OffSec Exploit-DB Archive', url: 'https://www.exploit-db.com/' },
+      'gtfobins-lookup': { name: 'GTFOBins Unix Binary Index', url: 'https://gtfobins.github.io/' },
+      'crackstation-hash': { name: 'CrackStation Hash Verifier', url: 'https://crackstation.net/' },
+      'regex101-sec': { name: 'Regex101 WAF & YARA Debugger', url: 'https://regex101.com/' },
+    };
+    if (phase95ExternalPortalMap[toolId]) {
+      const portalInfo = phase95ExternalPortalMap[toolId];
+      const safeTarget = String(target).trim();
+      return res.json({
+        success: true,
+        results: {
+          toolId,
+          serviceName: portalInfo.name,
+          targetSubmitted: safeTarget,
+          externalWebsite: portalInfo.url,
+          summary: `${portalInfo.name} ready for "${safeTarget.slice(0, 80)}". Launch ${portalInfo.url} directly to run interactive analysis (100% Free).`,
+        }
+      });
     }
     if (toolId === 'thehive') {
       const thehiveResults = await aiPrivacyIncidentToolService.formatTheHiveCase(target);

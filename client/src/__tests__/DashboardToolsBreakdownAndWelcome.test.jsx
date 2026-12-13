@@ -78,18 +78,18 @@ describe('Dashboard Tools Breakdown & Welcome Modal Reliability', () => {
 
     const infoBar = container.textContent;
     expect(infoBar).toContain('100+ tools available');
-    expect(infoBar).toContain('84 Free & Working');
+    expect(infoBar).toContain('97 Free & Working');
     expect(infoBar).toContain('46 Tool Repositories');
     expect(infoBar).toContain('5 Pro & Account');
     expect(infoBar.toUpperCase()).not.toContain('COMING SOON');
 
-    // Click Free & Working filter tab -> filters down to 84 free tools only
+    // Click Free & Working filter tab -> filters down to 97 free tools only
     const freeBtn = container.querySelector('[data-testid="status-filter-free"]');
     expect(freeBtn).not.toBeNull();
     act(() => {
       freeBtn.click();
     });
-    expect(container.textContent).toContain('84 tools available');
+    expect(container.textContent).toContain('97 tools available');
     expect(container.textContent).toContain('0 Tool Repositories');
 
     // Click Tool Repository filter tab -> filters down to 46 open-source CLI/repo tools only

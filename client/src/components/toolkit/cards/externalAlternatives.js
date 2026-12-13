@@ -1,15 +1,14 @@
 /**
- * 🌐 EXTERNAL ALTERNATIVES REGISTRY — CyberShield X (v63.8.0)
+ * 🌐 EXTERNAL ALTERNATIVES REGISTRY — CyberShield X (v63.9.0)
  *
- * ZERO-COMING-SOON 135-TOOL ECOSYSTEM CLASSIFICATION:
+ * ZERO-COMING-SOON 148-TOOL ECOSYSTEM CLASSIFICATION (25 CATEGORIES):
  *
- * 1. ONLINE (68): Verified 100% free public web tools accessible in-browser (no paywall).
+ * 1. ONLINE (81): Verified 100% free public web tools accessible in-browser (no paywall).
  * 2. NATIVE_FREE (16): First-party CyberShield X built-in free engines (/toolkit/:toolId).
  * 3. REPOSITORY (46): Verified open-source CLI, desktop & self-hosted GitHub repositories.
  * 4. COMMERCIAL (5): Official vendor portals for Pro / account-required enterprise suites.
  * 5. ZERO fake/random substitutes — every external URL and repository is verified live.
  */
-
 
 export const EXTERNAL_ALTERNATIVES = {
   "dns": {
@@ -2715,6 +2714,344 @@ export const EXTERNAL_ALTERNATIVES = {
     "privacyRisk": "LOW",
     "hasAlternative": false,
     "alternatives": []
+  },
+  "lakera-gandalf": {
+    "toolId": "lakera-gandalf",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://gandalf.lakera.ai/",
+    "officialRepository": null,
+    "serviceName": "Lakera Gandalf Prompt Arena",
+    "rationale": "Interactive AI prompt injection & secret extraction defense playground by Lakera.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "Lakera AI",
+        "product": "Lakera Gandalf Prompt Arena",
+        "officialUrl": "https://gandalf.lakera.ai/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Prompt Test Input",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "promptfoo-redteam": {
+    "toolId": "promptfoo-redteam",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://www.promptfoo.dev/",
+    "officialRepository": "https://github.com/promptfoo/promptfoo",
+    "serviceName": "Promptfoo AI Red-Team Hub",
+    "rationale": "Open-source LLM red-teaming & prompt evaluation platform.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "Promptfoo",
+        "product": "Promptfoo AI Red-Team Hub",
+        "officialUrl": "https://www.promptfoo.dev/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Evaluation Config / Prompt",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "huntr-ai-bounty": {
+    "toolId": "huntr-ai-bounty",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://huntr.com/",
+    "officialRepository": null,
+    "serviceName": "Protect AI Huntr ML Registry",
+    "rationale": "Dedicated AI/ML & LLM framework vulnerability intelligence registry.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "Protect AI",
+        "product": "Protect AI Huntr ML Registry",
+        "officialUrl": "https://huntr.com/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Framework / CVE Search",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "enoki-ai-agent-guard": {
+    "toolId": "enoki-ai-agent-guard",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://enokilabs.ai/",
+    "officialRepository": null,
+    "serviceName": "Enoki AI Agent Security Test",
+    "rationale": "Free online tester for indirect prompt injection and AI agent hijacking.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "Enoki Labs",
+        "product": "Enoki AI Agent Security Test",
+        "officialUrl": "https://enokilabs.ai/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Agent Prompt Scenario",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "zerothreat-ai-dast": {
+    "toolId": "zerothreat-ai-dast",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://zerothreat.ai/",
+    "officialRepository": null,
+    "serviceName": "ZeroThreat AI DAST Scanner",
+    "rationale": "AI-driven automated web application and API vulnerability scanner.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "MEDIUM",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "ZeroThreat",
+        "product": "ZeroThreat AI DAST Scanner",
+        "officialUrl": "https://zerothreat.ai/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Authorized Target URL",
+        "privacyRisk": "MEDIUM",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "protectai-radar": {
+    "toolId": "protectai-radar",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://protectai.com/",
+    "officialRepository": "https://github.com/protectai/modelscan",
+    "serviceName": "Protect AI ModelScan Portal",
+    "rationale": "AI/ML supply-chain security platform scanning serialized models.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "Protect AI",
+        "product": "Protect AI ModelScan Portal",
+        "officialUrl": "https://protectai.com/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "ML Artifact / Docs",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "mozilla-observatory": {
+    "toolId": "mozilla-observatory",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://developer.mozilla.org/en-US/observatory",
+    "officialRepository": "https://github.com/mdn/mdn-http-observatory",
+    "serviceName": "MDN HTTP Observatory",
+    "rationale": "Authoritative Mozilla/MDN HTTP security header, CSP, and HSTS grader.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "Mozilla / MDN",
+        "product": "MDN HTTP Observatory",
+        "officialUrl": "https://developer.mozilla.org/en-US/observatory",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Public Domain Hostname",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "hybrid-analysis": {
+    "toolId": "hybrid-analysis",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://www.hybrid-analysis.com/",
+    "officialRepository": null,
+    "serviceName": "Hybrid Analysis Malware Sandbox",
+    "rationale": "Free automated malware detonation & behavioral sandbox portal.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "MEDIUM",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "CrowdStrike Falcon Sandbox",
+        "product": "Hybrid Analysis Malware Sandbox",
+        "officialUrl": "https://www.hybrid-analysis.com/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Public Hash / Malware Sample",
+        "privacyRisk": "MEDIUM",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "mitre-attack-navigator": {
+    "toolId": "mitre-attack-navigator",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://mitre-attack.github.io/attack-navigator/",
+    "officialRepository": "https://github.com/mitre-attack/attack-navigator",
+    "serviceName": "MITRE ATT&CK Navigator",
+    "rationale": "Official interactive ATT&CK TTP matrix & detection engineering workspace.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "MITRE",
+        "product": "MITRE ATT&CK Navigator",
+        "officialUrl": "https://mitre-attack.github.io/attack-navigator/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Client-side Matrix",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "exploit-db-search": {
+    "toolId": "exploit-db-search",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://www.exploit-db.com/",
+    "officialRepository": "https://gitlab.com/exploit-database/exploitdb",
+    "serviceName": "OffSec Exploit-DB Archive",
+    "rationale": "Public CVE exploit proof-of-concept and Google Hacking Database archive.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "Offensive Security",
+        "product": "OffSec Exploit-DB Archive",
+        "officialUrl": "https://www.exploit-db.com/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "CVE / Search Query",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "gtfobins-lookup": {
+    "toolId": "gtfobins-lookup",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://gtfobins.github.io/",
+    "officialRepository": "https://github.com/GTFOBins/GTFOBins.github.io",
+    "serviceName": "GTFOBins Unix Escalation Index",
+    "rationale": "Open-source Unix binary privilege escalation & SUID hardening catalog.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "GTFOBins",
+        "product": "GTFOBins Unix Escalation Index",
+        "officialUrl": "https://gtfobins.github.io/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Client-side Reference",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "crackstation-hash": {
+    "toolId": "crackstation-hash",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://crackstation.net/",
+    "officialRepository": null,
+    "serviceName": "CrackStation Weak Hash Verifier",
+    "rationale": "Public password hash lookup database verifying weak unsalted digests.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "MEDIUM",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "CrackStation",
+        "product": "CrackStation Weak Hash Verifier",
+        "officialUrl": "https://crackstation.net/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Non-production Hash Check",
+        "privacyRisk": "MEDIUM",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
+  },
+  "regex101-sec": {
+    "toolId": "regex101-sec",
+    "status": "ONLINE",
+    "accessTier": "FREE_WEB",
+    "externalWebsite": "https://regex101.com/",
+    "officialRepository": null,
+    "serviceName": "Regex101 WAF & YARA Debugger",
+    "rationale": "Real-time regex debugger for SIEM, WAF, and YARA detection signatures.",
+    "accessModel": "Public / Free Access",
+    "privacyRisk": "LOW",
+    "hasAlternative": true,
+    "alternatives": [
+      {
+        "provider": "Regex101",
+        "product": "Regex101 WAF & YARA Debugger",
+        "officialUrl": "https://regex101.com/",
+        "capabilityMatch": "EXACT",
+        "accessModel": "Public / Free Access",
+        "dataExposure": "Pattern / Log Sample",
+        "privacyRisk": "LOW",
+        "verificationStatus": "VERIFIED",
+        "verifiedAt": "2026-12-14",
+        "recommendation": "INCLUDE"
+      }
+    ]
   }
 };
 

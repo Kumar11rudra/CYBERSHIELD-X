@@ -169,4 +169,70 @@ describe('SecurityCopilot — CyberBot Avatar, Outside-Click Hide & Chat Persist
     });
     expect(container.textContent).not.toContain('Test reply from CyberBot');
   });
+
+  test('5. Scrolls to start of new AI reply, exposes Scroll-to-Bottom arrow, and opens recommended tools on Home', async () => {
+    window.HTMLElement.prototype.scrollIntoView.mockClear();
+    api.post.mockResolvedValueOnce({
+      data: {
+        content: 'Start of reply: Use **Subfinder** for subdomain discovery and **Lakera Gandalf** for LLM red-teaming.',
+        model: 'Google Gemini 2.5 Flash',
+        provider: 'Google AI Studio',
+      },
+    });
+
+    await act(async () => {
+      root.render(<SecurityCopilot />);
+    });
+
+    const trigger = container.querySelector('button[aria-label="Open Security Copilot"]');
+    await act(async () => {
+      trigger.click();
+    });
+
+    const input = container.querySelector('input[type="text"]');
+    const form = input.closest('form');
+    await act(async () => {
+      const setVal = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setVal.call(input, 'Recommend a subdomain recon tool');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    });
+
+    // Should scroll to the START of the new assistant reply
+    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({
+      behavior: 'smooth',
+      block: 'start',
+    });
+
+    // Simulate user reading near top so floating Scroll-to-Bottom (↓) button renders
+    const messagesBox = container.querySelector('[data-testid="cyberbot-messages-container"]');
+    Object.defineProperty(messagesBox, 'scrollHeight', { value: 650, configurable: true });
+    Object.defineProperty(messagesBox, 'clientHeight', { value: 240, configurable: true });
+    Object.defineProperty(messagesBox, 'scrollTop', { value: 20, configurable: true });
+
+    await act(async () => {
+      messagesBox.dispatchEvent(new Event('scroll', { bubbles: true }));
+    });
+
+    const scrollBtn = container.querySelector('[data-testid="cyberbot-scroll-bottom-btn"]');
+    expect(scrollBtn).not.toBeNull();
+    await act(async () => {
+      scrollBtn.click();
+    });
+    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({
+      behavior: 'smooth',
+      block: 'end',
+    });
+
+    // Recommended tool button (**Subfinder**) should close popup and navigate to /?tool=subfinder
+    const subfinderBtn = container.querySelector('[data-cyberbot-tool="subfinder"]');
+    expect(subfinderBtn).not.toBeNull();
+    await act(async () => {
+      subfinderBtn.click();
+    });
+    expect(container.querySelector('[data-testid="cyberbot-popup"]')).toBeNull();
+    expect(window.location.search).toBe('?tool=subfinder');
+    window.history.replaceState({}, '', '/');
+  });
 });

@@ -131,9 +131,9 @@ describe('Centralized Tool Card Flow — Step 4B External-Only Integration', () 
     expect(container.textContent).toContain('MXToolbox');
   });
 
-  test('4. all 135 tools remain renderable across catalog without errors', () => {
+  test('4. all 148 tools remain renderable across catalog without errors', () => {
     const allTools = getAllTools();
-    expect(allTools.length).toBe(135);
+    expect(allTools.length).toBe(148);
 
     const handleSelect = jest.fn();
 
@@ -147,11 +147,14 @@ describe('Centralized Tool Card Flow — Step 4B External-Only Integration', () 
     });
 
     const items = container.querySelectorAll('[role="listitem"]');
-    expect(items.length).toBe(135);
+    expect(items.length).toBe(148);
 
     // Verify key boundary tools and connected-source labels render cleanly
     expect(container.textContent).toContain('DNS Enumeration Engine');
     expect(container.textContent).toContain('Via MXToolbox SuperTool DNS Lookup');
+    expect(container.textContent).toContain('Lakera Gandalf AI Prompt Arena');
+    expect(container.textContent).toContain('MDN HTTP Observatory');
+    expect(container.textContent).toContain('MITRE ATT&CK Navigator');
     expect(container.textContent).toContain('AI Phishing & Email Header Analyzer');
     expect(container.textContent).toContain('IP Geolocation & ASN Mapper');
     expect(container.textContent).toContain('Tenable Nessus Vulnerability Suite');

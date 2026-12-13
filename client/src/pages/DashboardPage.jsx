@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getAllTools, getAllCategories } from '../components/toolkit/toolConfig';
+import { getAllTools, getAllCategories, getToolConfig } from '../components/toolkit/toolConfig';
 import { CATEGORY_ARCHETYPE_MAP } from '../components/toolkit/cards/toolThemes';
 import { getToolAccessTier, isToolWorkingFree } from '../components/toolkit/cards/externalAlternatives';
 import ToolGrid from '../components/toolkit/cards/ToolGrid';
@@ -21,6 +21,7 @@ import { Search, X, Terminal, LogOut, Shield, Wrench, Activity, Compass, Chevron
 export default function DashboardPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
@@ -28,6 +29,21 @@ export default function DashboardPage() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [alternativeToolModal, setAlternativeToolModal] = useState(null);
+
+  // Support deep link /dashboard?tool=<toolId> from CyberBot links
+  useEffect(() => {
+    const requestedId = searchParams.get('tool');
+    if (!requestedId) return;
+    const found = getToolConfig(requestedId);
+    if (found) {
+      setAlternativeToolModal(found);
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('tool');
+        return next;
+      }, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   // FIX #5: Full-screen centered welcome modal on Dashboard route entry
   const [welcomeModalOpen, setWelcomeModalOpen] = useState(false);

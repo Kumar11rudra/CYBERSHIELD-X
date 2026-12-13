@@ -1,10 +1,13 @@
 # CyberShield X - Project State
 
 ## Current Status
-- **Architecture Version**: v63.8.2 (Full AI-Powered Prompt Security, Playbook Generator, 135-Tool Parity & 3-Tab Ecosystem)
-- **Phase**: PHASE 94 — LIVE FREE-TIER LLM PROMPT SECURITY & CONTEXT-AWARE PLAYBOOKS (ACTIVE)
-- **Status**: 🚀 **CYBERSHIELD X ELIMINATES ALL "COMING SOON" STATES ACROSS 135 TOOLS (`84 FREE & WORKING`, `46 TOOL REPOSITORIES`, `5 PRO & ACCOUNT PORTALS`), SHOWS CONNECTED LINKS ON EVERY CARD, AND POWERS AI TOOLS + PROMPT SECURITY VIA FREE GEMINI/GROQ.**
-  - **Zero-Coming-Soon 3-Tab Dashboard (`DashboardPage.jsx`, `CyberToolCard.jsx`, `externalAlternatives.js`)**: Replaced Coming Soon with actionable `Free & Working (84)`, `Tool Repository (46)`, and `Pro & Account (5)` filters plus visible connected link labels (`Via ...`, `Built-in: ...`, `Repo: ...`, `Vendor: ...`) under every tool title.
+- **Architecture Version**: v63.9.0 (148-Tool 25-Domain Ecosystem, External AI Scanners, Multi-LLM + Ollama Auto-Backup & ChatGPT-UX CyberBot)
+- **Phase**: PHASE 95 — 148-TOOL 25-DOMAIN ECOSYSTEM, AUTO-OLLAMA BACKUP & CHATGPT-UX CYBERBOT (ACTIVE)
+- **Status**: 🚀 **CYBERSHIELD X EXPANDS TO 148 TOOLS ACROSS 25 DOMAINS (`97 FREE & WORKING`, `46 TOOL REPOSITORIES`, `5 PRO & ACCOUNT`), LAUNCHES EXTERNAL AI SECURITY SCANNERS, ADDS MULTI-MODEL GROQ/OPENROUTER + AUTO-OLLAMA LOCAL LLM BACKUP, AND UPGRADES CYBERBOT WITH START-OF-ANSWER SCROLL, FLOATING ↓ JUMP ARROW & CLICKABLE TOOL LAUNCH LINKS.**
+  - **148 Tools Across 25 Domains (`toolConfig.js`, `externalAlternatives.js`, `toolkitController.js`)**: Added 25th category `External AI Security Scanners` (6 AI portals: `lakera-gandalf`, `promptfoo-redteam`, `huntr-ai-bounty`, `enoki-ai-agent-guard`, `zerothreat-ai-dast`, `protectai-radar`) plus 7 free security tools (`mozilla-observatory`, `hybrid-analysis`, `mitre-attack-navigator`, `exploit-db-search`, `gtfobins-lookup`, `crackstation-hash`, `regex101-sec` with ReDoS-safe `RegexDebuggerView`), totaling `97 Free & Working` (`81` Free Web Portals + `16` Native Free), `46 Tool Repositories`, and `5 Pro & Account`.
+  - **Multi-Cloud + Auto-Ollama Local LLM Backup (`AIOrchestrator.js`)**: Expanded fallback cascade across Google Gemini 2.5 Flash -> Groq multi-model list (`llama-3.3-70b-versatile`, `qwen-qwq-32b`, `llama-3.1-8b-instant`) -> optional OpenRouter free tier -> dynamic `queryLocalOllama()` auto-discovery (`http://127.0.0.1:11434/api/tags`, testing live `qwen2.5:3b`, `llama3.2:3b`, `qwen3:4b-q4_K_M` locally; cloud Render Free 512MB RAM keeps multi-cloud cascade active).
+  - **ChatGPT-Grade CyberBot UX & Deep Tool Launching (`SecurityCopilot.jsx`, `HomePage.jsx`, `DashboardPage.jsx`)**: Scrolls automatically to the top/start of every new assistant reply (`block: 'start'`), renders a floating Scroll-to-Bottom (`↓`) button when scrolled up, and converts recommended tool names into clickable buttons (`data-cyberbot-tool="<id>"`) that close the popup and launch that tool via `/?tool=<id>`.
+  - **Zero-Coming-Soon 3-Tab Dashboard (`DashboardPage.jsx`, `CyberToolCard.jsx`, `externalAlternatives.js`)**: Organized around `Free & Working (97)`, `Tool Repository (46)`, and `Pro & Account (5)` filters plus visible connected link labels (`Via ...`, `Built-in: ...`, `Repo: ...`, `Vendor: ...`) under every tool title.
   - **Free Network & Free-Tier AI Cybersecurity Tools (`toolConfig.js`, `toolkitController.js`, `aiRedteamPlaybookService.js`, `aiPrivacyIncidentToolService.js`)**: Added `ip-geolocation`, `subnet-calculator`, `port-checker`, `reverse-dns`, Pro `nessus-pro` & `qualys-vmdr`, plus AI-powered `ai-phishing-analyzer`, `ai-code-auditor`, `ai-log-triage`, `ai-cve-translator`, `prompt-guard`, `prompt-fuzzer`, `llm-redteam`, and `playbook-runner` via `runFreeAiCompletion` (Gemini/Groq + deterministic heuristics).
   - **Device + Account Smart Biometric Flow (`biometricDevice.js`, `SignupPage.jsx`, `PasskeyAuthButton.jsx`, `BiometricUpgradeBanner.jsx`, `WebAuthnService.js`)**: Automatically detects hardware platform biometric sensors via `PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()`, supports seamless FIDO2 enrollment during Create Account (both manual & Google signup), enforces `POST /api/auth/webauthn/check-status` + `BIOMETRIC_NOT_ENROLLED` guard on Sign-In with `emailHash`/`mobileHash` lookup support, and surfaces a 1-tap `BiometricUpgradeBanner` in `DashboardPage.jsx` & `AdminPage.jsx` when existing accounts sign in on biometric-capable hardware.
   - **Real WebAuthn / FIDO2 Biometric Passkeys (`WebAuthnService.js`, `WebAuthnChallenge.js`, `webauthnController.js`, `PasskeyAuthButton.jsx`, `LoginPage.jsx`, `SettingsPage.jsx`)**: Integrated `@simplewebauthn/server` & `@simplewebauthn/browser` v13 with atomic single-use challenges, monotonic counter clone checks, strict `cybershieldx.in` RP binding, `requireUserVerification: true` for Admins, passkey attachment/revocation in Settings, and 1-tap User + Admin passkey sign-in plus `logoutAll` / session monitor endpoints.
@@ -12,10 +15,10 @@
 
 # CyberShield-X — Single Source of Truth (SSOT)
 
-> **Platform Version**: `v63.8.2`
-> **AI Architecture Version**: `v63.8.2`
-> **Status**: `PRODUCTION_FROZEN` | `MAINTENANCE_ONLY` | `V63_5_0_CERTIFIED` | `125_CANONICAL_TOOLS_ACTIVE` | `RGB_TYPEWRITER_ACTIVE` | `GEMINI_SEARCH_BAR_ACTIVE` | `LIVING_HOMEPAGE_BRAND_ACTIVE` | `DASHBOARD_BREAKDOWN_ACTIVE` | `WELCOME_MODAL_RELIABLE` | `GROQ_MULTI_CLOUD_AI_ACTIVE` | `VISUAL_ENTITY_HIGHLIGHTING_ACTIVE` | `CLASSIC_HOMEPAGE_ACTIVE` | `DIRECT_DASHBOARD_LANDING_ACTIVE` | `RENDER_KEEP_ALIVE_ACTIVE` | `CYBERPASS_AUTHENTICATION_ACTIVE` | `CLOUDFLARE_PAGES_LIVE` | `RENDER_BACKEND_LIVE` | `ALL_TESTS_GREEN`
-> **Last Synchronized & Audited**: 2026-11-20 (Phase 88 Global SSOT & 125 Canonical Tools Alignment — All Systems Verified PASS)
+> **Platform Version**: `v63.9.0`
+> **AI Architecture Version**: `v63.9.0`
+> **Status**: `V63_9_0_CERTIFIED` | `148_TOOLS_25_DOMAINS_ACTIVE` | `97_FREE_AND_WORKING` | `EXTERNAL_AI_SCANNERS_ACTIVE` | `AUTO_OLLAMA_BACKUP_READY` | `CYBERBOT_START_SCROLL_AND_TOOL_LINKS` | `WEBAUTHN_FIDO2_ACTIVE` | `CLOUDFLARE_PAGES_LIVE` | `RENDER_BACKEND_LIVE` | `ALL_TESTS_GREEN`
+> **Last Synchronized & Audited**: 2026-12-14 (Phase 95 — 148 Tools, 25 Domains, External AI Security Scanners, Auto-Ollama Local Backup & CyberBot UX)
 > **Lead Architect**: Lead Architect (ChatGPT)
 > **Implementation Engineer**: AntiGravity
 ---
@@ -779,7 +782,7 @@
   - **Phase 80 (Required)**: Enterprise Cloud Telemetry & Multi-Cloud Ingestion Connectors (`v62.3.0`) — AWS CloudTrail, Azure Activity Log, GCP Cloud Audit webhook ingestion normalizing into Phase 78 Data Fabric. (COMPLETED)
   - **Phase 81 (Required)**: Enterprise External Workflow, Bidirectional Ticketing & SOAR Webhooks (`v62.4.0`) — Jira, ServiceNow, PagerDuty bi-directional incident synchronization, inbound webhook security, approval callbacks, real-time Socket.IO approval push. (COMPLETED / RELEASE-GATE CLEARED)
   - **Phase 82 (Required)**: Final Enterprise Production Certification, Platform Seal & Exit Gate (`v63.0.0`) — Outbound durable queue migration (`OutboundDispatchJob`), worker clustering, full platform regression seal, 100+ tools catalog seal, documentation freeze, and project exit.
-- **Last Audit Date**: 2026-12-03 (Ethical Hacker Zero-Trust Security Audit, Auth/UI Redesign & CI Fix — AntiGravity)
-- **Last Modified Date**: 2026-12-03 (Locked `/founder-totp-setup` & `/founder-cyberpass-badge`, fail-closed `CyberPassService` prod secrets, Google OAuth + Admin tab merged into `/login`, redrawn SVG avatar faces, compact 100%-zoom Dashboard + dropdown arrow fix, legal/license cleanup, `nodemailer` security upgrade, and CI workflow fixes)
+- **Last Audit Date**: 2026-12-14 (Phase 95 Full Ecosystem, AI Multi-LLM + Ollama Backup & CyberBot UX Audit — AntiGravity)
+- **Last Modified Date**: 2026-12-14 (Phase 95 `v63.9.0`: 148 tools across 25 domains including `External AI Security Scanners`, ReDoS-safe `RegexDebuggerView`, multi-model Groq/OpenRouter + dynamic `queryLocalOllama`, ChatGPT-style CyberBot start-scroll + `↓` button + clickable `/?tool=<id>` launches, and full SSOT/README sync)
 
 

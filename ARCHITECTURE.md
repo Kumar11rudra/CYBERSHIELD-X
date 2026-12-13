@@ -567,4 +567,11 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 1. **Shared Free-Tier LLM Runner (`runFreeAiCompletion` in `aiRedteamPlaybookService.js`)**: Eliminates static/hardcoded arrays in `fuzzPromptBoundaries`, `runLlmRedteam`, and `orchestratePlaybook`, and upgrades `auditPromptGuard` (`aiPrivacyIncidentToolService.js`) to pair deterministic injection rules with live Gemini/Groq reasoning.
 2. **Updated Ecosystem Census (`externalAlternatives.js`)**: `84 Free & Working` (`68` free web + `16` built-in native free tools), `46 Tool Repositories`, `5 Pro & Account` (`135` total, `0` Coming Soon).
 
+## 19. v63.9.0 — 148 Tools (25 Domains), External AI Scanners, Auto-Ollama Backup & CyberBot UX
+
+1. **25-Domain Security Ecosystem (`toolConfig.js`, `toolThemes.js`, `NexusCategoryGrid.jsx`)**: Expands from `135 -> 148` tools (`97 Free & Working` [`81` Free Web + `16` Native Free], `46 Tool Repositories`, `5 Pro & Account`) by adding `External AI Security Scanners` (6 AI portals) and 7 free web/utility scanners (`regex101-sec` features an interactive ReDoS-safe `RegexDebuggerView` workbench).
+2. **Multi-LLM + Dynamic Ollama Failover (`AIOrchestrator.js`)**: Cascades Gemini 2.5 Flash -> multi-model Groq -> optional OpenRouter -> `queryLocalOllama()` (`/api/tags` discovery on local/self-hosted hosts).
+3. **ChatGPT-Grade CyberBot UX & Deep Tool Navigation (`SecurityCopilot.jsx`, `HomePage.jsx`, `DashboardPage.jsx`)**: New assistant messages scroll to `block: 'start'`, scrolled-up conversations surface `[data-testid="cyberbot-scroll-bottom-btn"]`, and bold/named catalog tool mentions render `[data-cyberbot-tool="<id>"]` buttons routed via `SafeRouterNavigateHelper` to `/?tool=<id>`.
+
+
 

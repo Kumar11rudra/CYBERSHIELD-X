@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/Platform-v63.8.2%20Production-00ff88?style=for-the-badge&logo=cloudflare&logoColor=black" alt="Production Version" /></a>
+  <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/Platform-v63.9.0%20Production-00ff88?style=for-the-badge&logo=cloudflare&logoColor=black" alt="Production Version" /></a>
   <a href="https://cybershield-x.onrender.com/health"><img src="https://img.shields.io/badge/Backend%20API-HTTP%20200%20OK-00ff88?style=for-the-badge&logo=render&logoColor=white" alt="Render API" /></a>
-  <a href="https://www.cybershieldx.in/dashboard"><img src="https://img.shields.io/badge/Security%20Catalog-100%2B%20Security%20Tools-b400ff?style=for-the-badge" alt="Security Catalog" /></a>
+  <a href="https://www.cybershieldx.in/dashboard"><img src="https://img.shields.io/badge/Security%20Catalog-148%20Tools%20%7C%2025%20Domains-b400ff?style=for-the-badge" alt="Security Catalog" /></a>
   <a href="https://www.cybershieldx.in/terminal"><img src="https://img.shields.io/badge/CyberSOC%20Terminal-Host%20Native%20Online-00bfff?style=for-the-badge&logo=gnubash&logoColor=white" alt="Terminal" /></a>
   <br/>
-  <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/CyberBot%20AI-Dual--Model%20Resilient-cyan?style=for-the-badge&logo=google&logoColor=white" alt="CyberBot AI" /></a>
+  <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/CyberBot%20AI-Multi--Cloud%20%2B%20Ollama%20Backup-cyan?style=for-the-badge&logo=google&logoColor=white" alt="CyberBot AI" /></a>
   <a href="#testing"><img src="https://img.shields.io/badge/Security-Zero--Trust%20Verified-00ff88?style=for-the-badge&logo=shield&logoColor=white" alt="Zero-Trust Verified" /></a>
   <a href="https://search.google.com/search-console"><img src="https://img.shields.io/badge/Google%20Search%20Console-Verified-4285F4?style=for-the-badge&logo=google" alt="Google Search Console Verified" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License" /></a>
@@ -39,20 +39,23 @@
 
 **CyberShield X** is an enterprise cybersecurity platform and threat intelligence website engineered for Security Operations Centers (SOC), Red/Blue Teams, DevSecOps professionals, and security researchers.
 
-Modern security workflows suffer from severe tool fragmentation: analysts are forced to juggle dozens of separate websites, CLI utilities, cloud consoles, and threat advisories. CyberShield X solves this by aggregating **100+ security tools across 24 domains**, an interactive **subprocess-sandboxed CyberSOC Terminal**, real-time **CISA Known Exploited Vulnerabilities (KEV) live streaming**, a resilient **dual-model AI Security Copilot (Google Gemini 2.5 Flash + Groq Qwen 27B)**, and a **multi-cloud event normalization fabric** into a unified, zero-trust cyber command center.
+Modern security workflows suffer from severe tool fragmentation: analysts are forced to juggle dozens of separate websites, CLI utilities, cloud consoles, and threat advisories. CyberShield X solves this by aggregating **148 security tools across 25 specialized domains** (**97 Free & Working** [`81` Free Web Portals + `16` Native Free], **46 Tool Repositories**, **5 Pro & Account**), an interactive **subprocess-sandboxed CyberSOC Terminal**, real-time **CISA Known Exploited Vulnerabilities (KEV) live streaming**, a resilient **multi-cloud + local Ollama AI Security Copilot**, and a **multi-cloud event normalization fabric** into a unified, zero-trust cyber command center.
 
 > [!IMPORTANT]
-> **Production Status (Certified 2026)**: CyberShield X is active at **[cybershieldx.in](https://www.cybershieldx.in)**. All tool workspaces enforce sign-in authentication (`/login`), while informational, legal, and security posture routes remain publicly accessible. Backed by verified **RFC 9116 security.txt** and **Cloudflare Full Strict TLS 1.3** protection.
+> **Production Status (Certified 2026)**: CyberShield X `v63.9.0` is active at **[cybershieldx.in](https://www.cybershieldx.in)**. All tool workspaces enforce sign-in authentication (`/login`), while informational, legal, and security posture routes remain publicly accessible. Backed by verified **RFC 9116 security.txt** and **Cloudflare Full Strict TLS 1.3** protection.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        CYBERSHIELD X AT A GLANCE                       │
 ├────────────────────────────────────────────────────────────────────────┤
-│  • 100+ Security Tools across 24 Specialized Domains                   │
+│  • 148 Verified Security Tools across 25 Specialized Domains           │
+│  • 97 Free & Working (81 Free Web Portals + 16 Native Free AI/Codecs)  │
+│  • Dedicated 25th Domain: External AI Security Scanners (6 AI Tools)   │
 │  • Real-Time CISA KEV Live Exploit Stream with 15-Min Cache Proxy      │
 │  • Subprocess-Sandboxed Interactive CyberSOC Terminal (/terminal)      │
 │  • 7 Automated Multi-Vector Offensive & Defensive SOC Playbooks        │
-│  • Resilient Dual-Model AI Copilot (Gemini 2.5 Flash ➔ Groq Qwen 27B)  │
+│  • Multi-Cloud AI Copilot (Gemini -> Groq -> OpenRouter -> Ollama)     │
+│  • ChatGPT-Style Reply Start-Scroll, ↓ Jump Arrow & Clickable Tools    │
 │  • Normalized Multi-Cloud Ingestion (AWS CloudTrail, GCP, Azure Logs)  │
 │  • Enterprise ITSM & SOAR Dispatch (Jira, ServiceNow, PagerDuty)       │
 │  • WebAuthn FIDO2 Biometric Passkeys (User & Admin Zero-Trust)       │
@@ -75,7 +78,7 @@ Modern security workflows suffer from severe tool fragmentation: analysts are fo
 | **Database Cluster** | MongoDB Atlas | Multi-Region Replica Set (Mongoose 8) | `ACTIVE` 🟢 |
 | **CISA KEV Threat Feed** | CISA Exploit Catalog API | `GET /api/threat-feed` (15-min cache) | `LIVE FEED` 🟢 |
 | **CyberSOC Terminal** | Node.js Subprocess Sandbox | [`/terminal`](https://www.cybershieldx.in/terminal) (`shell: false`) | `ONLINE` 🟢 |
-| **AI Security Copilot** | Gemini 2.5 Flash + Groq Qwen 27B | `POST /api/chatbot/chat` | `DUAL RESILIENT` 🟢 |
+| **AI Security Copilot** | Gemini 2.5 + Groq + OpenRouter + Ollama | `POST /api/chatbot/chat` | `MULTI-LLM BACKUP` 🟢 |
 | **Google Search Console** | Googlebot Discovery | Meta tag verification + XML Sitemap | `VERIFIED` 🟢 |
 | **Bing Webmaster Tools** | Microsoft Bingbot Discovery | `msvalidate.01` + `BingSiteAuth.xml` | `VERIFIED` 🟢 |
 | **IndexNow Protocol** | Instant Multi-Engine Indexing | `d688ff842c7f4e9185a5601ee07a0494.txt` | `ACTIVE` 🟢 |
@@ -83,13 +86,13 @@ Modern security workflows suffer from severe tool fragmentation: analysts are fo
 
 ---
 
-## 🌟 Core Platform Pillars & Phase 88 Innovations
+## 🌟 Core Platform Pillars & Phase 95 (`v63.9.0`) Innovations
 
-### 1. 🧰 100+ Security Tools across 24 Domains
-An exhaustive, categorized directory of verified cybersecurity utilities with instant **Available / Coming Soon / All** status filters and domain filtering:
-* **Available Web Scanners (55+)**: Direct browser-based diagnostic platforms (Shodan, SSL Labs, MXToolbox, crt.sh, PacketTotal, CloudShark, FIRST EPSS, CISA KEV, URLScan, AlienVault OTX, TruffleHog, GitGuardian).
-* **Coming Soon / Repository Tools**: Curated native and enterprise tools with direct references to official repositories and secure alternative guidance.
-* **Dynamic Status Breakdown**: Dashboard header filters clearly separate active tools (`Available`) from `Coming Soon` items, sorting active tools first (`100+ tools available`).
+### 1. 🧰 148 Security Tools across 25 Domains
+An exhaustive, categorized directory of verified cybersecurity utilities with a transparent **3-Tab Free-First Architecture** (`Free & Working (97)`, `Tool Repositories (46)`, `Pro & Account (5)`):
+* **Free & Working (`97` Tools — `81` Free Web Portals + `16` Native Free Workbenches)**: Zero-cost browser scanners & native AI/crypto utilities including **External AI Security Scanners** (`Lakera Gandalf`, `Promptfoo`, `Huntr`, `Enoki AI Guard`, `ZeroThreat AI`, `Protect AI`), `Mozilla HTTP Observatory`, `Hybrid Analysis`, `MITRE ATT&CK Navigator`, `Exploit-DB`, `GTFOBins`, `CrackStation`, `Regex101 Security`, `Shodan`, `SSL Labs`, `PacketTotal`, `CloudShark`, `FIRST EPSS`, `CISA KEV`, `URLScan`, `AlienVault OTX`, `TruffleHog`, and `GitGuardian`.
+* **Tool Repositories (`46` Open-Source CLI Tools)**: Curated GitHub repositories and local/CLI engines for advanced practitioners.
+* **Pro & Account (`5` Commercial / Account-Gated Tools)**: Transparent external links to enterprise platforms where sign-in or paid accounts may be required.
 
 ### 2. 💻 Sandboxed Interactive CyberSOC Terminal (`/terminal`)
 A standalone, high-octane command-line workstation embedded directly in the browser:
@@ -97,9 +100,9 @@ A standalone, high-octane command-line workstation embedded directly in the brow
 * **10-Second Watchdog**: Automated timeout kill-switch prevents orphaned processes and memory exhaustion.
 * **7 Pre-Built SOC Playbooks**: One-click automated workflows for Perimeter Recon, Web DAST, API Cryptography, Cloud DevSecOps, Threat Forensics, Phishing Defense, and AI Red-Teaming.
 
-### 3. 🤖 Dual-Model Resilient CyberBot AI Copilot
-* **Primary AI Engine**: Powered by Google Gemini 2.5 Flash for high-speed technical threat analysis, code review, and vulnerability remediation.
-* **Automated Groq Fallback**: If Gemini encounters rate limits (HTTP 429) or transient spikes (HTTP 503), the orchestrator automatically cascades to **Groq Cloud (Qwen 27B)** in under 400ms.
+### 3. 🤖 Multi-Cloud + Local Ollama AI Copilot (ChatGPT-Style UX)
+* **Primary + Multi-Tier Cascade**: Runs on **Google Gemini 2.5 Flash**, cascades across multiple **Groq Cloud** models (`llama-3.3-70b-versatile`, `qwen-qwq-32b`, `llama-3.1-8b-instant`), supports optional **OpenRouter** free models, and automatically falls back to any running **Local Ollama LLM** (`127.0.0.1:11434`, e.g., `qwen2.5:3b`, `llama3.2:3b`, `qwen3:4b-q4_K_M`) in local/self-hosted deployments.
+* **ChatGPT-Grade Reading & Action UX**: Automatically scrolls to the **start** of each new AI answer (`block: 'start'`), displays a floating **Scroll-to-Bottom (`↓`)** jump button when reading long responses, and renders recommended **Tools as clickable pills** (`/?tool=<id>`) that immediately close the popup and launch that tool on Home.
 * **Zero Leakage Security**: API keys, internal routes, and database models are permanently stripped from client responses.
 
 ### 4. 🎨 Compact Cyber Workspace & Clean Vector Design
@@ -133,9 +136,9 @@ CyberShield X follows a decoupled client-server architecture with strict separat
 ┌────────────────────────────────────────────────────────────────────────┐
 │                    Frontend Tier (React 18 SPA)                        │
 │  • HomePage: CISA KEV Live Marquee, Matrix Rain, Living Brand Lockup   │
-│  • Dashboard: 100+ Tool Cards, Available/Coming Soon Filter & Search   │
+│  • Dashboard: 148 Tool Cards (Free & Working / Repositories / Pro)      │
 │  • CyberSOC Terminal: Subprocess-Sandboxed Console (/terminal)         │
-│  • CyberBot Copilot: Dual-Model AI (Gemini 2.5 Flash + Groq Qwen 27B)  │
+│  • CyberBot Copilot: Multi-Cloud + Auto-Ollama Local LLM + Click Links │
 │  • Mobile & PWA: Capacitor iOS/Android + Offline Service Worker        │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ REST API over TLS / Socket.IO
@@ -153,7 +156,7 @@ CyberShield X follows a decoupled client-server architecture with strict separat
 │                   Data & External Intelligence Tier                    │
 │  • MongoDB Atlas: Multi-Tenant Schemas, AES-256 Encrypted Fields       │
 │  • CISA KEV Catalog: Automated Exploit Feed with 15-Minute Cache Proxy │
-│  • Google Gemini & Groq Cloud: Multi-Model AI Redundancy Cascade       │
+│  • Gemini, Groq, OpenRouter & Local Ollama: Multi-Model Redundancy     │
 │  • Enterprise ITSM: Jira, ServiceNow, PagerDuty, Slack, Teams Webhooks │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -161,18 +164,18 @@ CyberShield X follows a decoupled client-server architecture with strict separat
 ---
 
 <a id="tools-registry"></a><a id="tools"></a>
-## 🧰 100+ Security Tools / 24 Domains
+## 🧰 148 Security Tools across 25 Domains
 
 > [!NOTE]
-> The full interactive directory is browsable on the homepage and dashboard at [cybershieldx.in/dashboard](https://www.cybershieldx.in/dashboard).
+> The full interactive directory (**97 Free & Working**, **46 Tool Repositories**, **5 Pro & Account**) is browsable at [cybershieldx.in/dashboard](https://www.cybershieldx.in/dashboard).
 
 | # | Operational Security Domain | Tools | Featured Tools & Reference Platforms |
 | :---: | :--- | :---: | :--- |
-| **01** | **Reconnaissance & OSINT** | 9 | DNS Enumeration, WHOIS Engine, Subdomain Finder, Shodan Search, theHarvester, Sherlock, Amass, crt.sh |
-| **02** | **DNS & Network Intelligence** | 8 | DNS Propagation, Reverse DNS, MX Lookup, Traceroute, ASN Lookup, PacketTotal, CloudShark |
-| **03** | **Web & DAST Security** | 8 | Port Scanner, Service Fingerprinting, HTTP Header Auditor, SSL/TLS Handshake, Nikto, OWASP ZAP |
-| **04** | **Vulnerability Assessment** | 10 | CVE Inspector, SQLmap, Trivy, WPScan, Nuclei, OpenVAS, CISA KEV Catalog, FIRST EPSS |
-| **05** | **Threat Intelligence** | 8 | URL Threat Intel, Dark Web Breach Checker, AlienVault OTX, abuse.ch MalwareBazaar, urlscan.io |
+| **01** | **Reconnaissance & OSINT** | 9 | DNS Enumeration, WHOIS Engine, Subfinder, Shodan Search, theHarvester, Sherlock, Amass, crt.sh |
+| **02** | **DNS & Network Intelligence** | 12 | DNS Propagation, Reverse DNS, MX Lookup, Traceroute, ASN, PacketTotal, CloudShark, BGPView |
+| **03** | **Web Security & DAST** | 9 | Port Scanner, HTTP Header Auditor, SSL/TLS Handshake, **Mozilla HTTP Observatory**, Nikto, OWASP ZAP |
+| **04** | **Vulnerability Assessment** | 14 | CVE Inspector, **Exploit-DB**, **GTFOBins**, **CISA KEV**, **FIRST EPSS**, Nuclei, Trivy, SQLmap |
+| **05** | **Threat Intelligence** | 9 | URL Threat Intel, **MITRE ATT&CK Navigator**, AlienVault OTX, abuse.ch MalwareBazaar, urlscan.io |
 | **06** | **Search Engine & OSINT Dorking** | 4 | Google Dorking Engine, Public Leak Database, Metadata Inspector, Email Breach Explorer |
 | **07** | **Cloud Security & Posture** | 4 | Prowler AWS CIS Benchmark, Scout Suite Multi-Cloud, S3 Bucket Finder, Cloud IAM Linter |
 | **08** | **API Security & Cryptography** | 4 | Postman Security Auditor, JWT Entropy Auditor, API Endpoint Fuzzer, Swagger Spec Linter |
@@ -180,18 +183,19 @@ CyberShield X follows a decoupled client-server architecture with strict separat
 | **10** | **Mobile AppSec (iOS & Android)** | 4 | MobSF Android Manifest, iOS IPA Binary Validator, APK Secrets Extractor, Androguard |
 | **11** | **Container & Kubernetes** | 4 | Kube-Bench CIS, Kubesec Pod Linter, Docker CIS Benchmark, Falco Runtime Syscall Inspector |
 | **12** | **DevSecOps / Supply Chain** | 7 | Semgrep SAST, Gitleaks, Dependency-Track SBOM, Snyk, GitGuardian, TruffleHog, OSV DB |
-| **13** | **Malware Analysis & Reversing** | 5 | YARA Pattern Matcher, PE Header Analyzer, Cuckoo Sandbox, PDF Document Inspector, Strings |
+| **13** | **Malware Analysis & Reversing** | 6 | **Hybrid Analysis**, YARA Pattern Matcher, PE Header Analyzer, Cuckoo Sandbox, PDF Inspector |
 | **14** | **Digital Forensics & Incident Response** | 6 | Autopsy Forensics, Volatility Memory Analysis, Sleuth Kit, Plaso, ExifTool, Aperi'Solve |
 | **15** | **Binary Analysis & Firmware** | 4 | Ghidra Headless Decompiler, Radare2 Shellcode Inspector, Binwalk Firmware, Capstone |
 | **16** | **Wireless Security** | 4 | Aircrack-ng Suite, Kismet Wireless Survey, Wifite Audit Interface, BLE Scanner |
 | **17** | **Email Security & Anti-Spoofing** | 3 | DMARC/SPF/DKIM Validator, MX Blacklist Auditor, Email Hop Analyzer |
 | **18** | **Social Engineering Defense** | 4 | GoPhish Simulator, Domain Typosquatting Analyzer, Evilginx Guard, Behavioral Profiler |
-| **19** | **AI & LLM Security** | 4 | Prompt Injection Guard, Garak LLM Vulnerability Scanner, AI Adversarial Red-Team |
+| **19** | **AI & LLM Security (Native)** | 8 | Prompt Injection Guard, AI Code Auditor, AI Phishing Detector, AI CVE Translator, LLM Red-Team |
 | **20** | **Privacy & Data Protection** | 3 | GDPR Cookie Auditor, Sensitive PII Scanner, Compliance Roadmap Planner |
 | **21** | **Incident Management & SOC** | 4 | TheHive Incident Manager, MISP Threat Publisher, SOC Playbook Orchestrator |
-| **22** | **Security Monitoring & SIEM** | 3 | Wazuh SIEM Connector, Zeek Transaction Parser, Suricata NIDS Rule Tester |
+| **22** | **Security Monitoring & SIEM** | 4 | Wazuh SIEM Connector, Zeek Transaction Parser, Suricata NIDS Rule Tester, Sigma Rules |
 | **23** | **Compliance & Governance** | 3 | SOC 2 Posture Evaluator, HIPAA ePHI Auditor, PCI-DSS Assessment Assistant |
-| **24** | **Utilities & Cryptographic Codecs** | 8 | JWT Inspector, Base64 Codec, Hash Identifier, Perceptual Image Hash (pHash), CIDR Math |
+| **24** | **Utilities & Cryptographic Codecs** | 9 | JWT Inspector, Base64 Codec, **CrackStation Hash Lookup**, **Regex101 Security**, pHash, CIDR |
+| **25** | **External AI Security Scanners** | 6 | **Lakera Gandalf**, **Promptfoo Red-Team**, **Huntr AI Bounty**, **Enoki AI Guard**, **ZeroThreat AI**, **Protect AI** |
 
 ---
 
@@ -292,7 +296,9 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 | `CLIENT_URL` | Server | Yes | Allowed frontend origin for CORS (e.g. `https://www.cybershieldx.in`) |
 | `SCAN_HMAC_KEY` | Server | Yes | Secret key for signing report tamper-detection fingerprints |
 | `GEMINI_API_KEY` | Server | Optional | Google Gemini 2.5 Flash API key (cascades to fallback if omitted) |
-| `GROQ_API_KEY` | Server | Optional | Groq API key (Qwen 27B fallback model) |
+| `GROQ_API_KEY` | Server | Optional | Groq API key (cascades across `llama-3.3-70b-versatile`, `qwen-qwq-32b`, `llama-3.1-8b-instant`) |
+| `OPENROUTER_API_KEY` | Server | Optional | Optional OpenRouter free-tier API key before local Ollama fallback |
+| `OLLAMA_BASE_URL` | Server | Optional | Local Ollama endpoint for self-hosted LLM backup (default: `http://127.0.0.1:11434`) |
 | `ADMIN_EMAIL` | Server | Optional | Default admin email for database seeding |
 | `ADMIN_USERNAME` | Server | Optional | Default admin username for database seeding |
 | `ADMIN_PASSWORD` | Server | Optional | Default admin password for local development seed |
@@ -429,5 +435,5 @@ SOFTWARE.
 <p align="center">
   Built with ❤️ by the <strong>CyberShield X Team</strong> · Deployed globally at <a href="https://www.cybershieldx.in">cybershieldx.in</a>
   <br/>
-  <sub>CyberShield X Platform · Version v63.8.2 Production · Certified 2026 · All Rights Reserved</sub>
+  <sub>CyberShield X Platform · Version v63.9.0 Production · Certified 2026 · All Rights Reserved</sub>
 </p>

@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, Bot, Shield, Loader, Activity, Sparkles, Terminal, CheckCircle2 } from 'lucide-react';
+import { X, Send, Bot, Shield, Loader, Activity, Sparkles, Terminal, CheckCircle2, ArrowDown } from 'lucide-react';
+import { UNSAFE_NavigationContext, useInRouterContext } from 'react-router-dom';
+import { getAllTools } from '../toolkit/toolConfig';
 import api from '../../services/api';
 
 const INITIAL_MESSAGE = {
@@ -83,6 +85,102 @@ const escapeHtml = (unsafe) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
+const TOOL_ALIASES = {
+  nmap: 'port',
+  'port scanner': 'port',
+  subfinder: 'subfinder',
+  whois: 'whois',
+  dns: 'dns',
+  ssl: 'ssl',
+  'openssl': 'ssl',
+  'ssl/tls': 'ssl',
+  sqlmap: 'sqlmap',
+  nikto: 'nikto',
+  trivy: 'trivy',
+  prowler: 'prowler',
+  'kube-bench': 'kube-bench',
+  snyk: 'snyk-test',
+  gitguardian: 'secrets-gitguardian',
+  trufflehog: 'trufflehog-secrets',
+  shodan: 'shodan-query',
+  censys: 'censys-search',
+  'crt.sh': 'certificate-transparency-crt',
+  harvester: 'harvester',
+  theharvester: 'harvester',
+  dirsearch: 'dirsearch',
+  sherlock: 'sherlock',
+  wpscan: 'wpscan',
+  'owasp zap': 'zap',
+  'burp suite': 'burp',
+  garak: 'garak',
+  'prompt guard': 'prompt-guard',
+  'prompt fuzzer': 'prompt-fuzzer',
+  'llm redteam': 'llm-redteam',
+  'phishing analyzer': 'phishing',
+  'phishing url analyzer': 'phishing',
+  'dark web breach checker': 'breach',
+  'lakera gandalf': 'lakera-gandalf',
+  promptfoo: 'promptfoo-redteam',
+  huntr: 'huntr-ai-bounty',
+  enoki: 'enoki-ai-agent-guard',
+  zerothreat: 'zerothreat-ai-dast',
+  'protect ai': 'protectai-radar',
+  'mozilla observatory': 'mozilla-observatory',
+  'mdn http observatory': 'mozilla-observatory',
+  'hybrid analysis': 'hybrid-analysis',
+  'mitre att&ck navigator': 'mitre-attack-navigator',
+  'exploit-db': 'exploit-db-search',
+  gtfobins: 'gtfobins-lookup',
+  crackstation: 'crackstation-hash',
+  regex101: 'regex101-sec',
+  'cisa kev': 'cisa-kev-catalog',
+  epss: 'epss-risk-calculator',
+  osv: 'osv-dependency-audit',
+  malwarebazaar: 'malwarebazaar-lookup',
+  urlscan: 'urlscan-sandbox',
+  'alienvault otx': 'alienvault-otx-workspace',
+  'subnet calculator': 'subnet-calculator',
+  'ip geolocation': 'ip-geolocation',
+  'port checker': 'port-checker',
+  'reverse dns': 'reverse-dns',
+};
+
+const resolveMentionedToolId = (rawText) => {
+  const cleaned = String(rawText || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .trim()
+    .toLowerCase();
+  if (!cleaned || cleaned.length < 3) return null;
+  if (TOOL_ALIASES[cleaned]) return TOOL_ALIASES[cleaned];
+
+  const tools = getAllTools();
+  const exact = tools.find(
+    (t) => t.id.toLowerCase() === cleaned || (t.name && t.name.toLowerCase() === cleaned)
+  );
+  if (exact) return exact.id;
+
+  // Match explicit aliases contained cleanly inside bold phrases (e.g. "Subfinder - subdomain tool")
+  for (const [alias, id] of Object.entries(TOOL_ALIASES)) {
+    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`\\b${escaped}\\b`, 'i').test(cleaned)) {
+      return id;
+    }
+  }
+  return null;
+};
+
+const renderToolButtonOrStrong = (innerHtml) => {
+  const toolId = resolveMentionedToolId(innerHtml);
+  if (toolId) {
+    return `<button type="button" data-cyberbot-tool="${escapeHtml(toolId)}" title="Open ${escapeHtml(toolId)} on HomePage" class="inline-flex items-center gap-0.5 text-cyan-200 font-bold bg-cyan-500/20 hover:bg-cyan-500/35 px-1.5 py-0.5 rounded border border-cyan-400/50 cursor-pointer underline decoration-cyan-400/60 underline-offset-2 transition-colors">${innerHtml}<span aria-hidden="true" class="text-[9px] ml-0.5">↗</span></button>`;
+  }
+  return `<strong class="text-cyan-200 font-bold bg-cyan-950/60 px-1 py-0.5 rounded border border-cyan-400/30 shadow-[0_0_8px_rgba(0,212,255,0.15)]">${innerHtml}</strong>`;
+};
+
 const renderMarkdownContent = (text) => {
   if (!text) return '';
   let html = escapeHtml(text);
@@ -99,14 +197,20 @@ const renderMarkdownContent = (text) => {
   });
 
   // 2. Inline code: `code`
-  html = html.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-black/60 text-cyan-300 border border-cyan-500/30 font-mono text-[10px]">$1</code>');
+  html = html.replace(/`([^`]+)`/g, (m, codeText) => {
+    const toolId = resolveMentionedToolId(codeText);
+    if (toolId) {
+      return `<button type="button" data-cyberbot-tool="${escapeHtml(toolId)}" class="px-1.5 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 font-mono text-[10px] cursor-pointer underline">${codeText} ↗</button>`;
+    }
+    return `<code class="px-1.5 py-0.5 rounded bg-black/60 text-cyan-300 border border-cyan-500/30 font-mono text-[10px]">${codeText}</code>`;
+  });
 
   // 3. Headings: ### Title or ## Title
   html = html.replace(/^### (.*$)/gim, '<div class="text-cyan-400 font-bold text-xs mt-2.5 mb-1 tracking-wider uppercase border-b border-cyan-500/20 pb-0.5">$1</div>');
   html = html.replace(/^## (.*$)/gim, '<div class="text-cyan-300 font-bold text-[13px] mt-3 mb-1 tracking-wider uppercase border-b border-cyan-500/30 pb-1">$1</div>');
 
-  // 4. Bold highlighted entities (key names and words highlighted with cyan cyber-glow, while body text remains soft)
-  html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="text-cyan-200 font-bold bg-cyan-950/60 px-1 py-0.5 rounded border border-cyan-400/30 shadow-[0_0_8px_rgba(0,212,255,0.15)]">$1</strong>');
+  // 4. Bold highlighted entities (interactive button when referencing a CyberShield tool)
+  html = html.replace(/\*\*(.*?)\*\*/g, (_, inner) => renderToolButtonOrStrong(inner));
 
   // 5. Bullet items: * item or - item
   html = html.replace(/^[*-] (.*$)/gim, '<div class="flex items-start gap-1.5 my-1"><span class="text-cyan-400 text-[10px] mt-0.5">•</span><span class="text-slate-300 flex-1 leading-relaxed">$1</span></div>');
@@ -131,21 +235,54 @@ const loadPersistedMessages = () => {
   return [INITIAL_MESSAGE];
 };
 
+const SafeRouterNavigateHelper = () => {
+  const inRouter = useInRouterContext();
+  const nav = useContext(UNSAFE_NavigationContext);
+  if (inRouter && nav?.navigator) {
+    return (to) => nav.navigator.push(to);
+  }
+  return (to) => {
+    if (typeof window !== 'undefined' && window.location) {
+      try {
+        window.history.pushState({}, '', to);
+      } catch {}
+    }
+  };
+};
+
 export default function SecurityCopilot() {
+  const routeNavigate = SafeRouterNavigateHelper();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState(loadPersistedMessages);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const [isAiOffline, setIsAiOffline] = useState(false);
+  const [showScrollDown, setShowScrollDown] = useState(false);
   const [activeModel, setActiveModel] = useState('Google Gemini 2.5 Flash');
   const [activeProvider, setActiveProvider] = useState('Google AI Studio');
   const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
+  const latestAssistantRef = useRef(null);
   const popupRef = useRef(null);
   const triggerRef = useRef(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  };
+
+  const scrollToAnswerStart = () => {
+    latestAssistantRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const updateScrollDownIndicator = () => {
+    const el = messagesContainerRef.current;
+    if (!el) {
+      setShowScrollDown(false);
+      return;
+    }
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollDown(distanceFromBottom > 24);
   };
 
   useEffect(() => {
@@ -155,11 +292,17 @@ export default function SecurityCopilot() {
   }, [messages]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    setHasOpened(true);
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg && lastMsg.role === 'assistant' && messages.length > 1) {
+      scrollToAnswerStart();
+    } else if (isLoading) {
       scrollToBottom();
-      setHasOpened(true);
     }
-  }, [messages, isOpen]);
+    const timer = setTimeout(updateScrollDownIndicator, 60);
+    return () => clearTimeout(timer);
+  }, [messages, isOpen, isLoading]);
 
   // Hide popup when tapping/clicking anywhere outside CyberBot or pressing Escape (keep chat preserved)
   useEffect(() => {
@@ -198,9 +341,19 @@ export default function SecurityCopilot() {
 
   const handleClearChat = () => {
     setMessages([INITIAL_MESSAGE]);
+    setShowScrollDown(false);
     try {
       window.sessionStorage?.removeItem(CYBERBOT_STORAGE_KEY);
     } catch {}
+  };
+
+  const handleMessageAreaClick = (event) => {
+    const toolBtn = event.target?.closest?.('[data-cyberbot-tool]');
+    if (!toolBtn) return;
+    const toolId = toolBtn.getAttribute('data-cyberbot-tool');
+    if (!toolId) return;
+    setIsOpen(false);
+    routeNavigate(`/?tool=${encodeURIComponent(toolId)}`);
   };
 
   const handleSend = async (textToSend) => {
@@ -362,10 +515,21 @@ export default function SecurityCopilot() {
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3.5 custom-scrollbar text-xs">
-              {messages.map((msg, index) => (
-                <div 
-                  key={index} 
+            <div
+              ref={messagesContainerRef}
+              onScroll={updateScrollDownIndicator}
+              onClick={handleMessageAreaClick}
+              data-testid="cyberbot-messages-container"
+              className="relative flex-1 overflow-y-auto p-4 space-y-3.5 custom-scrollbar text-xs"
+            >
+              {messages.map((msg, index) => {
+                const isLatestAssistant =
+                  index === messages.length - 1 && msg.role === 'assistant';
+                return (
+                <div
+                  key={index}
+                  ref={isLatestAssistant ? latestAssistantRef : undefined}
+                  data-testid={isLatestAssistant ? 'cyberbot-latest-assistant' : undefined}
                   className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div 
@@ -428,7 +592,8 @@ export default function SecurityCopilot() {
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
 
               {/* Quick Actions Prompts (visible only when there is only the initial message) */}
               {messages.length === 1 && !isLoading && (
@@ -461,6 +626,20 @@ export default function SecurityCopilot() {
               )}
               <div ref={messagesEndRef} />
             </div>
+
+            {/* ChatGPT-style Scroll-to-Bottom Arrow Button */}
+            {showScrollDown && (
+              <button
+                type="button"
+                data-testid="cyberbot-scroll-bottom-btn"
+                aria-label="Scroll to bottom"
+                title="Jump to bottom of answer"
+                onClick={scrollToBottom}
+                className="absolute bottom-[82px] right-4 z-10 w-8 h-8 rounded-full bg-[#06132b] hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 border border-cyan-400/60 shadow-[0_4px_14px_rgba(0,212,255,0.35)] flex items-center justify-center transition-all cursor-pointer"
+              >
+                <ArrowDown size={15} />
+              </button>
+            )}
 
             {/* Input Area */}
             <div className="p-3 bg-[#020713] border-t border-cyan-500/20 flex-shrink-0">
