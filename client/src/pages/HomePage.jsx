@@ -1365,7 +1365,7 @@ export default function HomePage() {
                 border: '1px solid rgba(0, 212, 255, 0.25)',
               }}
             >
-              v63.8.0
+              v63.8.1
             </span>
           </div>
 
@@ -1410,6 +1410,12 @@ export default function HomePage() {
         tool={selectedAlternativeTool}
         isOpen={Boolean(user && selectedAlternativeTool)}
         onClose={() => setSelectedAlternativeTool(null)}
+        onOpenNativeTool={(tool) => {
+          if (tool?.id) {
+            setSelectedAlternativeTool(null);
+            navigate(`/toolkit/${tool.id}`);
+          }
+        }}
       />
     </div>
   );

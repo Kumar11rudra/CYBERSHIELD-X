@@ -66,17 +66,18 @@ describe('🛡️ Canonical 125-Tool Catalog & Consistency Verification', () => 
     expect(missingInTerminal).toEqual([]);
   });
 
-  it('toolkitController ACTIVE_TOOLS includes all executable tools', () => {
+  it('toolkitController ACTIVE_TOOLS includes all 135 executable tools', () => {
     const controllerPath = path.resolve(__dirname, '../controllers/toolkitController.js');
     const controllerContent = fs.readFileSync(controllerPath, 'utf8');
 
-    // Verify ACTIVE_TOOLS set is present
-    expect(controllerContent).toContain('const ACTIVE_TOOLS = new Set([');
-    
-    // Test key security categories exist in the controller
-    const sampleTools = ['dns', 'whois', 'port', 'nikto', 'sqlmap', 'trivy', 'prowler', 'garak', 'yara-rules'];
-    sampleTools.forEach(toolId => {
-      expect(controllerContent).toContain(`'${toolId}'`);
-    });
+    const activeMatch = controllerContent.match(/const ACTIVE_TOOLS = new Set\(\[([\s\S]*?)\]\);/);
+    expect(activeMatch).not.toBeNull();
+    const activeBlock = activeMatch[1];
+
+    const missingInController = allTools
+      .filter((t) => !activeBlock.includes(`'${t.id}'`) && !activeBlock.includes(`"${t.id}"`))
+      .map((t) => t.id);
+
+    expect(missingInController).toEqual([]);
   });
 });

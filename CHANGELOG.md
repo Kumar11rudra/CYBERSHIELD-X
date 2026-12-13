@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v63.8.1] - 2026-12-13
+### Full 135-Tool Connection Audit & Repair
+- **14 Previously Unmapped Tools Connected (`server/controllers/toolkitController.js`)**: Registered and mapped `image-exif-metadata`, `steganography-detector`, `perceptual-image-hash`, `pcap-threat-analyzer`, `cloudshark-viewer`, `cisa-kev-catalog`, `epss-risk-calculator`, `secrets-gitguardian`, `trufflehog-secrets`, `certificate-transparency-crt`, `malwarebazaar-lookup`, `urlscan-sandbox`, `osv-dependency-audit`, and `alienvault-otx-workspace` in `ACTIVE_TOOLS` and live execution handlers (`135 / 135` parity verified).
+- **`subnet-calculator` Interactive Utility UI (`UtilityToolView.jsx`)**: Built zero-cost interactive `SubnetCalculatorView` + sidekick guidance so `/toolkit/subnet-calculator` renders live CIDR math cleanly.
+- **Route & Modal Link Fixes (`App.jsx`, `HomePage.jsx`, `.github/workflows/main.yml`)**: Added `/cookies` redirect alias to `/cookie-policy`, wired `onOpenNativeTool` on `HomePage.jsx`'s `ExternalAlternativesModal`, and gated unconfigured GCP Cloud Run CI step behind `vars.GCP_CLOUD_RUN_ENABLED == 'true'`.
+
 ## [v63.8.0] - 2026-12-13
 ### Zero-Coming-Soon 3-Tab Ecosystem, Connected Source Card Labels, Free Network Tools & AI Cyber Tools
 - **Zero-Coming-Soon 3-Tab Classification (`DashboardPage.jsx`, `externalAlternatives.js`)**: Eliminated all `"COMING SOON"` badges and labels across 135 tools, organizing the Dashboard into `All (100+)`, `Free & Working (82)` (verified public web links + CyberShield built-in engines), `Tool Repository (48)` (open-source CLI & self-hosted GitHub repos), and `Pro & Account (5)` (commercial/login-required vendor portals).

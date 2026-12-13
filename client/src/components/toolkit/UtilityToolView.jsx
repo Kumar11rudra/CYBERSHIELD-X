@@ -374,6 +374,97 @@ const UrlSanitizerView = () => {
   );
 };
 
+// ─── 3b. CIDR & IP Subnet Calculator (100% Client-side) ─────────────────────
+const SubnetCalculatorView = () => {
+  const [cidrInput, setCidrInput] = useState('192.168.10.0/24');
+
+  const computed = useMemo(() => {
+    const match = cidrInput.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+    if (!match) return { error: 'Enter a valid IPv4 CIDR block (example: 192.168.10.0/24 or 10.0.0.0/16).' };
+    const octets = [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
+    const prefix = Number(match[5]);
+    if (octets.some((o) => o < 0 || o > 255) || prefix < 0 || prefix > 32) {
+      return { error: 'Octets must be between 0–255 and CIDR prefix between /0–/32.' };
+    }
+    const ipInt = ((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>> 0;
+    const maskInt = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    const netInt = (ipInt & maskInt) >>> 0;
+    const bcastInt = (netInt | (~maskInt >>> 0)) >>> 0;
+    const intToIp = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+    const total = Math.pow(2, 32 - prefix);
+    const usable = prefix >= 31 ? (prefix === 32 ? 1 : 2) : Math.max(0, total - 2);
+    return {
+      cidr: `${intToIp(netInt)}/${prefix}`,
+      network: intToIp(netInt),
+      broadcast: intToIp(bcastInt),
+      mask: intToIp(maskInt),
+      wildcard: intToIp((~maskInt) >>> 0),
+      firstHost: prefix >= 31 ? intToIp(netInt) : intToIp(netInt + 1),
+      lastHost: prefix >= 31 ? intToIp(bcastInt) : intToIp(bcastInt - 1),
+      total,
+      usable,
+    };
+  }, [cidrInput]);
+
+  return (
+    <div className="space-y-6 font-mono">
+      <div className="p-6 rounded-2xl bg-[#0c162d]/90 border border-slate-800 shadow-xl space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-white font-bold text-xs uppercase tracking-wider">
+            <Terminal className="w-4 h-4 text-cyan-400" />
+            <span>CIDR &amp; IP SUBNET CALCULATOR</span>
+          </div>
+          <span className="text-[11px] text-emerald-400 font-bold">100% Free Client-Side</span>
+        </div>
+        <input
+          type="text"
+          value={cidrInput}
+          onChange={(e) => setCidrInput(e.target.value)}
+          placeholder="192.168.10.0/24"
+          className="w-full p-3.5 bg-[#071126] border border-slate-700/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+        />
+        <div className="flex flex-wrap gap-2">
+          {['192.168.1.0/24', '10.0.0.0/16', '172.16.0.0/20', '203.0.113.0/29'].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setCidrInput(preset)}
+              className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-cyan-300 hover:border-cyan-400 cursor-pointer"
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {computed.error ? (
+        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 flex-shrink-0 text-red-400" />
+          <span>{computed.error}</span>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[
+            ['Canonical CIDR', computed.cidr],
+            ['Network Address', computed.network],
+            ['Broadcast Address', computed.broadcast],
+            ['Subnet Mask', computed.mask],
+            ['Wildcard Mask (ACL)', computed.wildcard],
+            ['Usable Host Range', `${computed.firstHost} - ${computed.lastHost}`],
+            ['Usable Hosts', computed.usable.toLocaleString()],
+            ['Total IPs in Block', computed.total.toLocaleString()],
+          ].map(([label, val]) => (
+            <div key={label} className="p-4 rounded-xl bg-[#0c162d]/90 border border-slate-800 space-y-1">
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider">{label}</div>
+              <div className="text-sm font-bold text-cyan-300">{val}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ─── 4. Conversational Sidekick for Utility Decoders ─────────────────────────
 const UtilitySidekick = ({ toolId }) => {
   const [messages, setMessages] = useState([]);
@@ -387,6 +478,9 @@ const UtilitySidekick = ({ toolId }) => {
     } else if (toolId === 'base64-decoder') {
       greeting =
         '👋 **Base64 Translator sidekick active!** Paste Base64 or plaintext on the left to encode/decode in real-time. Remember: Base64 is encoding, not encryption!';
+    } else if (toolId === 'subnet-calculator') {
+      greeting =
+        '👋 **Subnet Calculator sidekick active!** Enter any IPv4 CIDR block (like 10.0.0.0/16) to compute netmasks, broadcast IDs, and firewall ACL wildcard masks instantly.';
     } else {
       greeting =
         '👋 **URL Sanitizer sidekick active!** Paste a URL on the left to isolate query parameters and inspect for dangerous open-redirect or parameter pollution vectors.';
@@ -407,6 +501,8 @@ const UtilitySidekick = ({ toolId }) => {
         botResponse = `🔍 **Intelligence**: When analyzing JWTs, inspect the "alg" header field. Setting "alg": "none" was a classic CVE vulnerability in broken JWT validation libraries.`;
       } else if (toolId === 'base64-decoder') {
         botResponse = `📝 **Encoding Tip**: Base64 strings will often end with "=" or "==" padding characters to satisfy 24-bit alignment constraints.`;
+      } else if (toolId === 'subnet-calculator') {
+        botResponse = `🧮 **CIDR Tip**: Wildcard masks are the bitwise inverse of subnet masks — commonly used in Cisco ACLs and boundary firewall rules.`;
       } else {
         botResponse = `🔗 **URL Security**: Check for double-encoded characters in URL query strings (e.g. %252f), which can bypass simple WAF rules.`;
       }
@@ -471,6 +567,7 @@ export default function UtilityToolView({ toolId }) {
         {toolId === 'jwt-parser' && <JwtParserView />}
         {toolId === 'base64-decoder' && <Base64DecoderView />}
         {toolId === 'url-sanitizer' && <UrlSanitizerView />}
+        {toolId === 'subnet-calculator' && <SubnetCalculatorView />}
       </div>
 
       <div className="lg:col-span-4">

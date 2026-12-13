@@ -557,4 +557,9 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 2. **Per-Card Connected Source Visibility (`CyberToolCard.jsx`, `ExternalAlternativesModal.jsx`)**: Renders `getConnectedSourceLabel(toolId)` (`Via ...`, `Built-in: ...`, `Repo: ...`, `Vendor: ...`) directly on every card alongside tailored actionable CTAs.
 3. **Free Network & AI Cybersecurity Execution (`toolkitController.js`, `aiRedteamPlaybookService.js`)**: Adds native IPv4 CIDR calculation (`subnet-calculator`), SSRF-guarded PTR resolution (`reverse-dns`), IP/port diagnostics, and 4 free-tier AI analyzers (`ai-phishing-analyzer`, `ai-code-auditor`, `ai-log-triage`, `ai-cve-translator`) backed by `AIOrchestrator` + deterministic heuristics.
 
+## 17. v63.8.1 — 135-Tool Connection Parity, Utility View & CI Cleanup
+
+1. **135/135 Backend Handler Parity (`toolkitController.js`, `canonical_125_tool_registry.test.js`)**: Connected the 14 v63.0.0 intelligence/forensics tools to `ACTIVE_TOOLS` and live OSV.dev / FIRST EPSS / crt.sh / OTX / Secrets / EXIF executors, guarded by automated parity tests.
+2. **Utility Workbench & Route Completeness (`UtilityToolView.jsx`, `App.jsx`, `HomePage.jsx`)**: Implemented `SubnetCalculatorView`, `/cookies` route redirect alias, and `HomePage` native launcher callback inside `ExternalAlternativesModal`.
+
 

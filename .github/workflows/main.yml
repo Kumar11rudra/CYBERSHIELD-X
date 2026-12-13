@@ -80,7 +80,7 @@ jobs:
     name: Deploy → Google Cloud Run
     runs-on: ubuntu-latest
     needs: build-and-test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.GCP_CLOUD_RUN_ENABLED == 'true'
 
     steps:
       - name: ⬇️ Checkout Code

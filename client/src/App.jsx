@@ -175,6 +175,7 @@ const AppRoutes = () => (
       <Route path="privacy" element={<PrivacyPolicyPage />} />
       <Route path="terms" element={<TermsOfServicePage />} />
       <Route path="cookie-policy" element={<CookiePolicyPage />} />
+      <Route path="cookies" element={<Navigate replace to="/cookie-policy" />} />
       <Route path="acceptable-use" element={<AcceptableUsePolicyPage />} />
       <Route path="security-info" element={<SecurityInformationPage />} />
       <Route path="contact" element={<ContactPage />} />
@@ -240,6 +241,7 @@ const ROUTE_TITLES = {
   '/privacy': 'Privacy Policy — CyberShield X',
   '/terms': 'Terms of Service — CyberShield X',
   '/cookie-policy': 'Cookie Policy — CyberShield X',
+  '/cookies': 'Cookie Policy — CyberShield X',
   '/acceptable-use': 'Acceptable Use Policy — CyberShield X',
   '/security-info': 'Security Information — CyberShield X',
   '/nexus-admin': 'Nexus Command — CyberShield X',

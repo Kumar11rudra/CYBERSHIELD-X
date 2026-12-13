@@ -135,4 +135,36 @@ describe('Phase 92: Free Network Tools, Pro Portals & AI Security Analyzers', ()
       });
     expect(oversizedRes.status).toBe(400);
   });
+
+  it('executes newly connected v63.0.0 tools cleanly instead of returning COMING_SOON', async () => {
+    const secretsRes = await request(app)
+      .post('/api/toolkit/execute')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        toolId: 'secrets-gitguardian',
+        target: 'const awsKey = "AKIAIOSFODNN7EXAMPLE";',
+      });
+    expect(secretsRes.status).toBe(200);
+    expect(secretsRes.body.success).toBe(true);
+
+    const pcapRes = await request(app)
+      .post('/api/toolkit/execute')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        toolId: 'pcap-threat-analyzer',
+        target: 'capture.pcap',
+      });
+    expect(pcapRes.status).toBe(200);
+    expect(pcapRes.body.results.portalUrl).toContain('apackets.com');
+
+    const stegoRes = await request(app)
+      .post('/api/toolkit/execute')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        toolId: 'steganography-detector',
+        target: 'evidence.png',
+      });
+    expect(stegoRes.status).toBe(200);
+    expect(stegoRes.body.results.portalUrl).toContain('aperisolve.com');
+  });
 });
