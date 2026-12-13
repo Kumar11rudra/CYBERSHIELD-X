@@ -1,9 +1,15 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Link2, ShieldCheck, AlertCircle, ArrowUpRight, Flame, Zap } from 'lucide-react';
+import { Link2, ShieldCheck, AlertCircle, ArrowUpRight, Flame, Zap, ArrowRight, GitBranch, Lock } from 'lucide-react';
 import { getCategoryTheme, CATEGORY_ARCHETYPE_MAP } from './toolThemes';
 import AnimatedToolAvatar from './AnimatedToolAvatar';
-import { getAlternativesForTool, isToolOnline, getOfficialRepository } from './externalAlternatives';
+import {
+  getAlternativesForTool,
+  isToolOnline,
+  getOfficialRepository,
+  getToolAccessTier,
+  getConnectedSourceLabel,
+} from './externalAlternatives';
 
 /**
  * 🛡️ CyberToolCard
@@ -42,15 +48,17 @@ function CyberToolCard({
   // Resolve centralized theme tokens (pastel & dark tokens)
   const theme = getCategoryTheme(toolCategory);
 
-  // Dynamic external status
+  // Dynamic external & built-in source classification
+  const accessTier = getToolAccessTier(safeTool.id);
+  const connectedSource = getConnectedSourceLabel(safeTool.id);
   const isOnline = isToolOnline(safeTool.id);
   const repoUrl = getOfficialRepository(safeTool.id);
   const alternatives = getAlternativesForTool(safeTool.id);
-  const extCount = isOnline ? 1 : (repoUrl ? 1 : 0);
+  const extCount = isOnline || accessTier === 'COMMERCIAL' ? 1 : (repoUrl ? 1 : 0);
 
-  // Login indicator (true if tool requires authentication)
+  // Access / login indicator aligned with tier
   const requiresLogin = Boolean(
-    safeTool.requiresAuth || safeTool.authRequired || safeTool.requiresApiKey
+    accessTier === 'COMMERCIAL' || safeTool.requiresAuth || safeTool.authRequired || safeTool.requiresApiKey
   );
 
   // Authoritative external discovery invocation: routes to alternatives modal
@@ -147,7 +155,7 @@ function CyberToolCard({
         </div>
       </div>
 
-      {/* ── Tool Identity & Description ── */}
+      {/* ── Tool Identity, Description & Connected External Source Name ── */}
       <div className="flex-1 flex flex-col justify-start text-left mb-2 overflow-hidden">
         <h3
           className="text-sm sm:text-[15px] font-extrabold text-slate-900 tracking-tight leading-snug line-clamp-1 break-words mb-1"
@@ -158,23 +166,49 @@ function CyberToolCard({
         <p className="text-[11px] text-slate-600 line-clamp-2 leading-snug font-normal break-words">
           {toolDesc}
         </p>
+        <p
+          data-testid="connected-source-label"
+          className="mt-1.5 text-[10px] font-semibold text-slate-800 bg-white/60 border border-slate-900/10 rounded-md px-2 py-0.5 truncate"
+          title={connectedSource}
+        >
+          {connectedSource}
+        </p>
       </div>
 
-      {/* ── Metadata Row: External Tool Count & Login Indicator ── */}
+      {/* ── Metadata Row: External Source Type & Login Indicator ── */}
       <div className="flex items-center justify-between gap-2 text-[10px] font-medium text-slate-700 mb-2 pt-1.5 border-t border-slate-900/5">
         <span
           data-testid="external-badge"
           className="inline-flex items-center gap-1 shrink-0 truncate"
         >
-          <Link2 size={11} className="text-slate-600 shrink-0" />
-          <span>{isOnline ? 'External Service' : (repoUrl ? 'External: Repo Available' : 'External: Coming Soon')}</span>
+          {accessTier === 'REPOSITORY' ? (
+            <GitBranch size={11} className="text-slate-600 shrink-0" />
+          ) : accessTier === 'COMMERCIAL' ? (
+            <Lock size={11} className="text-violet-600 shrink-0" />
+          ) : (
+            <Link2 size={11} className="text-slate-600 shrink-0" />
+          )}
+          <span>
+            {accessTier === 'FREE_WEB'
+              ? 'External Service'
+              : accessTier === 'NATIVE_FREE'
+              ? 'Built-in Free'
+              : accessTier === 'COMMERCIAL'
+              ? 'Pro / Vendor'
+              : 'Tool Repository'}
+          </span>
         </span>
 
         <span className="inline-flex items-center gap-1 shrink-0 text-slate-600 truncate">
           {requiresLogin ? (
             <>
               <AlertCircle size={11} className="text-amber-600 shrink-0" />
-              <span>Requires login</span>
+              <span>{accessTier === 'COMMERCIAL' ? 'Sign-In / Paid' : 'Requires login'}</span>
+            </>
+          ) : accessTier === 'REPOSITORY' ? (
+            <>
+              <ShieldCheck size={11} className="text-indigo-600 shrink-0" />
+              <span>Open Source</span>
             </>
           ) : (
             <>
@@ -196,7 +230,7 @@ function CyberToolCard({
         />
       </div>
 
-      {/* ── Action Row: Truthful Policy Representation ── */}
+      {/* ── Action Row: Truthful Actionable CTA ── */}
       <div className="pt-0.5 w-full mt-auto">
         <button
           type="button"
@@ -204,10 +238,17 @@ function CyberToolCard({
           aria-label={`View alternatives for ${toolName}`}
           className="w-full py-2 px-3 rounded-xl text-[11px] font-bold text-white shadow-xs transition-all duration-150 hover:opacity-95 active:scale-[0.98] flex items-center justify-center gap-1.5 group/btn cursor-pointer"
           style={{
-            backgroundColor: isOnline ? (theme.btnColor || theme.accent) : '#475569',
+            backgroundColor:
+              accessTier === 'FREE_WEB'
+                ? theme.btnColor || theme.accent
+                : accessTier === 'NATIVE_FREE'
+                ? '#059669'
+                : accessTier === 'COMMERCIAL'
+                ? '#6d28d9'
+                : '#475569',
           }}
         >
-          {isOnline ? (
+          {accessTier === 'FREE_WEB' ? (
             <>
               <span>External Website</span>
               <span className="sr-only"> — View Alternatives</span>
@@ -217,10 +258,23 @@ function CyberToolCard({
                 className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform shrink-0"
               />
             </>
+          ) : accessTier === 'NATIVE_FREE' ? (
+            <>
+              <span>Built-in Free Tool</span>
+              <span className="sr-only"> — Launch Tool</span>
+              <ArrowRight size={14} strokeWidth={2.5} className="shrink-0" />
+            </>
+          ) : accessTier === 'COMMERCIAL' ? (
+            <>
+              <span>Vendor Site (Pro)</span>
+              <span className="sr-only"> — View Alternatives</span>
+              <ArrowUpRight size={14} strokeWidth={2.5} className="shrink-0" />
+            </>
           ) : (
             <>
-              <span>COMING SOON</span>
+              <span>Open Repository</span>
               <span className="sr-only"> — View Alternatives</span>
+              <ArrowUpRight size={14} strokeWidth={2.5} className="shrink-0" />
             </>
           )}
         </button>

@@ -30,7 +30,7 @@ import { getCategoryTheme } from './toolThemes';
 
 import AnimatedToolAvatar from './AnimatedToolAvatar';
 
-import { getToolAlternativesEntry } from './externalAlternatives';
+import { getToolAlternativesEntry, getToolAccessTier } from './externalAlternatives';
 
 
 
@@ -127,6 +127,7 @@ export default function ExternalAlternativesModal({
   const theme = getCategoryTheme(toolCategory);
 
   const entry = getToolAlternativesEntry(tool.id);
+  const accessTier = getToolAccessTier(tool.id);
 
   const alternatives = entry?.alternatives || [];
 
@@ -550,30 +551,38 @@ export default function ExternalAlternativesModal({
 
             ) : (
 
-              /* Verified COMING_SOON State */
+              /* Verified Built-in Free or Open-Source Tool Repository State (Zero Coming Soon) */
               <div className="p-6 rounded-xl bg-slate-900/60 border border-slate-800 text-center space-y-4">
-                <div className="w-12 h-12 mx-auto rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-slate-300">
-                  <Lock size={22} />
+                <div className="w-12 h-12 mx-auto rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-cyan-300">
+                  {accessTier === 'REPOSITORY' ? <GitBranch size={22} /> : <Shield size={22} />}
                 </div>
 
                 <div className="space-y-1.5 max-w-md mx-auto">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                    COMING SOON
+                  <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
+                    accessTier === 'REPOSITORY'
+                      ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                      : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  }`}>
+                    {accessTier === 'REPOSITORY' ? 'OPEN-SOURCE CLI / TOOL REPOSITORY' : 'NATIVE FREE CYBERSHIELD ENGINE'}
                   </div>
                   <h3 className="text-sm font-bold text-slate-100">
                     Proprietary CyberShield X Architecture
                   </h3>
-                  <div className="text-xs text-amber-400 font-semibold">
-                    No Genuine Browser Alternative Available
+                  <div className={`text-xs font-semibold ${accessTier === 'REPOSITORY' ? 'text-indigo-300' : 'text-emerald-400'}`}>
+                    {accessTier === 'REPOSITORY'
+                      ? 'Verified Open-Source Project Repository & Native Workspace'
+                      : '100% Free Built-In CyberShield X Execution Engine'}
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    This security tool operates as a command-line binary, desktop software, self-hosted platform, or proprietary native engine. In accordance with the 100+ Tools External Website Policy, no genuine browser-based service is currently available.
+                    {accessTier === 'REPOSITORY'
+                      ? 'This security utility runs as an open-source CLI binary, desktop suite, or self-hosted framework. Launch its official repository directly or use CyberShield X built-in diagnostic execution.'
+                      : 'Runs natively inside CyberShield X at zero cost with no third-party signup required.'}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-black/40 border border-slate-800/80 text-xs font-mono text-slate-400 text-left max-w-md mx-auto">
-                  <div className="text-cyan-400 font-bold mb-1">AUDIT RATIONALE:</div>
-                  <div>{entry?.rationale || 'Command-line, desktop, or native platform orchestrator with zero verified public browser service.'}</div>
+                  <div className="text-cyan-400 font-bold mb-1">ENGINE DETAILS:</div>
+                  <div>{entry?.rationale || 'Built-in CyberShield X security analysis engine and verified project repository integration.'}</div>
                 </div>
 
                 {/* If official repository exists, render Official Repository CTA */}

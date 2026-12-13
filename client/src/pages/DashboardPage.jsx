@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getAllTools, getAllCategories } from '../components/toolkit/toolConfig';
 import { CATEGORY_ARCHETYPE_MAP } from '../components/toolkit/cards/toolThemes';
-import { isToolOnline } from '../components/toolkit/cards/externalAlternatives';
+import { getToolAccessTier, isToolWorkingFree } from '../components/toolkit/cards/externalAlternatives';
 import ToolGrid from '../components/toolkit/cards/ToolGrid';
 import ExternalAlternativesModal from '../components/toolkit/cards/ExternalAlternativesModal';
 import BrandLogo from '../components/common/BrandLogo';
@@ -167,45 +167,50 @@ export default function DashboardPage() {
     });
   }, [canonicalTools, selectedCategory, debouncedQuery]);
 
-  // Tab badge counts across active domain/search
-  const { availableTabCount, comingSoonTabCount } = useMemo(() => {
-    let available = 0;
-    let comingSoon = 0;
+  // Tab badge counts across active domain/search (Free & Working, Tool Repository, Pro & Account)
+  const { freeTabCount, repoTabCount, commercialTabCount } = useMemo(() => {
+    let free = 0;
+    let repo = 0;
+    let commercial = 0;
     domainAndSearchTools.forEach((tool) => {
-      if (isToolOnline(tool.id)) available++;
-      else comingSoon++;
+      const tier = getToolAccessTier(tool.id);
+      if (tier === 'FREE_WEB' || tier === 'NATIVE_FREE') free++;
+      else if (tier === 'COMMERCIAL') commercial++;
+      else repo++;
     });
-    return { availableTabCount: available, comingSoonTabCount: comingSoon };
+    return { freeTabCount: free, repoTabCount: repo, commercialTabCount: commercial };
   }, [domainAndSearchTools]);
 
-  // Apply Status Filter + always sort Available (Working) tools first
+  // Apply 3-Tab Status Filter + sort Free & Working tools first
   const filteredTools = useMemo(() => {
+    const tierWeight = { FREE_WEB: 4, NATIVE_FREE: 3, COMMERCIAL: 2, REPOSITORY: 1 };
     const byStatus = domainAndSearchTools.filter((tool) => {
-      const online = isToolOnline(tool.id);
-      if (statusFilter === 'AVAILABLE') return online;
-      if (statusFilter === 'COMING_SOON') return !online;
+      const tier = getToolAccessTier(tool.id);
+      if (statusFilter === 'FREE') return tier === 'FREE_WEB' || tier === 'NATIVE_FREE';
+      if (statusFilter === 'REPOSITORY') return tier === 'REPOSITORY';
+      if (statusFilter === 'COMMERCIAL') return tier === 'COMMERCIAL';
       return true;
     });
 
     return [...byStatus].sort((a, b) => {
-      const aOnline = isToolOnline(a.id) ? 1 : 0;
-      const bOnline = isToolOnline(b.id) ? 1 : 0;
-      return bOnline - aOnline;
+      const aW = tierWeight[getToolAccessTier(a.id)] || 0;
+      const bW = tierWeight[getToolAccessTier(b.id)] || 0;
+      return bW - aW;
     });
   }, [domainAndSearchTools, statusFilter]);
 
-  // Dynamic breakdown of working external websites vs coming soon / repository tools
-  const { workingCount, comingSoonCount } = useMemo(() => {
+  // Dynamic breakdown across active filter selection
+  const { workingCount, repoCount, commercialCount } = useMemo(() => {
     let working = 0;
-    let comingSoon = 0;
+    let repo = 0;
+    let commercial = 0;
     filteredTools.forEach((tool) => {
-      if (isToolOnline(tool.id)) {
-        working++;
-      } else {
-        comingSoon++;
-      }
+      const tier = getToolAccessTier(tool.id);
+      if (isToolWorkingFree(tool.id)) working++;
+      else if (tier === 'COMMERCIAL') commercial++;
+      else repo++;
     });
-    return { workingCount: working, comingSoonCount: comingSoon };
+    return { workingCount: working, repoCount: repo, commercialCount: commercial };
   }, [filteredTools]);
 
   // Navigation Handler for "Open Tool ↗"
@@ -387,8 +392,8 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* ── Primary Status Filter Tabs + Crisp Custom-Arrow Domain Dropdown ── */}
-          <div className="w-full max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-2 pt-0.5">
+          {/* ── 3-Tab Actionable Filter Strip + Crisp Custom-Arrow Domain Dropdown ── */}
+          <div className="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-2 pt-0.5">
             {[
               {
                 id: 'ALL',
@@ -396,13 +401,18 @@ export default function DashboardPage() {
                 activeClass: 'bg-cyan-500 text-slate-950 border-cyan-400',
               },
               {
-                id: 'AVAILABLE',
-                label: `Available (${availableTabCount})`,
+                id: 'FREE',
+                label: `Free & Working (${freeTabCount})`,
                 activeClass: 'bg-emerald-500 text-slate-950 border-emerald-400',
               },
               {
-                id: 'COMING_SOON',
-                label: `Coming Soon (${comingSoonTabCount})`,
+                id: 'REPOSITORY',
+                label: `Tool Repository (${repoTabCount})`,
+                activeClass: 'bg-indigo-400 text-slate-950 border-indigo-300',
+              },
+              {
+                id: 'COMMERCIAL',
+                label: `Pro & Account (${commercialTabCount})`,
                 activeClass: 'bg-amber-400 text-slate-950 border-amber-300',
               },
             ].map((tab) => {
@@ -460,13 +470,15 @@ export default function DashboardPage() {
               {filteredTools.length === 1 ? 'tool' : 'tools'} available
             </span>
             <span className="text-slate-400 text-xs font-normal">
-              (<span className="text-emerald-400 font-semibold">{workingCount} Working Websites</span>
+              (<span className="text-emerald-400 font-semibold">{workingCount} Free & Working</span>
               <span className="text-slate-500 mx-1.5">•</span>
-              <span className="text-amber-400 font-semibold">{comingSoonCount} Coming Soon / Repository</span>)
+              <span className="text-indigo-300 font-semibold">{repoCount} Tool Repositories</span>
+              <span className="text-slate-500 mx-1.5">•</span>
+              <span className="text-amber-300 font-semibold">{commercialCount} Pro & Account</span>)
             </span>
             {statusFilter !== 'ALL' && (
               <span className="text-cyan-400 font-medium">
-                [{statusFilter === 'AVAILABLE' ? 'Available Only' : 'Coming Soon Only'}]
+                [{statusFilter === 'FREE' ? 'Free & Working Only' : statusFilter === 'REPOSITORY' ? 'Tool Repositories Only' : 'Pro & Account Only'}]
               </span>
             )}
             {selectedCategory !== 'ALL' && (

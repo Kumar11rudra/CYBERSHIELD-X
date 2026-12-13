@@ -254,7 +254,19 @@ export const COMMAND_MAP = {
   'malwarebazaar-lookup': { toolId: 'malwarebazaar-lookup', label: 'abuse.ch MalwareBazaar Sample Intel', category: 'Malware Analysis', defaultTarget: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'urlscan-sandbox': { toolId: 'urlscan-sandbox', label: 'urlscan.io Web Browser Sandbox', category: 'Threat Intelligence', defaultTarget: 'https://example.com' },
   'osv-dependency-audit': { toolId: 'osv-dependency-audit', label: 'OSV Open Source Vulnerability DB', category: 'DevSecOps', defaultTarget: 'package-lock.json' },
-  'alienvault-otx-workspace': { toolId: 'alienvault-otx-workspace', label: 'AlienVault OTX Threat Intelligence Exchange', category: 'Threat Intelligence', defaultTarget: '8.8.8.8' }
+  'alienvault-otx-workspace': { toolId: 'alienvault-otx-workspace', label: 'AlienVault OTX Threat Intelligence Exchange', category: 'Threat Intelligence', defaultTarget: '8.8.8.8' },
+
+  // Phase 92 Network, Commercial & Free-Tier AI Cybersecurity Tools (10 Tools)
+  'ip-geolocation': { toolId: 'ip-geolocation', label: 'IP Geolocation & ASN Mapper', category: 'DNS & Network Intelligence', defaultTarget: '8.8.8.8' },
+  'subnet-calculator': { toolId: 'subnet-calculator', label: 'CIDR & IP Subnet Calculator', category: 'DNS & Network Intelligence', defaultTarget: '192.168.1.0/24' },
+  'port-checker': { toolId: 'port-checker', label: 'Open Port & Firewall Tester', category: 'DNS & Network Intelligence', defaultTarget: 'example.com' },
+  'reverse-dns': { toolId: 'reverse-dns', label: 'Reverse DNS (PTR) & Ping Toolkit', category: 'DNS & Network Intelligence', defaultTarget: '1.1.1.1' },
+  'nessus-pro': { toolId: 'nessus-pro', label: 'Tenable Nessus Vulnerability Suite', category: 'Vulnerability Assessment', defaultTarget: 'example.com' },
+  'qualys-vmdr': { toolId: 'qualys-vmdr', label: 'Qualys VMDR Cloud Platform', category: 'Vulnerability Assessment', defaultTarget: 'example.com' },
+  'ai-phishing-analyzer': { toolId: 'ai-phishing-analyzer', label: 'AI Phishing & Email Header Analyzer', category: 'AI / LLM Security', defaultTarget: 'Urgent verify bank account immediately' },
+  'ai-code-auditor': { toolId: 'ai-code-auditor', label: 'AI Code & Config Security Reviewer', category: 'AI / LLM Security', defaultTarget: 'SELECT * FROM users WHERE id = ' },
+  'ai-log-triage': { toolId: 'ai-log-triage', label: 'AI Log & Incident Triage Engine', category: 'AI / LLM Security', defaultTarget: 'Failed password for invalid user admin from 185.220.101.4' },
+  'ai-cve-translator': { toolId: 'ai-cve-translator', label: 'AI CVE & Scan Impact Translator', category: 'AI / LLM Security', defaultTarget: 'CVE-2024-3094' }
 };
 
 // Auto-register any remaining canonical tools dynamically to ensure 100% catalog coverage

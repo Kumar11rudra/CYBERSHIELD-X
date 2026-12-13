@@ -65,7 +65,10 @@ const ACTIVE_TOOLS = new Set([
   'volatility', 'sleuthkit', 'plaso', 'ghidra', 'radare2',
   'aircrack', 'aircrack-ng', 'kismet', 'wifite', 'bt-scanner', 'domain-twist',
   'burp', 'openvas', 'gophish', 'evilginx-audit', 'cis-cat',
-  'garak', 'llm-redteam', 'prompt-fuzzer', 'misp-feed', 'playbook-runner'
+  'garak', 'llm-redteam', 'prompt-fuzzer', 'misp-feed', 'playbook-runner',
+  'ip-geolocation', 'subnet-calculator', 'port-checker', 'reverse-dns',
+  'nessus-pro', 'qualys-vmdr',
+  'ai-phishing-analyzer', 'ai-code-auditor', 'ai-log-triage', 'ai-cve-translator'
 ]);
 
 const parseDnsFromResponse = (resData) => {
@@ -368,6 +371,48 @@ const executeTool = async (req, res) => {
       const pbResults = await aiRedteamPlaybookService.orchestratePlaybook(target);
       return res.json({ success: true, results: pbResults });
     }
+    if (['ai-phishing-analyzer', 'ai-code-auditor', 'ai-log-triage', 'ai-cve-translator'].includes(toolId)) {
+      if (typeof target !== 'string' || target.trim().length === 0 || target.length > 12000) {
+        return res.status(400).json({ error: 'Input must be a non-empty string up to 12,000 characters.' });
+      }
+      const aiResults = await aiRedteamPlaybookService.analyzeWithCyberAI(toolId, target);
+      return res.json({ success: true, results: aiResults });
+    }
+    if (toolId === 'subnet-calculator') {
+      const match = String(target).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+      if (!match) {
+        return res.status(400).json({ error: 'Enter a valid IPv4 CIDR block (e.g., 192.168.10.0/24).' });
+      }
+      const octets = [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
+      const prefix = Number(match[5]);
+      if (octets.some((o) => o < 0 || o > 255) || prefix < 0 || prefix > 32) {
+        return res.status(400).json({ error: 'Invalid IPv4 octet or CIDR prefix (0-32).' });
+      }
+      const ipInt = ((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>> 0;
+      const maskInt = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+      const netInt = (ipInt & maskInt) >>> 0;
+      const bcastInt = (netInt | (~maskInt >>> 0)) >>> 0;
+      const intToIp = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+      const totalAddresses = Math.pow(2, 32 - prefix);
+      const usableHosts = prefix >= 31 ? (prefix === 32 ? 1 : 2) : Math.max(0, totalAddresses - 2);
+      const firstHost = prefix >= 31 ? intToIp(netInt) : intToIp(netInt + 1);
+      const lastHost = prefix >= 31 ? intToIp(bcastInt) : intToIp(bcastInt - 1);
+      return res.json({
+        success: true,
+        results: {
+          cidr: `${intToIp(netInt)}/${prefix}`,
+          networkAddress: intToIp(netInt),
+          broadcastAddress: intToIp(bcastInt),
+          subnetMask: intToIp(maskInt),
+          wildcardMask: intToIp((~maskInt) >>> 0),
+          firstUsableHost: firstHost,
+          lastUsableHost: lastHost,
+          totalAddresses,
+          usableHosts,
+          summary: `CIDR ${intToIp(netInt)}/${prefix}: ${usableHosts} usable hosts (${firstHost} - ${lastHost}), Mask ${intToIp(maskInt)}.`
+        }
+      });
+    }
 
     const cleanTarget = sanitizeTarget(target);
 
@@ -406,6 +451,91 @@ const executeTool = async (req, res) => {
     if (toolId === 'mac-lookup') {
       const macResults = await networkToolService.lookupMac(cleanTarget);
       return res.json({ success: true, results: macResults });
+    }
+
+    // Phase 92: Reverse DNS (PTR) & IP Geolocation & Open Port Check & Vendor Pro Notice
+    if (toolId === 'reverse-dns') {
+      if (!net.isIP(cleanTarget)) {
+        return res.status(400).json({ error: 'Enter a valid public IPv4 or IPv6 address for Reverse DNS lookup.' });
+      }
+      const isPrivate = await toolsController.isPrivateOrLoopback(cleanTarget);
+      if (isPrivate) return res.status(400).json({ error: 'Private or loopback IPs are not permitted.' });
+      let hostnames = [];
+      try {
+        hostnames = await require('dns').promises.reverse(cleanTarget);
+      } catch {
+        hostnames = [];
+      }
+      return res.json({
+        success: true,
+        results: {
+          ip: cleanTarget,
+          ptrHostnames: hostnames,
+          summary: hostnames.length > 0 ? `Reverse PTR resolved ${cleanTarget} -> ${hostnames.join(', ')}` : `No public PTR record returned for ${cleanTarget}.`
+        }
+      });
+    }
+
+    if (toolId === 'ip-geolocation') {
+      if (!net.isIP(cleanTarget)) {
+        return res.status(400).json({ error: 'Enter a valid public IPv4 or IPv6 address.' });
+      }
+      const isPrivate = await toolsController.isPrivateOrLoopback(cleanTarget);
+      if (isPrivate) return res.status(400).json({ error: 'Private or loopback IPs are not permitted.' });
+      let ptrHostnames = [];
+      try {
+        ptrHostnames = await require('dns').promises.reverse(cleanTarget);
+      } catch {
+        ptrHostnames = [];
+      }
+      return res.json({
+        success: true,
+        results: {
+          ip: cleanTarget,
+          ipVersion: net.isIPv6(cleanTarget) ? 'IPv6' : 'IPv4',
+          ptrHostnames,
+          webPortal: 'https://ipinfo.io/',
+          summary: `IP Telemetry verified for public ${net.isIPv6(cleanTarget) ? 'IPv6' : 'IPv4'} host ${cleanTarget}. Open ipinfo.io for full BGP ASN & geo coordinates.`
+        }
+      });
+    }
+
+    if (toolId === 'port-checker') {
+      const isPrivate = await toolsController.isPrivateOrLoopback(cleanTarget);
+      if (isPrivate) return res.status(400).json({ error: 'Private or loopback targets are not permitted.' });
+      const { portEngine } = csiComposition;
+      const targetType = cleanTarget.includes('.') && !net.isIP(cleanTarget) ? 'domain' : 'ip';
+      const probeCtx = new NetworkExecutionContext({ executionId: nextExecId(), targetId: cleanTarget, timeout: 12000, retryPolicy: { maxRetries: 0, backoffMs: 0 } });
+      const evidence = await portEngine.collect({ normalized: cleanTarget, type: targetType, metadata: {}, rawInput: cleanTarget }, probeCtx);
+      const openPorts = evidence
+        .map((e) => {
+          try {
+            const d = JSON.parse(e.data);
+            return d.status === 'open' ? d.port : null;
+          } catch { return null; }
+        })
+        .filter(Boolean);
+      return res.json({
+        success: true,
+        results: {
+          target: cleanTarget,
+          openPorts,
+          summary: openPorts.length > 0 ? `Reachable public TCP ports on ${cleanTarget}: ${openPorts.join(', ')}` : `No standard public TCP ports responded on ${cleanTarget}.`
+        }
+      });
+    }
+
+    if (toolId === 'nessus-pro' || toolId === 'qualys-vmdr') {
+      const vendorUrl = toolId === 'nessus-pro' ? 'https://www.tenable.com/products/nessus' : 'https://www.qualys.com/apps/vulnerability-management/';
+      return res.json({
+        success: true,
+        results: {
+          toolId,
+          target: cleanTarget,
+          commercialPortal: vendorUrl,
+          summary: `${toolId === 'nessus-pro' ? 'Tenable Nessus' : 'Qualys VMDR'} operates as a licensed commercial enterprise scanner at ${vendorUrl}.`
+        }
+      });
     }
 
     // Batch 1: CVE Vulnerability Inspector

@@ -551,4 +551,10 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 2. **Markdown HTML Escaping (`SecurityCopilot.jsx`)**: `renderMarkdownContent` runs `escapeHtml` before markdown formatting transforms inside `dangerouslySetInnerHTML`.
 3. **API Status Version Consistency (`server/index.js`)**: `buildStatusPayload` dynamically reports `require('./package.json').version` instead of a hardcoded `'4.0.0'`.
 
+## 16. v63.8.0 — Zero-Coming-Soon 3-Tab Ecosystem, Connected Card Labels, Free Network & AI Tools
+
+1. **4-State Access Tier Classification (`externalAlternatives.js`, `DashboardPage.jsx`)**: Separates all 135 catalog tools into `FREE_WEB` (68 verified free public tools), `NATIVE_FREE` (14 built-in zero-cost engines), `REPOSITORY` (48 open-source CLI/desktop GitHub repos), and `COMMERCIAL` (5 pro/sign-in vendor portals), with `0` `"COMING_SOON"` states.
+2. **Per-Card Connected Source Visibility (`CyberToolCard.jsx`, `ExternalAlternativesModal.jsx`)**: Renders `getConnectedSourceLabel(toolId)` (`Via ...`, `Built-in: ...`, `Repo: ...`, `Vendor: ...`) directly on every card alongside tailored actionable CTAs.
+3. **Free Network & AI Cybersecurity Execution (`toolkitController.js`, `aiRedteamPlaybookService.js`)**: Adds native IPv4 CIDR calculation (`subnet-calculator`), SSRF-guarded PTR resolution (`reverse-dns`), IP/port diagnostics, and 4 free-tier AI analyzers (`ai-phishing-analyzer`, `ai-code-auditor`, `ai-log-triage`, `ai-cve-translator`) backed by `AIOrchestrator` + deterministic heuristics.
+
 

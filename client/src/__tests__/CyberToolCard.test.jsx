@@ -568,9 +568,9 @@ describe('CyberToolCard Component — Step 4A Interaction Boundary', () => {
 
 
 
-  test('10. canonical 125-tool catalog renders without errors in CyberToolCard', () => {
+  test('10. canonical 135-tool catalog renders without errors in CyberToolCard', () => {
     const allTools = getAllTools();
-    expect(allTools.length).toBe(125);
+    expect(allTools.length).toBe(135);
 
 
 

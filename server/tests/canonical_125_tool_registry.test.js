@@ -32,8 +32,8 @@ describe('🛡️ Canonical 125-Tool Catalog & Consistency Verification', () => 
     fs.unlinkSync(tmpPath);
   });
 
-  it('canonical tool catalog contains exactly 125 tools', () => {
-    expect(allTools.length).toBe(125);
+  it('canonical tool catalog contains exactly 135 tools', () => {
+    expect(allTools.length).toBe(135);
   });
 
   it('every tool has a unique toolId and valid metadata', () => {
@@ -49,10 +49,10 @@ describe('🛡️ Canonical 125-Tool Catalog & Consistency Verification', () => 
       expect(typeof tool.name).toBe('string');
       expect(tool.category).toBeDefined();
     });
-    expect(idSet.size).toBe(125);
+    expect(idSet.size).toBe(135);
   });
 
-  it('terminalExecutionService COMMAND_MAP covers all 125 canonical tools', () => {
+  it('terminalExecutionService COMMAND_MAP covers all 135 canonical tools', () => {
     const termServicePath = path.resolve(__dirname, '../../client/src/services/terminalExecutionService.js');
     const termContent = fs.readFileSync(termServicePath, 'utf8');
 

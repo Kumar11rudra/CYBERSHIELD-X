@@ -251,7 +251,7 @@ export default function LoginPage() {
 
       <AuthShowcasePanel
         variant={isAdminTab ? 'crimson' : 'emerald'}
-        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v63.7.2'}
+        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v63.8.0'}
         headingPrimary={isAdminTab ? 'COMMAND' : 'SECURE'}
         headingAccent={isAdminTab ? 'CONTROL' : 'ACCESS'}
         subtitle={
@@ -290,7 +290,7 @@ export default function LoginPage() {
                     : 'bg-cyber-green/10 text-cyber-green border-cyber-green/30'
                 }`}
               >
-                v63.7.2
+                v63.8.0
               </span>
             </div>
           </div>

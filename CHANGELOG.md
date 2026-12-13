@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v63.8.0] - 2026-12-13
+### Zero-Coming-Soon 3-Tab Ecosystem, Connected Source Card Labels, Free Network Tools & AI Cyber Tools
+- **Zero-Coming-Soon 3-Tab Classification (`DashboardPage.jsx`, `externalAlternatives.js`)**: Eliminated all `"COMING SOON"` badges and labels across 135 tools, organizing the Dashboard into `All (100+)`, `Free & Working (82)` (verified public web links + CyberShield built-in engines), `Tool Repository (48)` (open-source CLI & self-hosted GitHub repos), and `Pro & Account (5)` (commercial/login-required vendor portals).
+- **Connected Link Visibility on Every Card (`CyberToolCard.jsx`, `ExternalAlternativesModal.jsx`)**: Every card displays its actual tool title along with the exact connected service, built-in engine, GitHub repository (`owner/repo`), or vendor name (`getConnectedSourceLabel`) directly underneath.
+- **Free Network Diagnostics & Commercial Pro Catalog Expansion (`toolConfig.js`, `terminalExecutionService.js`, `toolkitController.js`)**: Added `ip-geolocation`, `subnet-calculator` (native bitwise CIDR math), `port-checker`, and `reverse-dns` (SSRF-guarded PTR lookup), plus Commercial `nessus-pro` and `qualys-vmdr` portals.
+- **Free-Tier AI Cybersecurity Tools (`aiRedteamPlaybookService.js`, `toolkitController.js`)**: Added `ai-phishing-analyzer`, `ai-code-auditor`, `ai-log-triage`, and `ai-cve-translator` running via CyberShield X's free Gemini 2.5 Flash / Groq Qwen 27B orchestrator with deterministic local security heuristics fallback.
+
 ## [v63.7.2] - 2026-12-12
 ### CyberBot Outside-Tap Hide, Conversation Persistence, XSS Defense & Audit Fixes
 - **CyberBot Copilot UX & Security (`SecurityCopilot.jsx`, `SecurityCopilotAvatar.test.jsx`)**: Added click/touch-outside (`mousedown`/`touchstart`) & `Escape` minimize behavior so tapping the main screen hides the popup cleanly while tapping the CyberBot avatar re-opens it; persisted conversation history in `sessionStorage` until explicit `Clear`; escaped raw HTML before markdown rendering to prevent XSS injection inside `dangerouslySetInnerHTML`.

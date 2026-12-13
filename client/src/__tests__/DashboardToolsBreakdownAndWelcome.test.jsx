@@ -67,7 +67,7 @@ describe('Dashboard Tools Breakdown & Welcome Modal Reliability', () => {
     sessionStorage.clear();
   });
 
-  test('1. Renders 100+ tools available with Available / Coming Soon status filters', () => {
+  test('1. Renders 100+ tools available with 3 actionable status tabs (Zero Coming Soon)', () => {
     act(() => {
       root.render(
         <MemoryRouter initialEntries={['/dashboard']}>
@@ -78,29 +78,40 @@ describe('Dashboard Tools Breakdown & Welcome Modal Reliability', () => {
 
     const infoBar = container.textContent;
     expect(infoBar).toContain('100+ tools available');
-    expect(infoBar).toContain('55 Working Websites');
-    expect(infoBar).toContain('70 Coming Soon / Repository');
+    expect(infoBar).toContain('82 Free & Working');
+    expect(infoBar).toContain('48 Tool Repositories');
+    expect(infoBar).toContain('5 Pro & Account');
+    expect(infoBar.toUpperCase()).not.toContain('COMING SOON');
 
-    // Click Available filter tab -> filters down to 55 working tools only
-    const availableBtn = container.querySelector('[data-testid="status-filter-available"]');
-    expect(availableBtn).not.toBeNull();
+    // Click Free & Working filter tab -> filters down to 82 free tools only
+    const freeBtn = container.querySelector('[data-testid="status-filter-free"]');
+    expect(freeBtn).not.toBeNull();
     act(() => {
-      availableBtn.click();
+      freeBtn.click();
     });
-    expect(container.textContent).toContain('55 tools available');
-    expect(container.textContent).toContain('0 Coming Soon / Repository');
+    expect(container.textContent).toContain('82 tools available');
+    expect(container.textContent).toContain('0 Tool Repositories');
 
-    // Click Coming Soon filter tab -> filters down to 70 coming soon tools only
-    const comingSoonBtn = container.querySelector('[data-testid="status-filter-coming_soon"]');
-    expect(comingSoonBtn).not.toBeNull();
+    // Click Tool Repository filter tab -> filters down to 48 open-source CLI/repo tools only
+    const repoBtn = container.querySelector('[data-testid="status-filter-repository"]');
+    expect(repoBtn).not.toBeNull();
     act(() => {
-      comingSoonBtn.click();
+      repoBtn.click();
     });
-    expect(container.textContent).toContain('70 tools available');
-    expect(container.textContent).toContain('0 Working Websites');
+    expect(container.textContent).toContain('48 tools available');
+    expect(container.textContent).toContain('0 Free & Working');
+
+    // Click Pro & Account filter tab -> filters down to 5 commercial vendor tools only
+    const proBtn = container.querySelector('[data-testid="status-filter-commercial"]');
+    expect(proBtn).not.toBeNull();
+    act(() => {
+      proBtn.click();
+    });
+    expect(container.textContent).toContain('5 tools available');
+    expect(container.textContent).toContain('5 Pro & Account');
   });
 
-  test('2. Dynamic breakdown recalculates when filtering by search query', () => {
+  test('2. Dynamic breakdown recalculates when filtering by search query and shows connected link labels', () => {
     jest.useFakeTimers();
     act(() => {
       root.render(
@@ -124,9 +135,9 @@ describe('Dashboard Tools Breakdown & Welcome Modal Reliability', () => {
       jest.advanceTimersByTime(200);
     });
 
-    // Verify info bar continues to present working count and coming soon count
-    expect(container.textContent).toContain('Working Websites');
-    expect(container.textContent).toContain('Coming Soon / Repository');
+    expect(container.textContent).toContain('Free & Working');
+    expect(container.textContent).toContain('Tool Repositories');
+    expect(container.querySelectorAll('[data-testid="connected-source-label"]').length).toBeGreaterThan(0);
     jest.useRealTimers();
   });
 
