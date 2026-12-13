@@ -1,10 +1,13 @@
 # CyberShield X - Project State
 
 ## Current Status
-- **Architecture Version**: v63.9.0 (148-Tool 25-Domain Ecosystem, External AI Scanners, Multi-LLM + Ollama Auto-Backup & ChatGPT-UX CyberBot)
-- **Phase**: PHASE 95 — 148-TOOL 25-DOMAIN ECOSYSTEM, AUTO-OLLAMA BACKUP & CHATGPT-UX CYBERBOT (ACTIVE)
-- **Status**: 🚀 **CYBERSHIELD X EXPANDS TO 148 TOOLS ACROSS 25 DOMAINS (`97 FREE & WORKING`, `46 TOOL REPOSITORIES`, `5 PRO & ACCOUNT`), LAUNCHES EXTERNAL AI SECURITY SCANNERS, ADDS MULTI-MODEL GROQ/OPENROUTER + AUTO-OLLAMA LOCAL LLM BACKUP, AND UPGRADES CYBERBOT WITH START-OF-ANSWER SCROLL, FLOATING ↓ JUMP ARROW & CLICKABLE TOOL LAUNCH LINKS.**
-  - **148 Tools Across 25 Domains (`toolConfig.js`, `externalAlternatives.js`, `toolkitController.js`)**: Added 25th category `External AI Security Scanners` (6 AI portals: `lakera-gandalf`, `promptfoo-redteam`, `huntr-ai-bounty`, `enoki-ai-agent-guard`, `zerothreat-ai-dast`, `protectai-radar`) plus 7 free security tools (`mozilla-observatory`, `hybrid-analysis`, `mitre-attack-navigator`, `exploit-db-search`, `gtfobins-lookup`, `crackstation-hash`, `regex101-sec` with ReDoS-safe `RegexDebuggerView`), totaling `97 Free & Working` (`81` Free Web Portals + `16` Native Free), `46 Tool Repositories`, and `5 Pro & Account`.
+- **Architecture Version**: v64.0.0 (3D Core Team Showcase, 3D Perspective Cards, Zero-Lag Scroll & Full 148-Tool 25-Domain Ecosystem)
+- **Phase**: PHASE 96 — 3D INTERACTIVE UI/UX, ZERO-LAG SCROLL & ZERO-TRUST AUDIT (ACTIVE)
+- **Status**: 🚀 **CYBERSHIELD X UPGRADES TO v64.0.0 WITH FULL-BODY 3D TEAM SHOWPIECES (`/team`), IN-PLACE 3D PERSPECTIVE TILT CARDS ACROSS HOME & DASHBOARD (`Tilt3DCard.jsx`), ZERO-BLANK-GAP LAG-FREE SCROLLING, CLOUD AI HEALTH TELEMETRY, AND FRESH GOOGLE SEARCH CONSOLE / SITEMAP METADATA.**
+  - **3D Core Team Showpieces (`CyberOperative3D.jsx`, `TeamPage.jsx`)**: Founder Anil Kumar stands on the left with his right arm resting atop the adjacent 3D Founder Dossier card (`resting-on-card`), while all 5 specialists stand atop holographic display pedestals above their tilted 3D details cards (`standing`).
+  - **In-Place 3D Tilt & Zero Scroll Lag (`Tilt3DCard.jsx`, `HomePage.jsx`, `NexusCategoryGrid.jsx`, `BinaryMatrixRain.jsx`, `CyberToolCard.jsx`)**: Eliminated `opacity: 0` `whileInView` blank scroll cracks and heavy 25x `backdrop-blur-xl` repaints over `BinaryMatrixRain`; added smooth pointer/tap `rotateX`/`rotateY` perspective tilt without shifting card positions.
+  - **148 Tools Across 25 Domains (`toolConfig.js`, `externalAlternatives.js`, `toolkitController.js`)**: `97 Free & Working` (`81` Free Web Portals + `16` Native Free), `46 Tool Repositories`, and `5 Pro & Account`.
+  - **Zero-Trust Health & SEO Parity (`healthService.js`, `index.html`, `sitemap.xml`, `humans.txt`, `og-banner.svg`)**: Added `cloudOnline`/`cloudProviders` reporting in `/api/health/details`, refreshed `sitemap.xml` `<lastmod>2026-12-14</lastmod>`, and synced public favicon/banner metadata to `v64.0.0`.
   - **Multi-Cloud + Auto-Ollama Local LLM Backup (`AIOrchestrator.js`)**: Expanded fallback cascade across Google Gemini 2.5 Flash -> Groq multi-model list (`llama-3.3-70b-versatile`, `qwen-qwq-32b`, `llama-3.1-8b-instant`) -> optional OpenRouter free tier -> dynamic `queryLocalOllama()` auto-discovery (`http://127.0.0.1:11434/api/tags`, testing live `qwen2.5:3b`, `llama3.2:3b`, `qwen3:4b-q4_K_M` locally; cloud Render Free 512MB RAM keeps multi-cloud cascade active).
   - **ChatGPT-Grade CyberBot UX & Deep Tool Launching (`SecurityCopilot.jsx`, `HomePage.jsx`, `DashboardPage.jsx`)**: Scrolls automatically to the top/start of every new assistant reply (`block: 'start'`), renders a floating Scroll-to-Bottom (`↓`) button when scrolled up, and converts recommended tool names into clickable buttons (`data-cyberbot-tool="<id>"`) that close the popup and launch that tool via `/?tool=<id>`.
   - **Zero-Coming-Soon 3-Tab Dashboard (`DashboardPage.jsx`, `CyberToolCard.jsx`, `externalAlternatives.js`)**: Organized around `Free & Working (97)`, `Tool Repository (46)`, and `Pro & Account (5)` filters plus visible connected link labels (`Via ...`, `Built-in: ...`, `Repo: ...`, `Vendor: ...`) under every tool title.
@@ -15,10 +18,10 @@
 
 # CyberShield-X — Single Source of Truth (SSOT)
 
-> **Platform Version**: `v63.9.0`
-> **AI Architecture Version**: `v63.9.0`
-> **Status**: `V63_9_0_CERTIFIED` | `148_TOOLS_25_DOMAINS_ACTIVE` | `97_FREE_AND_WORKING` | `EXTERNAL_AI_SCANNERS_ACTIVE` | `AUTO_OLLAMA_BACKUP_READY` | `CYBERBOT_START_SCROLL_AND_TOOL_LINKS` | `WEBAUTHN_FIDO2_ACTIVE` | `CLOUDFLARE_PAGES_LIVE` | `RENDER_BACKEND_LIVE` | `ALL_TESTS_GREEN`
-> **Last Synchronized & Audited**: 2026-12-14 (Phase 95 — 148 Tools, 25 Domains, External AI Security Scanners, Auto-Ollama Local Backup & CyberBot UX)
+> **Platform Version**: `v64.0.0`
+> **AI Architecture Version**: `v64.0.0`
+> **Status**: `V64_0_0_CERTIFIED` | `3D_TEAM_SHOWCASE_ACTIVE` | `3D_PERSPECTIVE_CARDS_ACTIVE` | `ZERO_LAG_SCROLL_VERIFIED` | `148_TOOLS_25_DOMAINS_ACTIVE` | `CLOUD_AND_OLLAMA_AI_READY` | `CYBERBOT_START_SCROLL_AND_TOOL_LINKS` | `WEBAUTHN_FIDO2_ACTIVE` | `CLOUDFLARE_PAGES_LIVE` | `RENDER_BACKEND_LIVE` | `ALL_TESTS_GREEN`
+> **Last Synchronized & Audited**: 2026-12-14 (Phase 96 — 3D Team Showcase, 3D Perspective Home & Dashboard Cards, Zero-Lag Scroll & Zero-Trust Audit)
 > **Lead Architect**: Lead Architect (ChatGPT)
 > **Implementation Engineer**: AntiGravity
 ---
@@ -782,7 +785,7 @@
   - **Phase 80 (Required)**: Enterprise Cloud Telemetry & Multi-Cloud Ingestion Connectors (`v62.3.0`) — AWS CloudTrail, Azure Activity Log, GCP Cloud Audit webhook ingestion normalizing into Phase 78 Data Fabric. (COMPLETED)
   - **Phase 81 (Required)**: Enterprise External Workflow, Bidirectional Ticketing & SOAR Webhooks (`v62.4.0`) — Jira, ServiceNow, PagerDuty bi-directional incident synchronization, inbound webhook security, approval callbacks, real-time Socket.IO approval push. (COMPLETED / RELEASE-GATE CLEARED)
   - **Phase 82 (Required)**: Final Enterprise Production Certification, Platform Seal & Exit Gate (`v63.0.0`) — Outbound durable queue migration (`OutboundDispatchJob`), worker clustering, full platform regression seal, 100+ tools catalog seal, documentation freeze, and project exit.
-- **Last Audit Date**: 2026-12-14 (Phase 95 Full Ecosystem, AI Multi-LLM + Ollama Backup & CyberBot UX Audit — AntiGravity)
-- **Last Modified Date**: 2026-12-14 (Phase 95 `v63.9.0`: 148 tools across 25 domains including `External AI Security Scanners`, ReDoS-safe `RegexDebuggerView`, multi-model Groq/OpenRouter + dynamic `queryLocalOllama`, ChatGPT-style CyberBot start-scroll + `↓` button + clickable `/?tool=<id>` launches, and full SSOT/README sync)
+- **Last Audit Date**: 2026-12-14 (Phase 96 Full Zero-Trust Audit, 3D UI/UX & Zero-Lag Scroll Optimization — AntiGravity)
+- **Last Modified Date**: 2026-12-14 (Phase 96 `v64.0.0`: `CyberOperative3D.jsx` + `TeamPage.jsx` 3D Founder/Team showcase, `Tilt3DCard.jsx` GPU perspective cards, scroll crack/lag elimination, `healthService.js` cloud AI telemetry, and SEO/Google Console `lastmod` sync)
 
 

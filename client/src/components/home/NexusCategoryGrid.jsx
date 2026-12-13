@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { motion, useReducedMotion } from 'framer-motion';
+import Tilt3DCard from '../common/Tilt3DCard';
 import { CATEGORIES, getAllTools } from '../toolkit/toolConfig';
 import { getCategoryTheme, CATEGORY_ARCHETYPE_MAP } from '../toolkit/cards/toolThemes';
 import AnimatedToolAvatar from '../toolkit/cards/AnimatedToolAvatar';
@@ -111,7 +112,7 @@ export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) 
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-      {Object.values(CATEGORIES).map((catName, index) => {
+      {Object.values(CATEGORIES).map((catName) => {
         const catTools = tools.filter((t) => t.category === catName);
         const CategoryIcon = CATEGORY_ICON_COMPONENTS[catName] || Wrench;
         const desc = CATEGORY_DESCS[catName] || 'Security diagnostic tools and automated analysis.';
@@ -135,16 +136,11 @@ export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) 
         };
 
         return (
-          <motion.article
+          <Tilt3DCard
+            as="article"
             key={catName}
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{
-              duration: 0.25,
-              delay: shouldReduceMotion ? 0 : Math.min(index * 0.03, 0.3),
-            }}
-            whileHover={shouldReduceMotion ? {} : { y: -4, scale: 1.01 }}
+            maxTilt={7}
+            glareColor={isHighDemand ? 'rgba(251, 191, 36, 0.28)' : 'rgba(0, 212, 255, 0.28)'}
             role="button"
             tabIndex={0}
             onClick={handleCategoryClick}
@@ -155,9 +151,9 @@ export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) 
               }
             }}
             style={{
-              borderColor: isHighDemand ? 'rgba(251, 191, 36, 0.35)' : 'rgba(0, 191, 255, 0.2)',
+              borderColor: isHighDemand ? 'rgba(251, 191, 36, 0.35)' : 'rgba(0, 191, 255, 0.22)',
             }}
-            className="cursor-pointer p-5 sm:p-6 rounded-2xl border bg-[#0a1428]/85 hover:bg-[#0d1a34] backdrop-blur-xl transition-all duration-200 group flex flex-col justify-between shadow-[0_8px_30px_rgba(0,0,0,0.4)] hover:shadow-[0_12px_35px_rgba(0,191,255,0.15)] focus:outline-none focus:ring-2 focus:ring-cyan-400"
+            className="cursor-pointer p-5 sm:p-6 rounded-2xl border bg-[#0a1428]/95 hover:bg-[#0d1a34] transition-colors duration-200 group flex flex-col justify-between shadow-[0_12px_28px_rgba(0,0,0,0.45)] hover:shadow-[0_16px_36px_rgba(0,191,255,0.2)] focus:outline-none focus:ring-2 focus:ring-cyan-400"
           >
             <div>
               {/* Category Card Header with 3D Animated Face */}
@@ -222,7 +218,7 @@ export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) 
               <span>Explore Capability</span>
               <ChevronRight size={13} />
             </div>
-          </motion.article>
+          </Tilt3DCard>
         );
       })}
     </div>

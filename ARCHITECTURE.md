@@ -573,5 +573,12 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 2. **Multi-LLM + Dynamic Ollama Failover (`AIOrchestrator.js`)**: Cascades Gemini 2.5 Flash -> multi-model Groq -> optional OpenRouter -> `queryLocalOllama()` (`/api/tags` discovery on local/self-hosted hosts).
 3. **ChatGPT-Grade CyberBot UX & Deep Tool Navigation (`SecurityCopilot.jsx`, `HomePage.jsx`, `DashboardPage.jsx`)**: New assistant messages scroll to `block: 'start'`, scrolled-up conversations surface `[data-testid="cyberbot-scroll-bottom-btn"]`, and bold/named catalog tool mentions render `[data-cyberbot-tool="<id>"]` buttons routed via `SafeRouterNavigateHelper` to `/?tool=<id>`.
 
+## 20. v64.0.0 — 3D Team Showcase, In-Place Perspective Tilt Cards & Zero-Lag Scroll Architecture
+
+1. **GPU-Composited In-Place 3D Tilt (`Tilt3DCard.jsx`)**: Applies `requestAnimationFrame`-driven `perspective(950px) rotateX/rotateY` + dynamic pointer-following radial sheen across `NexusCategoryGrid.jsx`, `HomePage.jsx`, `CyberToolCard.jsx`, and `TeamPage.jsx` with zero React re-renders and zero layout displacement.
+2. **Articulated 3D Team Operatives (`CyberOperative3D.jsx`, `TeamPage.jsx`)**: Pairs left/right resting Founder pose (`resting-on-card`) with 5 standing holographic pedestal figures (`standing`) above 3D tilted dossier placards.
+3. **Zero-Blank-Space Scroll Pipeline**: Removes blocking `whileInView` `opacity: 0` intersection hides and 25x `backdrop-blur-xl` repaints over `BinaryMatrixRain.jsx` (`contain: strict`, `translateZ(0)`, `document.hidden` pause).
+
+
 
 

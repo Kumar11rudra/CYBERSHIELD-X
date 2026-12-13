@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import Tilt3DCard from '../../common/Tilt3DCard';
 import { Link2, ShieldCheck, AlertCircle, ArrowUpRight, Flame, Zap, ArrowRight, GitBranch, Lock } from 'lucide-react';
 import { getCategoryTheme, CATEGORY_ARCHETYPE_MAP } from './toolThemes';
 import AnimatedToolAvatar from './AnimatedToolAvatar';
@@ -35,8 +35,6 @@ function CyberToolCard({
   onAlternatives,
   className = '',
 }) {
-  const shouldReduceMotion = useReducedMotion();
-
   // Safe read of metadata fields with robust defaults
   const safeTool = tool && typeof tool === 'object' ? tool : {};
   const toolName = safeTool.name || 'Unnamed Tool';
@@ -86,13 +84,16 @@ function CyberToolCard({
   };
 
   return (
-    <motion.article
+    <Tilt3DCard
+      as="article"
+      maxTilt={6}
+      glareColor={`${theme.accent || '#00bfff'}30`}
       onClick={handleCardClick}
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="article"
       aria-label={`${toolName} - External Tool Discovery Card`}
-      className={`group relative flex flex-col justify-between rounded-2xl p-4 w-full h-full min-h-[225px] select-none cursor-pointer transition-all duration-200 overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${className}`}
+      className={`group relative flex flex-col justify-between rounded-2xl p-4 w-full h-full min-h-[225px] select-none cursor-pointer transition-shadow duration-200 overflow-hidden hover:shadow-[0_14px_30px_-4px_rgba(0,0,0,0.16)] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${className}`}
       style={{
         backgroundColor: theme.pastelBg || '#eff6ff',
         borderColor: theme.pastelBorder || '#bfdbfe',
@@ -100,15 +101,6 @@ function CyberToolCard({
         borderStyle: 'solid',
         boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
       }}
-      whileHover={
-        shouldReduceMotion
-          ? {}
-          : {
-              y: -4,
-              boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.12)',
-            }
-      }
-      transition={{ duration: 0.2, ease: 'easeOut' }}
     >
       {/* ── Top Row: Category Pill & High Demand / Trending Badge (Left) & Expressive Avatar (Right) ── */}
       <div className="flex items-start justify-between gap-2 mb-2 w-full">
@@ -279,7 +271,7 @@ function CyberToolCard({
           )}
         </button>
       </div>
-    </motion.article>
+    </Tilt3DCard>
   );
 }
 

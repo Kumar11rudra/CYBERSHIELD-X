@@ -1,6 +1,6 @@
 {
   "name": "cybershield-x-server",
-  "version": "63.9.0",
+  "version": "64.0.0",
   "license": "MIT",
   "description": "CyberShield X - Cybersecurity Threat Detection Platform API",
   "main": "index.js",

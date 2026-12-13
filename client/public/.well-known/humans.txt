@@ -13,6 +13,6 @@ Platform: Cloudflare Pages + Render
 Database: MongoDB Atlas
 CDN: Cloudflare
 Standards: HTML5, CSS3, WCAG 2.1, RFC 9116, RFC 6238
-Version: v63.5.0
-Last update: 2026-11-16
+Version: v64.0.0
+Last update: 2026-12-14
 

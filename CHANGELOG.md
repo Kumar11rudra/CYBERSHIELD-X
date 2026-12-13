@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v64.0.0] - 2026-12-14
+### 3D Animated Team Showcase, 3D Interactive Perspective Home & Tool Cards, Zero-Lag Scroll & Audit Fixes
+- **3D Core Team Showcase (`CyberOperative3D.jsx`, `TeamPage.jsx`)**: Upgraded `/team` with volumetric 3D-shaded full-body animated Cyber Operative showpieces — **Founder Anil Kumar** stands on the left with his cyber-gloved right arm resting cleanly atop his adjacent 3D Dossier Card (`pose="resting-on-card"`), while all **5 Core Specialists** (`Suryansh`, `Aryan Patel`, `Pranav`, `Ankita`, `Sushant`) stand atop glowing holographic pedestals above their tilted 3D profile placards (`pose="standing"`).
+- **In-Place 3D Perspective Cards (`Tilt3DCard.jsx`, `NexusCategoryGrid.jsx`, `HomePage.jsx`, `CyberToolCard.jsx`)**: Built GPU-composited `requestAnimationFrame` `Tilt3DCard` (`perspective(950px) rotateX/rotateY` + dynamic specular glare) so hovering or tapping tilts Home Category cards, Workflow steps, Intel cards, and Dashboard Tool cards in 3D space *without shifting grid layout*.
+- **Zero Scroll Cracks & Zero Lag (`HomePage.jsx`, `NexusCategoryGrid.jsx`, `BinaryMatrixRain.jsx`)**: Eliminated blocking `initial={{ opacity: 0 }} whileInView` intersection delays across 8 Home sections and 25 category cards, removed redundant `backdrop-blur-xl` compositor bottlenecks, and isolated `BinaryMatrixRain` on a dedicated GPU layer (`translateZ(0)`, `contain: strict`, auto-pause when hidden).
+- **Zero-Trust Audit Fixes (`healthService.js`, `index.html`, `sitemap.xml`, `humans.txt`, `og-banner.svg`)**: Enriched `/api/health/details` `aiEngine` telemetry with `cloudOnline` / `cloudProviders` (`Google Gemini 2.5 Flash`, `Groq Cloud`, `OpenRouter`) alongside backward-compatible `checkOllamaStatus()`, and synchronized favicon cache-busters, `sitemap.xml` `<lastmod>2026-12-14</lastmod>`, and `humans.txt` to `v64.0.0`.
+
 ## [v63.9.0] - 2026-12-14
 ### 148 Tools Across 25 Domains, External AI Security Scanners, Auto-Ollama Backup & ChatGPT-UX CyberBot
 - **25th Category & 13 Verified Free Security Tools (`toolConfig.js`, `externalAlternatives.js`, `toolkitController.js`, `UtilityToolView.jsx`)**: Added `External AI Security Scanners` (`lakera-gandalf`, `promptfoo-redteam`, `huntr-ai-bounty`, `enoki-ai-agent-guard`, `zerothreat-ai-dast`, `protectai-radar`) plus 7 free security tools (`mozilla-observatory`, `hybrid-analysis`, `mitre-attack-navigator`, `exploit-db-search`, `gtfobins-lookup`, `crackstation-hash`, `regex101-sec` with ReDoS-safe interactive `RegexDebuggerView`). Ecosystem totals: **148 Tools across 25 Domains** (`97 Free & Working` [`81` Free Web + `16` Native Free], `46 Tool Repositories`, `5 Pro & Account`).

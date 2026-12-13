@@ -30,6 +30,18 @@ const getDetailedHealth = async () => {
   const aiHealth = await checkOllamaStatus();
   const scanPerformance = await getScanPerformanceAnalytics();
 
+  const cloudProviders = [];
+  if (process.env.GEMINI_API_KEY) cloudProviders.push('Google Gemini 2.5 Flash');
+  if (process.env.GROQ_API_KEY) cloudProviders.push('Groq Cloud');
+  if (process.env.OPENROUTER_API_KEY) cloudProviders.push('OpenRouter');
+  const cloudOnline = cloudProviders.length > 0;
+  const resolvedAiOnline = Boolean(aiHealth.online || cloudOnline);
+  const resolvedAiDetail = aiHealth.online
+    ? aiHealth.detail
+    : cloudOnline
+    ? `Cloud AI online (${cloudProviders.join(', ')})${process.env.OLLAMA_URL ? '' : '; local Ollama backup optional'}.`
+    : aiHealth.detail;
+
   const cacheMetrics = activeProvider.getMetrics();
   const queueMetrics = {
     scan: scanQueue.getMetrics(),
@@ -46,8 +58,10 @@ const getDetailedHealth = async () => {
     aiEngine: {
       status: 'healthy',
       mode: aiHealth.mode,
-      online: aiHealth.online,
-      detail: aiHealth.detail
+      online: resolvedAiOnline,
+      cloudOnline,
+      cloudProviders,
+      detail: resolvedAiDetail
     },
     cache: {
       status: 'healthy',

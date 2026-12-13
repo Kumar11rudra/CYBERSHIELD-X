@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import NexusCategoryGrid from '../components/home/NexusCategoryGrid';
 import BrandLogo from '../components/common/BrandLogo';
+import Tilt3DCard from '../components/common/Tilt3DCard';
 import GlitchText from '../components/home/GlitchText';
 import BinaryMatrixRain from '../components/home/BinaryMatrixRain';
 import ExternalAlternativesModal from '../components/toolkit/cards/ExternalAlternativesModal';
@@ -546,15 +547,11 @@ export default function HomePage() {
         }}
         aria-label="Have I Been Pwned Data Breach Verification"
       >
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
+        <div
           style={{
             maxWidth: 1100,
             margin: '0 auto',
-            background: 'linear-gradient(135deg, rgba(12, 22, 45, 0.7) 0%, rgba(2, 8, 20, 0.9) 100%)',
+            background: 'linear-gradient(135deg, rgba(12, 22, 45, 0.88) 0%, rgba(2, 8, 20, 0.96) 100%)',
             border: '1px solid rgba(0, 191, 255, 0.25)',
             boxShadow: '0 0 30px rgba(0, 191, 255, 0.08), inset 0 0 20px rgba(0, 191, 255, 0.03)',
             borderRadius: 20,
@@ -642,14 +639,12 @@ export default function HomePage() {
                 gap: 16,
               }}
             >
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: 0.1 }}
+              <Tilt3DCard
+                maxTilt={6}
+                glareColor="rgba(0, 191, 255, 0.24)"
                 style={{
-                  background: 'rgba(0, 0, 0, 0.3)',
-                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                  background: 'rgba(6, 13, 28, 0.78)',
+                  border: '1px solid rgba(0, 191, 255, 0.16)',
                   borderRadius: 12,
                   padding: '16px 18px',
                 }}
@@ -660,16 +655,14 @@ export default function HomePage() {
                 <div style={{ color: '#64748b', fontSize: 12, lineHeight: 1.5 }}>
                   Discover whether an email appeared in known breaches across major enterprise leaks and paste dumps.
                 </div>
-              </motion.div>
+              </Tilt3DCard>
 
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: 0.2 }}
+              <Tilt3DCard
+                maxTilt={6}
+                glareColor="rgba(0, 255, 136, 0.24)"
                 style={{
-                  background: 'rgba(0, 0, 0, 0.3)',
-                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                  background: 'rgba(6, 13, 28, 0.78)',
+                  border: '1px solid rgba(0, 255, 136, 0.16)',
                   borderRadius: 12,
                   padding: '16px 18px',
                 }}
@@ -680,16 +673,14 @@ export default function HomePage() {
                 <div style={{ color: '#64748b', fontSize: 12, lineHeight: 1.5 }}>
                   View associated breach incidents, compromise dates, attack vectors, and incident backgrounds.
                 </div>
-              </motion.div>
+              </Tilt3DCard>
 
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: 0.3 }}
+              <Tilt3DCard
+                maxTilt={6}
+                glareColor="rgba(167, 139, 250, 0.26)"
                 style={{
-                  background: 'rgba(0, 0, 0, 0.3)',
-                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                  background: 'rgba(6, 13, 28, 0.78)',
+                  border: '1px solid rgba(167, 139, 250, 0.18)',
                   borderRadius: 12,
                   padding: '16px 18px',
                 }}
@@ -700,7 +691,7 @@ export default function HomePage() {
                 <div style={{ color: '#64748b', fontSize: 12, lineHeight: 1.5 }}>
                   Inspect exposed data categories reported for those breaches, including passwords, emails, and PII.
                 </div>
-              </motion.div>
+              </Tilt3DCard>
             </div>
 
             {/* CTA & Privacy Notice — Centered */}
@@ -769,7 +760,7 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* ── NEXUS TOOLKIT SECTION ── */}
@@ -875,12 +866,7 @@ export default function HomePage() {
       {/* ── HOW IT WORKS ── */}
       <section style={{ position: 'relative', zIndex: 2, padding: '60px 24px' }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            style={{ textAlign: 'center', marginBottom: 48 }}
-          >
+          <div style={{ textAlign: 'center', marginBottom: 48 }}>
             <p
               style={{
                 fontSize: 11,
@@ -902,7 +888,7 @@ export default function HomePage() {
             >
               {t('home.workflow.title') || 'HOW CYBERSHIELD X WORKS'}
             </h2>
-          </motion.div>
+          </div>
 
           <div
             style={{
@@ -937,19 +923,13 @@ export default function HomePage() {
                 color: '#ff8c00',
               },
             ].map((s, i) => (
-              <motion.div
+              <Tilt3DCard
                 key={i}
-                initial={{
-                  opacity: 0,
-                  x: i === 0 ? -30 : i === 2 ? 30 : 0,
-                  y: i === 1 ? 30 : 0,
-                }}
-                whileInView={{ opacity: 1, x: 0, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.2 }}
+                maxTilt={7}
+                glareColor={`${s.color}38`}
                 style={{
-                  background: 'rgba(10,18,35,0.85)',
-                  border: '1px solid rgba(0,191,255,0.1)',
+                  background: 'rgba(10,18,35,0.92)',
+                  border: `1px solid ${s.color}30`,
                   borderRadius: 12,
                   padding: 24,
                   position: 'relative',
@@ -989,7 +969,7 @@ export default function HomePage() {
                 >
                   {s.desc}
                 </p>
-              </motion.div>
+              </Tilt3DCard>
             ))}
           </div>
         </div>
@@ -1079,17 +1059,12 @@ export default function HomePage() {
                 path: '/dashboard',
               },
             ].map((src, i) => (
-              <motion.div
+              <Tilt3DCard
                 key={i}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                whileHover={{
-                  scale: 1.05,
-                  borderColor: src.color,
-                  boxShadow: `0 0 20px ${src.color}30`,
-                }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
+                maxTilt={8}
+                glareColor={`${src.color}40`}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   if (!user) {
                     navigate('/login?returnTo=%2Fdashboard');
@@ -1101,13 +1076,26 @@ export default function HomePage() {
                     navigate(src.path);
                   }
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (!user) {
+                      navigate('/login?returnTo=%2Fdashboard');
+                      return;
+                    }
+                    if (src.externalUrl) {
+                      window.open(src.externalUrl, '_blank', 'noopener,noreferrer');
+                    } else {
+                      navigate(src.path);
+                    }
+                  }
+                }}
                 style={{
-                  background: 'rgba(10,18,35,0.9)',
-                  border: `1px solid ${src.color}25`,
+                  background: 'rgba(10,18,35,0.92)',
+                  border: `1px solid ${src.color}30`,
                   borderRadius: 10,
                   padding: '16px 22px',
                   minWidth: 180,
-                  transition: 'border-color 0.2s',
                   cursor: 'pointer',
                 }}
               >
@@ -1122,7 +1110,7 @@ export default function HomePage() {
                   {src.name}
                 </div>
                 <div style={{ fontSize: 12, color: '#94a3b8' }}>{src.desc}</div>
-              </motion.div>
+              </Tilt3DCard>
             ))}
           </div>
 
@@ -1163,12 +1151,7 @@ export default function HomePage() {
           textAlign: 'center',
         }}
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          style={{ maxWidth: 600, margin: '0 auto' }}
-        >
+        <div style={{ maxWidth: 600, margin: '0 auto' }}>
           <div
             style={{
               display: 'inline-flex',
@@ -1229,7 +1212,7 @@ export default function HomePage() {
               {t('home.hero.ctaSignIn') || 'SIGN IN'}
             </button>
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* ── PREMIUM FOOTER ── */}
@@ -1387,7 +1370,7 @@ export default function HomePage() {
                 border: '1px solid rgba(0, 212, 255, 0.25)',
               }}
             >
-              v63.9.0
+              v64.0.0
             </span>
           </div>
 

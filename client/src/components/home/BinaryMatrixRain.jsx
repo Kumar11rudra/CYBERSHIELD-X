@@ -142,7 +142,7 @@ export default function BinaryMatrixRain({ className = '' }) {
 
       animationFrameId = requestAnimationFrame(renderFrame);
 
-
+      if (typeof document !== 'undefined' && document.hidden) return;
 
       const elapsed = currentTime - lastFrameTime;
 
@@ -247,6 +247,8 @@ export default function BinaryMatrixRain({ className = '' }) {
       aria-hidden="true"
 
       data-testid="binary-matrix-rain"
+
+      style={{ transform: 'translateZ(0)', willChange: 'transform', contain: 'strict' }}
 
       className={`absolute inset-0 w-full h-full pointer-events-none opacity-25 z-0 ${className}`}
 
