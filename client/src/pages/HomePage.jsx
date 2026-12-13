@@ -820,46 +820,11 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Nexus Category Grid Selector with approved 3D faces and animations */}
-          <NexusCategoryGrid onAlternatives={(tool) => setSelectedAlternativeTool(tool)} />
-
-          {/* Explore Button */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              marginTop: 40,
-            }}
-          >
-            <button
-              onClick={() => navigate(user ? '/dashboard' : '/login?returnTo=%2Fdashboard')}
-              style={{
-                background: 'rgba(0,191,255,0.06)',
-                border: '1px solid rgba(0,191,255,0.3)',
-                padding: '12px 32px',
-                borderRadius: '8px',
-                color: '#fff',
-                fontSize: '11px',
-                textTransform: 'uppercase',
-                letterSpacing: '2px',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                transition: 'all 0.3s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(0,191,255,0.12)';
-                e.currentTarget.style.borderColor = '#00bfff';
-                e.currentTarget.style.boxShadow = '0 0 20px rgba(0,191,255,0.2)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(0,191,255,0.06)';
-                e.currentTarget.style.borderColor = 'rgba(0,191,255,0.3)';
-                e.currentTarget.style.boxShadow = 'none';
-              }}
-            >
-              Explore All Security Tools →
-            </button>
-          </div>
+          {/* Nexus Category Grid Selector with integrated Explore All workstation tile */}
+          <NexusCategoryGrid
+            onAlternatives={(tool) => setSelectedAlternativeTool(tool)}
+            onExploreAll={() => navigate(user ? '/dashboard' : '/login?returnTo=%2Fdashboard')}
+          />
         </div>
       </section>
 
@@ -1292,7 +1257,7 @@ export default function HomePage() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 20,
+            gap: 18,
             flexWrap: 'wrap',
             justifyContent: 'center',
           }}
@@ -1304,6 +1269,8 @@ export default function HomePage() {
             { label: 'Security Tools', path: '/dashboard' },
             { label: 'Contact Us', path: '/contact' },
             { label: 'Create Account', path: '/signup' },
+            { label: 'Privacy Policy', path: '/privacy' },
+            { label: 'Terms of Service', path: '/terms' },
             { label: 'Comms Line', path: 'tel:+919351636193', external: true },
           ].map((item, i) => {
             const linkStyle = {
@@ -1336,77 +1303,14 @@ export default function HomePage() {
             width: '100%',
             maxWidth: 1000,
             borderTop: '1px solid rgba(255,255,255,0.06)',
-            paddingTop: 16,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 10,
+            paddingTop: 14,
             textAlign: 'center',
+            color: '#94a3b8',
+            fontSize: 12,
+            letterSpacing: 0.5,
           }}
         >
-          {/* CENTER: Clean in-flow Tactical Version Badge in footer */}
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              fontFamily: '"JetBrains Mono", monospace',
-              fontSize: 11,
-            }}
-          >
-            <span style={{ color: '#94a3b8', fontWeight: 600, letterSpacing: '0.8px' }}>
-              CYBERSHIELD X
-            </span>
-            <span style={{ color: 'rgba(0, 212, 255, 0.4)' }}>•</span>
-            <span
-              style={{
-                fontWeight: 700,
-                color: '#00d4ff',
-                background: 'rgba(0, 212, 255, 0.1)',
-                padding: '2px 7px',
-                borderRadius: 4,
-                border: '1px solid rgba(0, 212, 255, 0.25)',
-              }}
-            >
-              v64.0.0
-            </span>
-          </div>
-
-          {/* CENTER: Legal & Copyright Links */}
-          <div
-            style={{
-              color: '#94a3b8',
-              fontSize: 12,
-              letterSpacing: 0.5,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 10,
-              flexWrap: 'wrap',
-            }}
-          >
-            <span>© {new Date().getFullYear()} CYBERSHIELD X. ALL RIGHTS RESERVED.</span>
-            <span style={{ color: '#334155' }}>|</span>
-            <Link
-              to="/privacy"
-              style={{ color: '#00bfff', textDecoration: 'none' }}
-              onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
-              onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
-            >
-              Privacy Policy
-            </Link>
-            <span style={{ color: '#334155' }}>|</span>
-            <Link
-              to="/terms"
-              style={{ color: '#00bfff', textDecoration: 'none' }}
-              onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
-              onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
-            >
-              Terms of Service
-            </Link>
-          </div>
+          © {new Date().getFullYear()} CYBERSHIELD X. ALL RIGHTS RESERVED.
         </div>
       </footer>
 

@@ -100,6 +100,12 @@ describe('Dashboard Tools Breakdown & Welcome Modal Reliability', () => {
     });
     expect(container.textContent).toContain('46 tools available');
     expect(container.textContent).toContain('0 Free & Working');
+    // Domain dropdown option counts synchronize with active tab (Tool Repository)
+    const domainSelect = container.querySelector('select[aria-label="Filter by security domain"]');
+    const dnsOption = Array.from(domainSelect.options).find((o) => o.value === 'DNS & Network Intelligence');
+    const reconOption = Array.from(domainSelect.options).find((o) => o.value === 'Reconnaissance');
+    expect(dnsOption.textContent).toContain('(0)');
+    expect(reconOption.textContent).toContain('(1)');
 
     // Click Pro & Account filter tab -> filters down to 5 commercial vendor tools only
     const proBtn = container.querySelector('[data-testid="status-filter-commercial"]');

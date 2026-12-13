@@ -1,7 +1,7 @@
 # CyberShield X — Project Handoff
 
 ## Current Release
-`v64.0.0`
+`v64.1.0`
 
 ## Current Git Commit
 `1ce682ea7bd287984682d32bda0625af9dcc4beb` (`HEAD == origin/main`)

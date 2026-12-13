@@ -18,6 +18,7 @@ function ToolGrid({
   onOpenTool,
   className = '',
   emptyMessage = 'No security tools found.',
+  emptyAction = null,
 }) {
   // Defensive normalization: guarantee array and filter null / non-object entries safely
   const safeTools = Array.isArray(tools)
@@ -29,9 +30,9 @@ function ToolGrid({
     return (
       <section
         aria-label="Security Tools Grid"
-        className={`w-full py-16 px-4 flex flex-col items-center justify-center text-center rounded-3xl border border-slate-200 bg-white/60 backdrop-blur-sm ${className}`}
+        className={`w-full py-14 px-4 flex flex-col items-center justify-center text-center rounded-2xl border border-cyan-500/25 bg-[#081226]/90 ${className}`}
       >
-        <div className="w-12 h-12 mb-3 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400">
+        <div className="w-12 h-12 mb-3 rounded-full bg-slate-900 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
           <svg
             className="w-6 h-6"
             fill="none"
@@ -47,9 +48,18 @@ function ToolGrid({
             />
           </svg>
         </div>
-        <p className="text-sm font-medium text-slate-500 max-w-sm">
+        <p className="text-sm font-medium text-slate-300 max-w-md mb-4">
           {emptyMessage}
         </p>
+        {emptyAction && typeof emptyAction.onClick === 'function' && (
+          <button
+            type="button"
+            onClick={emptyAction.onClick}
+            className="px-4 py-2 rounded-full bg-cyan-500 text-slate-950 text-xs font-bold tracking-wide hover:bg-cyan-400 transition-colors cursor-pointer"
+          >
+            {emptyAction.label}
+          </button>
+        )}
       </section>
     );
   }

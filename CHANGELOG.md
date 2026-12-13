@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v64.1.0] - 2026-12-14
+### Human 3D Team Characters, Gap-Free Home Grid, Unified Footer & Tab-Synced Dashboard Domain Counts
+- **Human 3D Animated Characters & Decluttered `/team` Layout (`CyberOperative3D.jsx`, `TeamPage.jsx`)**: Redesigned all 6 team characters from robotic visor figures into stylized 3D-shaded human figures with distinct hairstyles, warm skin shading, glasses, hoodies/jackets, and smart accessories. Removed the redundant top `<header>`, removed the `3D OPERATIVE SHOWCASE` badge, removed the Admin Panel Key button from Anil Kumar's card, centered the Founder showcase card cleanly, and deduplicated `FOUNDER & LEAD` to render once.
+- **Home Grid Trailing Row Fill & Unified Footer (`NexusCategoryGrid.jsx`, `HomePage.jsx`)**: Placed an interactive 3D **`Explore All Security Tools →`** workstation banner tile spanning the trailing 3 desktop columns (`md:col-span-1 lg:col-span-2 xl:col-span-3`) right beside `Utilities / Encoding / Cryptography` so zero blank boxes remain on row 7. Simplified the Home footer by removing the separate version pill badge and merging `Privacy Policy` & `Terms of Service` inline with navigation links above one clean copyright row.
+- **Tab-Synchronized Domain Dropdown & Empty-State Recovery (`DashboardPage.jsx`, `ToolGrid.jsx`)**: Domain dropdown option counts now recalculate dynamically from the active status filter tab (`All`, `Free & Working`, `Tool Repository`, `Pro & Account`), and `0`-tool filtered domain states present a cyber-themed recovery CTA (`Show All Tools in This Domain →`).
+
 ## [v64.0.0] - 2026-12-14
 ### 3D Animated Team Showcase, 3D Interactive Perspective Home & Tool Cards, Zero-Lag Scroll & Audit Fixes
 - **3D Core Team Showcase (`CyberOperative3D.jsx`, `TeamPage.jsx`)**: Upgraded `/team` with volumetric 3D-shaded full-body animated Cyber Operative showpieces — **Founder Anil Kumar** stands on the left with his cyber-gloved right arm resting cleanly atop his adjacent 3D Dossier Card (`pose="resting-on-card"`), while all **5 Core Specialists** (`Suryansh`, `Aryan Patel`, `Pranav`, `Ankita`, `Sushant`) stand atop glowing holographic pedestals above their tilted 3D profile placards (`pose="standing"`).

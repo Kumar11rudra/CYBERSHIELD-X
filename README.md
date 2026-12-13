@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/Platform-v64.0.0%20Production-00ff88?style=for-the-badge&logo=cloudflare&logoColor=black" alt="Production Version" /></a>
+  <a href="https://www.cybershieldx.in"><img src="https://img.shields.io/badge/Platform-v64.1.0%20Production-00ff88?style=for-the-badge&logo=cloudflare&logoColor=black" alt="Production Version" /></a>
   <a href="https://cybershield-x.onrender.com/health"><img src="https://img.shields.io/badge/Backend%20API-HTTP%20200%20OK-00ff88?style=for-the-badge&logo=render&logoColor=white" alt="Render API" /></a>
   <a href="https://www.cybershieldx.in/dashboard"><img src="https://img.shields.io/badge/Security%20Catalog-148%20Tools%20%7C%2025%20Domains-b400ff?style=for-the-badge" alt="Security Catalog" /></a>
   <a href="https://www.cybershieldx.in/terminal"><img src="https://img.shields.io/badge/CyberSOC%20Terminal-Host%20Native%20Online-00bfff?style=for-the-badge&logo=gnubash&logoColor=white" alt="Terminal" /></a>
@@ -42,7 +42,7 @@
 Modern security workflows suffer from severe tool fragmentation: analysts are forced to juggle dozens of separate websites, CLI utilities, cloud consoles, and threat advisories. CyberShield X solves this by aggregating **148 security tools across 25 specialized domains** (**97 Free & Working** [`81` Free Web Portals + `16` Native Free], **46 Tool Repositories**, **5 Pro & Account**), an interactive **subprocess-sandboxed CyberSOC Terminal**, real-time **CISA Known Exploited Vulnerabilities (KEV) live streaming**, a resilient **multi-cloud + local Ollama AI Security Copilot**, and a **multi-cloud event normalization fabric** into a unified, zero-trust cyber command center.
 
 > [!IMPORTANT]
-> **Production Status (Certified 2026)**: CyberShield X `v64.0.0` is active at **[cybershieldx.in](https://www.cybershieldx.in)**. All tool workspaces enforce sign-in authentication (`/login`), while informational, legal, and security posture routes remain publicly accessible. Backed by verified **RFC 9116 security.txt** and **Cloudflare Full Strict TLS 1.3** protection.
+> **Production Status (Certified 2026)**: CyberShield X `v64.1.0` is active at **[cybershieldx.in](https://www.cybershieldx.in)**. All tool workspaces enforce sign-in authentication (`/login`), while informational, legal, and security posture routes remain publicly accessible. Backed by verified **RFC 9116 security.txt** and **Cloudflare Full Strict TLS 1.3** protection.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -86,9 +86,9 @@ Modern security workflows suffer from severe tool fragmentation: analysts are fo
 
 ---
 
-## 🌟 Core Platform Pillars & Phase 96 (`v64.0.0`) Innovations
+## 🌟 Core Platform Pillars & Phase 96 (`v64.1.0`) Innovations
 
-### 0. 🧊 3D Interactive Team Showcase, Perspective Cards & Zero-Lag Scroll (`v64.0.0`)
+### 0. 🧊 3D Interactive Team Showcase, Perspective Cards & Zero-Lag Scroll (`v64.1.0`)
 * **3D Core Team Operatives (`/team`)**: Full-body volumetric 3D-lit vector operatives (`CyberOperative3D.jsx`) — Founder **Anil Kumar** stands heroically left beside his dossier card with his right arm resting atop the card edge (`resting-on-card`), while all **5 Core Specialists** stand cleanly above tilted 3D details pedestals (`standing`).
 * **In-Place 3D Perspective Cards (`Tilt3DCard.jsx`)**: Hardware-accelerated `requestAnimationFrame` (`perspective(950px) rotateX/rotateY`) tilts Category Tabs, Workflow cards, Intel cards, and Dashboard Tool cards smoothly in 3D space on cursor move or tap *without shifting grid positions*.
 * **Zero-Blank-Gap Smooth Scrolling**: Eliminated viewport `opacity: 0` scroll delays and heavy 25x `backdrop-blur-xl` repaints over `BinaryMatrixRain` (`contain: strict`, GPU layer isolation).
@@ -440,5 +440,5 @@ SOFTWARE.
 <p align="center">
   Built with ❤️ by the <strong>CyberShield X Team</strong> · Deployed globally at <a href="https://www.cybershieldx.in">cybershieldx.in</a>
   <br/>
-  <sub>CyberShield X Platform · Version v64.0.0 Production · Certified 2026 · All Rights Reserved</sub>
+  <sub>CyberShield X Platform · Version v64.1.0 Production · Certified 2026 · All Rights Reserved</sub>
 </p>

@@ -579,6 +579,13 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 2. **Articulated 3D Team Operatives (`CyberOperative3D.jsx`, `TeamPage.jsx`)**: Pairs left/right resting Founder pose (`resting-on-card`) with 5 standing holographic pedestal figures (`standing`) above 3D tilted dossier placards.
 3. **Zero-Blank-Space Scroll Pipeline**: Removes blocking `whileInView` `opacity: 0` intersection hides and 25x `backdrop-blur-xl` repaints over `BinaryMatrixRain.jsx` (`contain: strict`, `translateZ(0)`, `document.hidden` pause).
 
+## 21. v64.1.0 — Human 3D Team Design, Gap-Free Home Grid, Unified Footer & Tab-Synced Domain Filter
+
+1. **Humanized 3D Team Showpieces (`CyberOperative3D.jsx`, `TeamPage.jsx`)**: Replaces robotic helmets/visors with human hairstyles, warm shaded faces, glasses, tech jackets/hoodies, removes header/pill/Admin key link clutter, centers the Founder card, and prints `FOUNDER & LEAD` once.
+2. **Gap-Free Responsive Category Grid (`NexusCategoryGrid.jsx`)**: Fills the trailing 3 desktop (`xl:col-span-3`) / 2 laptop (`lg:col-span-2`) / 1 tablet (`md:col-span-1`) grid slots beside `Utilities / Encoding / Cryptography` with the `Explore All Security Tools →` 3D workstation tile.
+3. **Tab-Synced Domain Filter (`DashboardPage.jsx`, `ToolGrid.jsx`)**: Synchronizes every domain dropdown count `(N)` dynamically with `statusFilter` (`ALL` / `FREE` / `REPOSITORY` / `COMMERCIAL`) and surfaces a 1-click recovery CTA on empty filtered subsets.
+
+
 
 
 

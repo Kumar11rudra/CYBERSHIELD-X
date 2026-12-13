@@ -79,7 +79,11 @@ describe('TeamPage 3D Operative Showcase & Tilt3DCard', () => {
     expect(founder3D).not.toBeNull();
     expect(founder3D.getAttribute('data-pose')).toBe('resting-on-card');
     expect(container.textContent).toContain('Anil Kumar');
-    expect(container.textContent).toContain('FOUNDER & LEAD');
+    // No top header bar, no 3D OPERATIVE pill, no Admin Access key link, single FOUNDER & LEAD label
+    expect(container.querySelector('header')).toBeNull();
+    expect(container.querySelector('button[aria-label="Admin Access"]')).toBeNull();
+    expect(container.textContent).not.toContain('3D OPERATIVE SHOWCASE');
+    expect((container.textContent.match(/FOUNDER & LEAD/g) || []).length).toBe(1);
   });
 
   test('2. All 5 core specialists render standing 3D operatives inside Tilt3DCard pedestals', async () => {

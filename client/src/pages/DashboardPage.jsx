@@ -183,6 +183,28 @@ export default function DashboardPage() {
     });
   }, [canonicalTools, selectedCategory, debouncedQuery]);
 
+  // Domain counts synchronized strictly with active statusFilter tab
+  const domainCountsForActiveTab = useMemo(() => {
+    const map = {};
+    let totalMatchingTab = 0;
+    canonicalTools.forEach((tool) => {
+      const tier = getToolAccessTier(tool.id);
+      const matchesStatus =
+        statusFilter === 'ALL'
+          ? true
+          : statusFilter === 'FREE'
+          ? tier === 'FREE_WEB' || tier === 'NATIVE_FREE'
+          : statusFilter === 'REPOSITORY'
+          ? tier === 'REPOSITORY'
+          : tier === 'COMMERCIAL';
+      if (matchesStatus) {
+        totalMatchingTab++;
+        map[tool.category] = (map[tool.category] || 0) + 1;
+      }
+    });
+    return { map, totalMatchingTab };
+  }, [canonicalTools, statusFilter]);
+
   // Tab badge counts across active domain/search (Free & Working, Tool Repository, Pro & Account)
   const { freeTabCount, repoTabCount, commercialTabCount } = useMemo(() => {
     let free = 0;
@@ -460,8 +482,8 @@ export default function DashboardPage() {
                 {categories.map((cat) => {
                   const count =
                     cat === 'ALL'
-                      ? canonicalTools.length
-                      : canonicalTools.filter((t) => t.category === cat).length;
+                      ? domainCountsForActiveTab.totalMatchingTab
+                      : domainCountsForActiveTab.map[cat] || 0;
                   return (
                     <option key={cat} value={cat} className="bg-slate-900 text-slate-100">
                       {cat === 'ALL' ? `All Domains (${categories.length - 1})` : `${cat} (${count})`}
@@ -533,9 +555,28 @@ export default function DashboardPage() {
           onExternalDiscovery={handleViewAlternatives}
           onOpenTool={handleOpenTool}
           emptyMessage={
-            searchQuery || selectedCategory !== 'ALL' || statusFilter !== 'ALL'
+            statusFilter !== 'ALL' && selectedCategory !== 'ALL'
+              ? `No ${
+                  statusFilter === 'FREE'
+                    ? 'Free & Working'
+                    : statusFilter === 'REPOSITORY'
+                    ? 'Tool Repository'
+                    : 'Pro & Account'
+                } tools listed in ${selectedCategory}. Switch to All to view every tool in this domain.`
+              : searchQuery || selectedCategory !== 'ALL' || statusFilter !== 'ALL'
               ? 'No tools match your current search or filter.'
               : 'No security tools found in catalog.'
+          }
+          emptyAction={
+            statusFilter !== 'ALL'
+              ? {
+                  label:
+                    selectedCategory !== 'ALL'
+                      ? `Show All Tools in ${selectedCategory} →`
+                      : 'Show All 100+ Security Tools →',
+                  onClick: () => setStatusFilter('ALL'),
+                }
+              : null
           }
         />
 

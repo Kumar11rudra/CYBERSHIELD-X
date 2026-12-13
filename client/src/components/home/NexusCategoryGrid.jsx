@@ -104,7 +104,7 @@ const HIGH_DEMAND_CATEGORIES = new Set([
   CATEGORIES.WEB,
 ]);
 
-export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) {
+export default function NexusCategoryGrid({ onAlternatives, onSelectCategory, onExploreAll }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const shouldReduceMotion = useReducedMotion();
@@ -221,6 +221,57 @@ export default function NexusCategoryGrid({ onAlternatives, onSelectCategory }) 
           </Tilt3DCard>
         );
       })}
+
+      {/* 3D Workstation Action Tile filling trailing empty row columns beside Utilities */}
+      <Tilt3DCard
+        as="div"
+        maxTilt={4}
+        glareColor="rgba(0, 212, 255, 0.28)"
+        onClick={() => {
+          if (onExploreAll) {
+            onExploreAll();
+          } else {
+            navigate(user ? '/dashboard' : '/login?returnTo=%2Fdashboard');
+          }
+        }}
+        className="md:col-span-1 lg:col-span-2 xl:col-span-3 cursor-pointer p-6 sm:p-8 rounded-2xl border border-cyan-500/35 bg-gradient-to-br from-[#0c1d3d]/95 via-[#071329]/95 to-[#030917] hover:border-cyan-400/70 transition-colors duration-200 flex flex-col justify-between gap-5 shadow-[0_14px_34px_rgba(0,191,255,0.14)] hover:shadow-[0_18px_40px_rgba(0,191,255,0.24)]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-300">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            100+ Security Tools • 25 Domains • 97 Free & Working
+          </div>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-300 font-bold">
+            Zero-Trust Protected Workstation
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <h3 className="text-lg sm:text-xl font-black text-white font-mono uppercase tracking-wide">
+              Launch Complete Security Command Center
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Open interactive Web Scanners, External AI Security Scanners, Built-in AI Analyzers, and Open-Source CLI Repositories organized cleanly by operational tier.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onExploreAll) {
+                onExploreAll();
+              } else {
+                navigate(user ? '/dashboard' : '/login?returnTo=%2Fdashboard');
+              }
+            }}
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-400 text-slate-950 font-mono font-black text-xs uppercase tracking-widest shadow-[0_0_24px_rgba(0,212,255,0.35)] hover:opacity-95 transition-opacity cursor-pointer"
+          >
+            <span>Explore All Security Tools →</span>
+          </button>
+        </div>
+      </Tilt3DCard>
     </div>
   );
 }
