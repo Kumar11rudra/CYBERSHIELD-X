@@ -4,8 +4,8 @@
  * ZERO-COMING-SOON 135-TOOL ECOSYSTEM CLASSIFICATION:
  *
  * 1. ONLINE (68): Verified 100% free public web tools accessible in-browser (no paywall).
- * 2. NATIVE_FREE (14): First-party CyberShield X built-in free engines (/toolkit/:toolId).
- * 3. REPOSITORY (48): Verified open-source CLI, desktop & self-hosted GitHub repositories.
+ * 2. NATIVE_FREE (16): First-party CyberShield X built-in free engines (/toolkit/:toolId).
+ * 3. REPOSITORY (46): Verified open-source CLI, desktop & self-hosted GitHub repositories.
  * 4. COMMERCIAL (5): Official vendor portals for Pro / account-required enterprise suites.
  * 5. ZERO fake/random substitutes — every external URL and repository is verified live.
  */
@@ -1743,29 +1743,29 @@ export const EXTERNAL_ALTERNATIVES = {
   },
   "llm-redteam": {
     "toolId": "llm-redteam",
-    "status": "REPOSITORY",
+    "status": "NATIVE_FREE",
     "externalWebsite": null,
     "officialRepository": "https://github.com/Azure/PyRIT",
-    "serviceName": "Azure/PyRIT",
-    "rationale": "Python Risk Identification Toolkit for generative AI by Microsoft. Python library; no genuine browser service exists.",
-    "accessModel": "Open-Source CLI / Self-Hosted Repo",
-    "privacyRisk": "NONE",
+    "serviceName": "CyberShield X AI Engine (Gemini / Groq)",
+    "rationale": "Runs natively inside CyberShield X using free Gemini/Groq LLM evaluation + dynamic adversarial vector testing (open-source Python reference: Azure/PyRIT).",
+    "accessModel": "100% Free Native AI Tool",
+    "privacyRisk": "LOW",
     "hasAlternative": false,
     "alternatives": [],
-    "accessTier": "REPOSITORY"
+    "accessTier": "NATIVE_FREE"
   },
   "prompt-fuzzer": {
     "toolId": "prompt-fuzzer",
-    "status": "REPOSITORY",
+    "status": "NATIVE_FREE",
     "externalWebsite": null,
     "officialRepository": "https://github.com/confident-ai/deepeval",
-    "serviceName": "confident-ai/deepeval",
-    "rationale": "DeepEval unit testing and evaluation framework for LLMs. Python library; no genuine browser service exists.",
-    "accessModel": "Open-Source CLI / Self-Hosted Repo",
-    "privacyRisk": "NONE",
+    "serviceName": "CyberShield X AI Engine (Gemini / Groq)",
+    "rationale": "Runs natively inside CyberShield X to stress-test system prompt boundaries with free Gemini/Groq + heuristic fuzzing (open-source reference: deepeval).",
+    "accessModel": "100% Free Native AI Tool",
+    "privacyRisk": "LOW",
     "hasAlternative": false,
     "alternatives": [],
-    "accessTier": "REPOSITORY"
+    "accessTier": "NATIVE_FREE"
   },
   "gdpr-cookie-audit": {
     "toolId": "gdpr-cookie-audit",

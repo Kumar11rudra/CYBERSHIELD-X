@@ -562,4 +562,9 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 1. **135/135 Backend Handler Parity (`toolkitController.js`, `canonical_125_tool_registry.test.js`)**: Connected the 14 v63.0.0 intelligence/forensics tools to `ACTIVE_TOOLS` and live OSV.dev / FIRST EPSS / crt.sh / OTX / Secrets / EXIF executors, guarded by automated parity tests.
 2. **Utility Workbench & Route Completeness (`UtilityToolView.jsx`, `App.jsx`, `HomePage.jsx`)**: Implemented `SubnetCalculatorView`, `/cookies` route redirect alias, and `HomePage` native launcher callback inside `ExternalAlternativesModal`.
 
+## 18. v63.8.2 — Full AI-Powered Prompt Security & Context-Aware Playbooks
+
+1. **Shared Free-Tier LLM Runner (`runFreeAiCompletion` in `aiRedteamPlaybookService.js`)**: Eliminates static/hardcoded arrays in `fuzzPromptBoundaries`, `runLlmRedteam`, and `orchestratePlaybook`, and upgrades `auditPromptGuard` (`aiPrivacyIncidentToolService.js`) to pair deterministic injection rules with live Gemini/Groq reasoning.
+2. **Updated Ecosystem Census (`externalAlternatives.js`)**: `84 Free & Working` (`68` free web + `16` built-in native free tools), `46 Tool Repositories`, `5 Pro & Account` (`135` total, `0` Coming Soon).
+
 

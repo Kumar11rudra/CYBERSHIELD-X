@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v63.8.2] - 2026-12-14
+### Live Free-Tier LLM Pipeline Across Prompt Guard, Prompt Fuzzer, LLM Redteam & Playbook Runner
+- **AI Security Suite Full Upgrade (`aiRedteamPlaybookService.js`, `aiPrivacyIncidentToolService.js`)**: Extracted shared `runFreeAiCompletion` helper backed by `AIOrchestrator` (`Gemini 2.5 Flash` + `Groq Qwen 27B` free tier) and upgraded `auditPromptGuard`, `fuzzPromptBoundaries`, `runLlmRedteam`, and `orchestratePlaybook` from static outputs to input-driven boundary/adversarial/playbook evaluations with live AI analysis + deterministic heuristic fallback.
+- **Dashboard Promotion (`externalAlternatives.js`)**: Promoted `prompt-fuzzer` and `llm-redteam` into **`Free & Working`** (`84 Free & Working` • `46 Tool Repositories` • `5 Pro & Account`) while keeping their open-source GitHub references accessible inside `ExternalAlternativesModal`.
+
 ## [v63.8.1] - 2026-12-13
 ### Full 135-Tool Connection Audit & Repair
 - **14 Previously Unmapped Tools Connected (`server/controllers/toolkitController.js`)**: Registered and mapped `image-exif-metadata`, `steganography-detector`, `perceptual-image-hash`, `pcap-threat-analyzer`, `cloudshark-viewer`, `cisa-kev-catalog`, `epss-risk-calculator`, `secrets-gitguardian`, `trufflehog-secrets`, `certificate-transparency-crt`, `malwarebazaar-lookup`, `urlscan-sandbox`, `osv-dependency-audit`, and `alienvault-otx-workspace` in `ACTIVE_TOOLS` and live execution handlers (`135 / 135` parity verified).
