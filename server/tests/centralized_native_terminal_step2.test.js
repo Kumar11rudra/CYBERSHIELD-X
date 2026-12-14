@@ -274,5 +274,18 @@ describe('Centralized Native Terminal — Step 2 Acceptance Battery', () => {
       expect(resSqlmap.status).toBe(200);
       expect(resSqlmap.body.data.executionTarget).not.toBe('HOST_NATIVE');
     });
+
+    it('15. NodeNativeFallbackEngine executes port scans and blocks SSRF metadata IPs cleanly', async () => {
+      const nodeFallback = require('../services/execution/NodeNativeFallbackEngine');
+      const scanRes = await nodeFallback.execute('nmap', '127.0.0.1', 'exec_fb_1', Date.now());
+      expect(scanRes.success).toBe(true);
+      expect(scanRes.executionTarget).toBe('HOST_NATIVE');
+      expect(scanRes.executionMode).toBe('CLOUD_NODE_ENGINE');
+      expect(scanRes.stdout).toContain('127.0.0.1');
+
+      await expect(
+        nodeFallback.execute('nmap', '169.254.169.254', 'exec_fb_ssrf', Date.now())
+      ).rejects.toThrow(/Private or internal network/i);
+    });
   });
 });

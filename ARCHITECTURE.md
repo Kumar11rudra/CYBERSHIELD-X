@@ -585,6 +585,13 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 2. **Gap-Free Responsive Category Grid (`NexusCategoryGrid.jsx`)**: Fills the trailing 3 desktop (`xl:col-span-3`) / 2 laptop (`lg:col-span-2`) / 1 tablet (`md:col-span-1`) grid slots beside `Utilities / Encoding / Cryptography` with the `Explore All Security Tools →` 3D workstation tile.
 3. **Tab-Synced Domain Filter (`DashboardPage.jsx`, `ToolGrid.jsx`)**: Synchronizes every domain dropdown count `(N)` dynamically with `statusFilter` (`ALL` / `FREE` / `REPOSITORY` / `COMMERCIAL`) and surfaces a 1-click recovery CTA on empty filtered subsets.
 
+## 22. v64.2.0 — Signed-In Home CTA Cleanup, Cloud Node Terminal Fallbacks & Full CyberSOC CLI
+
+1. **Authenticated Home CTAs (`HomePage.jsx`)**: Replaces dual guest + auth buttons with clean conditional rendering (`!user` -> `Create Account` + `Sign In`; `user` -> `Open Dashboard / Admin Nexus` + `Sign Out` in both Hero & Final CTA).
+2. **Zero-Dependency Cloud Terminal Engine (`NodeNativeFallbackEngine.js`, `HostEnvironmentService.js`)**: Automatically executes pure-Node TCP port scanning (`nmap`), RDAP/port-43 `whois`, TCP RTT `ping`, ASN/route `traceroute`, `dns.promises` `dig`, TLS `openssl`, and `fetch` `curl` whenever host OS binaries are absent in cloud containers, upgrading all 7 core capabilities to `AVAILABLE` without loosening injection/SSRF checks.
+3. **Workstation Built-ins & API CLI Router (`terminalWorkstationCommands.js`, `NativeTerminalConsole.jsx`)**: Adds 30+ POSIX/workstation shell built-ins (`ls`, `pwd`, `whoami`, `neofetch`, `ifconfig`, `base64`, `hash`, `jwt`) and 40+ API security commands (`subfinder`, `geoip`, `subnet`, `cve`, `kev`, `ai-*`, `prompt-guard`) inside `/terminal` while preserving `RESTRICTED COMMAND` guards on `bash`/`rm`/`sudo`/`sqlmap`.
+
+
 
 
 

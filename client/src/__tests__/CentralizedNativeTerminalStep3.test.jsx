@@ -44,6 +44,10 @@ jest.mock('../services/terminalExecutionService', () => {
       success: true,
       cancelled: true
     }),
+    executeToolkitCommand: jest.fn().mockResolvedValue({
+      success: true,
+      results: { networkAddress: '192.168.10.0', broadcastAddress: '192.168.10.255', usableHosts: 254 }
+    }),
     checkToolCapability: jest.fn().mockResolvedValue({
       toolId: 'curl',
       installed: true,
@@ -793,5 +797,60 @@ describe('Centralized Native Terminal — Step 3 Operator-Grade UX & Presentatio
     expect(Array.from(NATIVE_EXECUTABLES_SET).sort()).toEqual([
       'curl', 'dig', 'nmap', 'openssl', 'ping', 'traceroute', 'whois'
     ].sort());
+  });
+
+  // ── AE. PC Workstation Built-ins & API Cybersecurity CLI Execution ─────────
+  test('AE. executes workstation built-ins (ls, pwd, base64) and routes API CLI commands (subnet)', async () => {
+    terminalExecutionService.executeToolkitCommand.mockResolvedValue({
+      success: true,
+      results: { networkAddress: '192.168.10.0', broadcastAddress: '192.168.10.255', usableHosts: 254 }
+    });
+
+    await act(async () => {
+      root.render(<NativeTerminalConsole />);
+    });
+
+    const input = container.querySelector('input');
+
+    // Run `ls -la`
+    act(() => {
+      setInputValue(input, 'ls -la');
+    });
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(container.textContent).toContain('README.soc');
+    expect(container.textContent).toContain('targets.txt');
+
+    // Run `pwd`
+    act(() => {
+      setInputValue(input, 'pwd');
+    });
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(container.textContent).toContain('/home/operator/cybershield-soc');
+
+    // Run `base64 encode cybershield`
+    act(() => {
+      setInputValue(input, 'base64 encode cybershield');
+    });
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(container.textContent).toContain('Y3liZXJzaGllbGQ=');
+
+    // Run API cybersecurity command `subnet 192.168.10.0/24`
+    act(() => {
+      setInputValue(input, 'subnet 192.168.10.0/24');
+    });
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(terminalExecutionService.executeToolkitCommand).toHaveBeenCalledWith(
+      'subnet-calculator',
+      '192.168.10.0/24'
+    );
+    expect(container.textContent).toContain('192.168.10.255');
   });
 });

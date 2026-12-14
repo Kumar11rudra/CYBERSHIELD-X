@@ -451,42 +451,43 @@ export default function HomePage() {
             marginBottom: 52,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              gap: 16,
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-            }}
-          >
-            <button
-              className="btn-primary"
-              onClick={() => navigate('/signup')}
-              style={{ fontSize: 14, padding: '14px 36px' }}
+          {!user ? (
+            <div
+              style={{
+                display: 'flex',
+                gap: 16,
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+              }}
             >
-              {t('home.hero.ctaCreate') || 'CREATE ACCOUNT'}
-            </button>
-            <button
-              className="btn-secondary"
-              onClick={() => navigate('/login')}
-              style={{ fontSize: 14, padding: '14px 36px' }}
-            >
-              {t('home.hero.ctaSignIn') || 'SIGN IN'}
-            </button>
-          </div>
-          {user && (
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button
+                className="btn-primary"
+                onClick={() => navigate('/signup')}
+                style={{ fontSize: 14, padding: '14px 36px' }}
+              >
+                {t('home.hero.ctaCreate') || 'CREATE ACCOUNT'}
+              </button>
               <button
                 className="btn-secondary"
+                onClick={() => navigate('/login')}
+                style={{ fontSize: 14, padding: '14px 36px' }}
+              >
+                {t('home.hero.ctaSignIn') || 'SIGN IN'}
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button
+                className="btn-primary"
                 onClick={() => navigate(user.role === 'admin' ? '/nexus-admin/dashboard' : '/dashboard')}
-                style={{ fontSize: 12, padding: '8px 20px', borderColor: 'rgba(0,255,136,0.45)', color: '#00ff88' }}
+                style={{ fontSize: 14, padding: '14px 34px' }}
               >
                 {user.role === 'admin' ? 'OPEN ADMIN NEXUS →' : 'OPEN DASHBOARD →'}
               </button>
               <button
                 className="btn-secondary"
                 onClick={() => logout?.({ redirectTo: '/login' })}
-                style={{ fontSize: 12, padding: '8px 20px', borderColor: 'rgba(248,113,113,0.45)', color: '#fca5a5' }}
+                style={{ fontSize: 14, padding: '14px 28px', borderColor: 'rgba(248,113,113,0.5)', color: '#fca5a5' }}
               >
                 SIGN OUT
               </button>
@@ -1162,20 +1163,41 @@ export default function HomePage() {
               flexWrap: 'wrap',
             }}
           >
-            <button
-              className="btn-primary"
-              onClick={() => navigate('/signup')}
-              style={{ fontSize: 14, padding: '14px 36px' }}
-            >
-              {t('home.hero.ctaLaunch') || 'LAUNCH PLATFORM'}
-            </button>
-            <button
-              className="btn-secondary"
-              onClick={() => navigate('/login')}
-              style={{ fontSize: 14, padding: '14px 36px' }}
-            >
-              {t('home.hero.ctaSignIn') || 'SIGN IN'}
-            </button>
+            {!user ? (
+              <>
+                <button
+                  className="btn-primary"
+                  onClick={() => navigate('/signup')}
+                  style={{ fontSize: 14, padding: '14px 36px' }}
+                >
+                  {t('home.hero.ctaLaunch') || 'LAUNCH PLATFORM'}
+                </button>
+                <button
+                  className="btn-secondary"
+                  onClick={() => navigate('/login')}
+                  style={{ fontSize: 14, padding: '14px 36px' }}
+                >
+                  {t('home.hero.ctaSignIn') || 'SIGN IN'}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="btn-primary"
+                  onClick={() => navigate(user.role === 'admin' ? '/nexus-admin/dashboard' : '/dashboard')}
+                  style={{ fontSize: 14, padding: '14px 34px' }}
+                >
+                  {user.role === 'admin' ? 'OPEN ADMIN NEXUS →' : 'OPEN DASHBOARD →'}
+                </button>
+                <button
+                  className="btn-secondary"
+                  onClick={() => logout?.({ redirectTo: '/login' })}
+                  style={{ fontSize: 14, padding: '14px 28px', borderColor: 'rgba(248,113,113,0.5)', color: '#fca5a5' }}
+                >
+                  SIGN OUT
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>

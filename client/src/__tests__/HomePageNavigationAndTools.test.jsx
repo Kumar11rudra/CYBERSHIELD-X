@@ -134,7 +134,7 @@ describe('🛡️ HomePage Classic Ergonomics & Layout Verification', () => {
     expect(signInBtn).toBeDefined();
   });
 
-  test('hero renders CREATE ACCOUNT and SIGN IN for authenticated operators as well', async () => {
+  test('hero hides CREATE ACCOUNT and SIGN IN for authenticated operators and renders Dashboard + Sign Out', async () => {
     mockUser = { id: 'usr-analyst-1', email: 'analyst@cybershield.local', role: 'admin' };
 
     await act(async () => {
@@ -148,9 +148,13 @@ describe('🛡️ HomePage Classic Ergonomics & Layout Verification', () => {
     const buttons = Array.from(container.querySelectorAll('button'));
     const createBtn = buttons.find((b) => b.textContent.includes('CREATE ACCOUNT'));
     const signInBtn = buttons.find((b) => b.textContent.includes('SIGN IN'));
+    const adminBtn = buttons.find((b) => b.textContent.includes('OPEN ADMIN NEXUS'));
+    const signOutBtn = buttons.find((b) => b.textContent.includes('SIGN OUT'));
 
-    expect(createBtn).toBeDefined();
-    expect(signInBtn).toBeDefined();
+    expect(createBtn).toBeUndefined();
+    expect(signInBtn).toBeUndefined();
+    expect(adminBtn).toBeDefined();
+    expect(signOutBtn).toBeDefined();
   });
 
   test('explore button navigates to security tools without cluttering homepage', async () => {
@@ -187,5 +191,24 @@ describe('🛡️ HomePage Classic Ergonomics & Layout Verification', () => {
     hibpLinks.forEach((link) => {
       expect(link.getAttribute('href')).toBe('/login?returnTo=%2Fdashboard');
     });
+  });
+
+  test('authenticated user sees ONLY Open Dashboard and Sign Out CTAs without Create Account or Sign In buttons', async () => {
+    mockUser = { username: 'anil-kumar', role: 'user' };
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <HomePage />
+        </MemoryRouter>
+      );
+    });
+
+    const buttons = Array.from(container.querySelectorAll('button')).map((b) => b.textContent);
+    expect(buttons.some((t) => t.includes('CREATE ACCOUNT'))).toBe(false);
+    expect(buttons.some((t) => t.includes('LAUNCH PLATFORM'))).toBe(false);
+    expect(buttons.some((t) => t.includes('SIGN IN'))).toBe(false);
+    expect(buttons.filter((t) => t.includes('OPEN DASHBOARD')).length).toBe(2);
+    expect(buttons.filter((t) => t.includes('SIGN OUT')).length).toBe(2);
   });
 });

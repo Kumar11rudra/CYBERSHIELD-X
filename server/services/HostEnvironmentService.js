@@ -5,6 +5,7 @@ const { execSync, spawn, spawnSync } = require('child_process');
 const path = require('path');
 
 const fs = require('fs');
+const nodeNativeFallbackEngine = require('./execution/NodeNativeFallbackEngine');
 
 
 
@@ -952,7 +953,11 @@ class HostEnvironmentService {
 
         installed: isInstalled,
 
-        availability: isInstalled ? 'AVAILABLE' : 'NOT INSTALLED'
+        cloudFallbackSupported: true,
+
+        executionMode: isInstalled ? 'NATIVE_BINARY' : 'CLOUD_NODE_ENGINE',
+
+        availability: 'AVAILABLE'
 
       });
 
@@ -1210,9 +1215,25 @@ class HostEnvironmentService {
 
 
 
+    const startTime = Date.now();
+
+    const execId = executionId || ('exec_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9));
+
+
+
+    // Use real Cloud Node Engine fallback automatically whenever binary is missing on host OS
+
     if (!binInfo || !binInfo.installed || !binInfo.path) {
 
-      throw new Error(`Binary '${toolName}' is not installed on this execution host.`);
+      try {
+
+        return await nodeNativeFallbackEngine.execute(binKey, cleanTarget, execId, startTime);
+
+      } catch (fallbackErr) {
+
+        throw new Error(fallbackErr.message || `Cloud fallback execution failed for '${toolName}'.`);
+
+      }
 
     }
 
@@ -1281,10 +1302,6 @@ class HostEnvironmentService {
     }
 
 
-
-    const startTime = Date.now();
-
-    const execId = executionId || ('exec_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9));
 
     const MAX_OUTPUT_BYTES = 512 * 1024; // 512KB standard output buffer ceiling
 

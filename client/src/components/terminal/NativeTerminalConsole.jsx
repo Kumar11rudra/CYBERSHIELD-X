@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, useContext } from 'react';
+import { AuthContext } from '../../context/AuthContext';
 
 import {
 
@@ -18,11 +19,25 @@ import {
 
   executeNativeTool,
 
+  executeToolkitCommand,
+
   cancelTerminalExecution,
 
   fetchHostCapabilities
 
 } from '../../services/terminalExecutionService';
+
+import {
+
+  STRICT_RESTRICTED_COMMANDS,
+
+  BUILTIN_COMMAND_NAMES,
+
+  WORKSTATION_API_COMMAND_MAP,
+
+  runWorkstationBuiltin
+
+} from './terminalWorkstationCommands';
 
 import {
 
@@ -104,6 +119,7 @@ export default function NativeTerminalConsole({
   className = '',
   cleanMode = false
 }) {
+  const authCtx = useContext(AuthContext);
 
   // Host capabilities state
 
@@ -177,17 +193,17 @@ export default function NativeTerminalConsole({
 
         '================================================================================',
 
-        '[*] Host Architecture: Secure Native Process Engine (shell: false, zero-trust sandbox)',
+        '[*] Host Architecture: Secure Native + Cloud Node Engine + API Scanners (shell: false)',
 
-        '[*] Execution Target : Direct OS Binaries via POST /api/terminal/execute-native',
+        '[*] Core Net Tools   : nmap, dig, curl, whois, openssl, ping, traceroute (All Online)',
 
-        '[*] Native Tools     : nmap, dig, curl, whois, openssl, ping, traceroute (Verified Only)',
+        '[*] Shell & Sec CLI  : ls, pwd, whoami, neofetch, subfinder, geoip, subnet, cve, base64, hash, jwt',
 
-        '[*] Product Catalog  : 100+ Security Tools reside in Workstation Dashboard (/dashboard)',
+        '[*] Product Catalog  : 148 Security Tools reside in Workstation Dashboard (/dashboard)',
 
         '[*] Shortcuts        : [Enter] Execute | [Esc] Abort | [Ctrl+L] Clear | [↑ / ↓] History',
 
-        '[*] Type "help" or "tools" for tactical command reference.',
+        '[*] Type "help", "tools", or "commands" for full command reference.',
 
         '================================================================================',
 
@@ -599,13 +615,97 @@ export default function NativeTerminalConsole({
 
     const firstToken = tokens[0].toLowerCase();
 
+
+
+    // Reject explicitly dangerous/restricted executables cleanly
+
+    if (STRICT_RESTRICTED_COMMANDS.has(firstToken)) {
+
+      return {
+
+        isRestricted: true,
+
+        requestedTool: tokens[0],
+
+        fullCommand: raw
+
+      };
+
+    }
+
+
+
+    // Quick help syntax: `<cmd> --help` or `<cmd> -h`
+
+    if (tokens.length >= 2 && (tokens[1] === '--help' || tokens[1] === '-h')) {
+
+      return {
+
+        isBuiltin: true,
+
+        cmd: 'man',
+
+        args: [firstToken],
+
+        fullCommand: raw
+
+      };
+
+    }
+
+
+
+    // Built-in workstation POSIX & local crypto/inspector commands (ls, pwd, whoami, base64, hash, jwt...)
+
+    if (BUILTIN_COMMAND_NAMES.has(firstToken)) {
+
+      return {
+
+        isBuiltin: true,
+
+        cmd: firstToken,
+
+        args: tokens.slice(1),
+
+        fullCommand: raw
+
+      };
+
+    }
+
+
+
     const matchedTool = resolveNativeTool(firstToken);
 
 
 
     if (matchedTool) {
 
-      const target = tokens.slice(1).join(' ').trim();
+      // Ignore benign CLI flags like -sT, -sV, +short, -Pn, or `-c 2` so target extraction works like a real shell
+
+      const rest = tokens.slice(1);
+
+      const cleanTargetParts = [];
+
+      for (let i = 0; i < rest.length; i++) {
+
+        const tok = rest[i];
+
+        if ((tok === '-c' || tok === '-p' || tok === '-m' || tok === '-W' || tok === '-w') && i + 1 < rest.length) {
+
+          i++;
+
+          continue;
+
+        }
+
+        if (/^[-+][a-zA-Z0-9-]+$/.test(tok)) continue;
+
+        cleanTargetParts.push(tok);
+
+      }
+
+      const target = cleanTargetParts.join(' ').trim();
 
       return {
 
@@ -621,7 +721,33 @@ export default function NativeTerminalConsole({
 
 
 
-    // Check if the operator explicitly typed a command name that is NOT an authorized native tool
+    // Route API-backed cybersecurity CLI tools (subfinder, geoip, subnet, cve, kev, ai-cve, prompt-guard, etc.)
+
+    const apiEntry = WORKSTATION_API_COMMAND_MAP[firstToken];
+
+    if (apiEntry) {
+
+      const target = tokens.slice(1).join(' ').trim();
+
+      return {
+
+        isApiTool: true,
+
+        toolId: apiEntry.toolId,
+
+        cliCmd: firstToken,
+
+        target: target || apiEntry.defaultTarget,
+
+        fullCommand: raw
+
+      };
+
+    }
+
+
+
+    // Check if the operator explicitly typed an unrecognized command instead of a target
 
     const isLikelyTargetOnly = /^https?:\/\//i.test(firstToken) ||
 
@@ -629,7 +755,11 @@ export default function NativeTerminalConsole({
 
       /\.[a-zA-Z]{2,}/.test(firstToken) ||
 
-      firstToken.includes(':');
+      firstToken === 'localhost' ||
+
+      firstToken.includes(':') ||
+
+      /[;&|`$()<>]/.test(firstToken);
 
 
 
@@ -638,6 +768,22 @@ export default function NativeTerminalConsole({
       return {
 
         isRestricted: true,
+
+        requestedTool: tokens[0],
+
+        fullCommand: raw
+
+      };
+
+    }
+
+
+
+    if (!isLikelyTargetOnly && tokens.length === 1) {
+
+      return {
+
+        isUnknownCommand: true,
 
         requestedTool: tokens[0],
 
@@ -742,6 +888,10 @@ export default function NativeTerminalConsole({
               '  clear (or Ctrl+L)    - Clear the terminal screen buffer',
 
               '  tools                - Display detected host binaries & availability matrix',
+
+              '  commands             - List all 60+ workstation & security CLI commands',
+
+              '  ls / pwd / whoami    - Inspect virtual SOC workspace & operator identity',
 
               '  history              - Display recent command invocation history',
 
@@ -948,6 +1098,232 @@ export default function NativeTerminalConsole({
         return;
 
       }
+
+    }
+
+
+
+    // Handle built-in workstation shell utilities (ls, pwd, whoami, neofetch, base64, hash, jwt...)
+
+    if (parsed.isBuiltin) {
+
+      const outText = await runWorkstationBuiltin(parsed.cmd, parsed.args, {
+
+        hostCaps,
+
+        operator: authCtx?.user,
+
+        isRunning,
+
+        activeExecId,
+
+      });
+
+      setHistoryItems(prev => [
+
+        ...prev,
+
+        {
+
+          id: 'builtin_' + Date.now(),
+
+          timestamp: new Date().toLocaleTimeString(),
+
+          tool: parsed.cmd,
+
+          target: parsed.args.join(' ') || 'workstation',
+
+          command: parsed.fullCommand,
+
+          state: 'COMPLETED',
+
+          durationMs: 2,
+
+          exitCode: 0,
+
+          output: outText,
+
+        },
+
+      ]);
+
+      saveToHistory(commandToRun);
+
+      setCommandInput('');
+
+      return;
+
+    }
+
+
+
+    // Handle helpful unknown command notice
+
+    if (parsed.isUnknownCommand) {
+
+      setHistoryItems(prev => [
+
+        ...prev,
+
+        {
+
+          id: 'unknown_' + Date.now(),
+
+          timestamp: new Date().toLocaleTimeString(),
+
+          tool: parsed.requestedTool,
+
+          target: '',
+
+          command: parsed.fullCommand,
+
+          state: 'FAILED',
+
+          durationMs: 0,
+
+          exitCode: 127,
+
+          output: [
+
+            `[!] command not found: '${parsed.requestedTool}'`,
+
+            `[*] Type "commands" or "help" to view all 60+ supported workstation, network & AI security commands.`,
+
+          ].join('\n'),
+
+        },
+
+      ]);
+
+      saveToHistory(commandToRun);
+
+      setCommandInput('');
+
+      return;
+
+    }
+
+
+
+    // Handle API-backed cybersecurity CLI tools directly inside terminal
+
+    if (parsed.isApiTool) {
+
+      const execId = 'api_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+
+      const startTs = Date.now();
+
+      setActiveExecId(execId);
+
+      setStartTime(startTs);
+
+      setIsRunning(true);
+
+      setExecutionState('RUNNING');
+
+      saveToHistory(parsed.fullCommand);
+
+      setCommandInput('');
+
+      const entryId = 'run_' + execId;
+
+      setHistoryItems(prev => [
+
+        ...prev,
+
+        {
+
+          id: entryId,
+
+          timestamp: new Date().toLocaleTimeString(),
+
+          tool: parsed.toolId,
+
+          target: parsed.target,
+
+          command: parsed.fullCommand,
+
+          executionId: execId,
+
+          state: 'RUNNING',
+
+          durationMs: 0,
+
+          exitCode: null,
+
+          output: `[*] Executing CyberShield API engine: ${parsed.toolId} ${parsed.target}...`,
+
+        },
+
+      ]);
+
+      try {
+
+        const apiRes = await executeToolkitCommand(parsed.toolId, parsed.target);
+
+        const duration = Date.now() - startTs;
+
+        const payload = apiRes?.results ?? apiRes?.data ?? apiRes;
+
+        const formatted =
+
+          typeof payload === 'string'
+
+            ? payload
+
+            : payload
+
+            ? JSON.stringify(payload, null, 2)
+
+            : '[✔] Command completed cleanly.';
+
+        setHistoryItems(prev =>
+
+          prev.map(item =>
+
+            item.id === entryId
+
+              ? { ...item, state: 'COMPLETED', durationMs: duration, exitCode: 0, output: formatted }
+
+              : item
+
+          )
+
+        );
+
+        setExecutionState('COMPLETED');
+
+      } catch (err) {
+
+        const duration = Date.now() - startTs;
+
+        const errMsg = err?.response?.data?.error || err?.message || 'Toolkit API execution failed.';
+
+        setHistoryItems(prev =>
+
+          prev.map(item =>
+
+            item.id === entryId
+
+              ? { ...item, state: 'FAILED', durationMs: duration, exitCode: 1, output: `[!] ERROR: ${errMsg}` }
+
+              : item
+
+          )
+
+        );
+
+        setExecutionState('FAILED');
+
+      } finally {
+
+        setIsRunning(false);
+
+        setActiveExecId(null);
+
+      }
+
+      return;
 
     }
 
@@ -1443,7 +1819,7 @@ export default function NativeTerminalConsole({
 
             <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 font-bold">
 
-              v63.5.0 • LOCAL WORKSTATION
+              v64.2.0 • LOCAL WORKSTATION
 
             </span>
 

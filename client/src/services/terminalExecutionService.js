@@ -51,6 +51,14 @@ export async function executeNativeTool(tool, target, args = [], executionId = n
 }
 
 /**
+ * Execute safe API-backed CyberShield toolkit command inside terminal
+ */
+export async function executeToolkitCommand(toolId, target) {
+  const res = await api.post('/toolkit/execute', { toolId, target });
+  return res.data;
+}
+
+/**
  * Cancel active native process execution
  */
 export async function cancelTerminalExecution(executionId) {
