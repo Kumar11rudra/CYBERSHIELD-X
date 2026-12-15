@@ -12,7 +12,7 @@ import api from '../../services/api';
 import { getAllTools } from '../toolkit/toolConfig';
 
 const totalCanonicalTools = getAllTools().length;
-const PLATFORM_VERSION = 'v64.2.0';
+const PLATFORM_VERSION = 'v64.3.0';
 
 // ── Icon Helper ─────────────────────────────────────────────────────────────
 const Icon = ({ d, size = 16, className = '' }) => (
@@ -199,7 +199,7 @@ export default function Layout() {
   };
 
   return (
-    <div className="flex h-screen bg-[#020713] text-slate-200 font-mono overflow-hidden selection:bg-cyan-500/30 selection:text-cyan-300">
+    <div className="flex h-[100dvh] bg-[#020713] text-slate-200 font-mono overflow-hidden selection:bg-cyan-500/30 selection:text-cyan-300">
       {/* Global Command Palette Modal */}
       <CommandPaletteModal
         isOpen={commandPaletteOpen}
@@ -208,7 +208,7 @@ export default function Layout() {
       />
 
       {/* MOBILE HEADER BAR */}
-      <div className={`lg:hidden fixed top-0 left-0 right-0 h-14 backdrop-blur-xl border-b z-[60] flex items-center justify-between px-4 transition-colors ${
+      <div className={`lg:hidden fixed top-0 left-0 right-0 min-h-14 pt-[env(safe-area-inset-top)] backdrop-blur-xl border-b z-[60] flex items-center justify-between px-4 transition-colors ${
         isDark ? 'bg-[#020814]/90 border-cyan-500/20' : 'bg-slate-900/95 border-cyan-500/20'
       }`}>
         <Link to="/" aria-label="CyberShield X Home" className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-lg">
@@ -359,7 +359,7 @@ export default function Layout() {
       )}
 
       {/* Main Operational Deck (Center & Bottom) */}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col h-[100dvh] overflow-hidden pt-14 lg:pt-0">
         {/* Top Command Bar */}
         {user && (
           <header className={`h-13 flex items-center justify-between px-5 border-b backdrop-blur-xl z-30 transition-colors bg-[#020713]/90 border-cyan-500/15 flex-shrink-0`}>
@@ -489,7 +489,7 @@ export default function Layout() {
 
         {/* Bottom Zone: Operational Status Bar */}
         {user && (
-          <footer className="h-7 bg-[#01040a] border-t border-cyan-500/15 px-4 flex items-center justify-between text-[9px] font-mono text-slate-400 select-none flex-shrink-0 z-20">
+          <footer className="min-h-7 pb-[env(safe-area-inset-bottom)] bg-[#01040a] border-t border-cyan-500/15 px-4 flex items-center justify-between text-[9px] font-mono text-slate-400 select-none flex-shrink-0 z-20">
             {/* Left: Health & Connectivity */}
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1.5">

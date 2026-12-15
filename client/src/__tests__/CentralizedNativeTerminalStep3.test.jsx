@@ -853,4 +853,58 @@ describe('Centralized Native Terminal — Step 3 Operator-Grade UX & Presentatio
     );
     expect(container.textContent).toContain('192.168.10.255');
   });
+
+  // ── AF. Universal CMD / macOS / VFS Pipes / Package Manager / Fixed API Routes ─
+  test('AF. supports CMD/macOS commands, virtual fs pipes, brew install, and fixed API mappings', async () => {
+    terminalExecutionService.executeToolkitCommand.mockResolvedValue({
+      success: true,
+      results: { summary: 'Verified OK' }
+    });
+
+    await act(async () => {
+      root.render(<NativeTerminalConsole cleanMode={true} />);
+    });
+
+    const input = container.querySelector('input');
+
+    // Windows CMD `ipconfig` & macOS `sw_vers`
+    act(() => setInputValue(input, 'ipconfig'));
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(container.textContent).toContain('CyberShield IP Configuration');
+
+    act(() => setInputValue(input, 'sw_vers'));
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(container.textContent).toContain('64.3.0');
+
+    // Stateful VFS + pipe: `mkdir scans` -> `echo target_ok > notes.txt` -> `cat notes.txt | grep target`
+    act(() => setInputValue(input, 'mkdir scans'));
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(container.textContent).toContain('Created directory: /home/operator/cybershield-soc/scans');
+
+    act(() => setInputValue(input, 'echo target_ok > notes.txt'));
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(container.textContent).toContain('notes.txt');
+
+    act(() => setInputValue(input, 'cat notes.txt | grep target'));
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(container.textContent).toContain('target_ok');
+
+    // Safe package manager command
+    act(() => setInputValue(input, 'brew install subfinder'));
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(container.textContent).toContain('CyberShield API Engine (subfinder)');
+
+    // Fixed API tool mappings: tech -> tech_detection, cve -> cve-lookup, dmarc -> mail-spoof-checker
+    act(() => setInputValue(input, 'tech github.com'));
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(terminalExecutionService.executeToolkitCommand).toHaveBeenCalledWith('tech_detection', 'github.com');
+
+    act(() => setInputValue(input, 'cve CVE-2024-3094'));
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(terminalExecutionService.executeToolkitCommand).toHaveBeenCalledWith('cve-lookup', 'CVE-2024-3094');
+
+    act(() => setInputValue(input, 'dmarc google.com'));
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(terminalExecutionService.executeToolkitCommand).toHaveBeenCalledWith('mail-spoof-checker', 'google.com');
+  });
 });

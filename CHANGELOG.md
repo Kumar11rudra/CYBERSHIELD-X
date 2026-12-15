@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v64.3.0] - 2026-12-16
+### Zero-Trust Blind Audit Fixes, Universal CMD/Mac/Unix/Pentest CyberSOC Terminal, Compact Auth & Android/iOS Hardening
+- **Live Auth & Security Remediation (`MongoStorageProvider.js`, `MockStorageProvider.js`, `AuthService.js`, `authController.js`, `validators.js`, `NodeNativeFallbackEngine.js`, `_headers`)**:
+  - Fixed live `POST /api/auth/check-username` crash by implementing `exists()` and `count()` on `MongoStorageProvider` & `MockStorageProvider` and sanitizing controller error output.
+  - Enforced `isBanned` + brute-force 5-attempt / 15-minute `lockoutUntil` tracking in `AuthService.login()`, aligned password validation to allow standard symbols (`#`, `_`, `-`, etc.), removed dead `/auth/2fa/send-otp` call in `LoginPage.jsx`, updated Cloudflare `Permissions-Policy` (`camera=(self)`) for CyberPass™ Live QR camera scanning, and closed production loopback/WHOIS SSRF bypasses in `NodeNativeFallbackEngine.js`.
+- **Universal CMD / macOS / Unix / Pentest / Package / Live Status Terminal (`terminalWorkstationCommands.js`, `NativeTerminalConsole.jsx`, `terminalExecutionService.js`, `toolkitController.js`)**:
+  - Fixed 8 broken API `toolId` mappings (`tech -> tech_detection`, `cve -> cve-lookup`, `dmarc/spf -> mail-spoof-checker`, `mx -> mxtoolbox-check`, `cms -> whatweb`, `waf -> cors-scanner`, `amass -> subfinder`, added `robots-audit`), wired **110+ active backend cybersecurity/pentest CLI engines** (`nikto`, `dirsearch`, `gobuster`, `wpscan`, `nuclei`, `zap`, `hydra`, `trivy`, `semgrep`, `gitleaks`, `yara`, `radare2`, `binwalk`, `ghidra`, `volatility`, `prowler`, `scoutsuite`, `kube-bench`, `shodan`, `censys`, `masscan`, `sqli-scan`, `dast`, etc.), added stateful virtual filesystem + pipes (`|`, `>`, `>>`, `cd`, `mkdir`, `touch`, `rm`, `grep`, `findstr`, `wc`, `sort`, `uniq`), Windows CMD (`ipconfig`, `tracert`, `systeminfo`, `tasklist`, `ver`, `type`, `getmac`), macOS (`sw_vers`, `lsof`, `which`, `brew`), Linux/Unix (`apt`, `pip`, `npm`, `df`, `free`, `ss`), and live `/api/status` + `/api/health/details` + `/api/terminal/tool-health` status commands (`health`, `readiness`, `tool-health`, `deps`).
+- **Compact Create Account UI & Android/iOS Mobile Ergonomics (`SignupPage.jsx`, `LoginPage.jsx`, `index.html`, `index.css`, `Layout.jsx`, `TerminalPage.jsx`, `HomePage.jsx`, `DashboardPage.jsx`)**:
+  - Compacted `SignupPage.jsx` card (`max-w-[460px]`, grid pairs, inline 2-line optional Biometric toggle + Skip) to eliminate vertical bloat, enabled pinch-to-zoom accessibility (`index.html`), switched mobile containers to `100dvh` with `env(safe-area-inset-top/bottom)` support, and made terminal prompt input responsive down to 360px mobile viewports.
+
 ## [v64.2.0] - 2026-12-14
 ### Signed-In Homepage CTA Cleanup, Cloud Node Terminal Fallbacks & Full PC/Security CLI Suite
 - **Clean Signed-In Homepage CTAs (`HomePage.jsx`, `HomePageNavigationAndTools.test.jsx`)**: Hid `CREATE ACCOUNT`, `LAUNCH PLATFORM`, and `SIGN IN` buttons from both the Hero and Final CTA sections whenever a user is authenticated, showing only **`OPEN DASHBOARD →` / `OPEN ADMIN NEXUS →`** and **`SIGN OUT`**.

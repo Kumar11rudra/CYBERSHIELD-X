@@ -157,18 +157,48 @@ class AuthService {
         }
 
         // Account status validations
-        if (user.status === 'suspended') {
+        if (user.status === 'suspended' || user.isBanned) {
             throw new Error('Account has been suspended. Please contact support.');
+        }
+
+        // Brute-force lockout check (when MongoDB User document supports failedLoginAttempts / lockoutUntil)
+        let userSecurityRecord = null;
+        try {
+            const User = require('../../models/User');
+            userSecurityRecord = await User.findById(user.id).select('+failedLoginAttempts +lockoutUntil');
+            if (userSecurityRecord?.lockoutUntil && new Date(userSecurityRecord.lockoutUntil) > new Date()) {
+                throw new Error('Too many failed login attempts. Account is temporarily locked for 15 minutes.');
+            }
+        } catch (lockErr) {
+            if (lockErr.message && lockErr.message.includes('temporarily locked')) {
+                throw lockErr;
+            }
         }
 
         const isMatch = await this.comparePassword(password, user.password);
         if (!isMatch) {
+            if (userSecurityRecord) {
+                try {
+                    const nextAttempts = (userSecurityRecord.failedLoginAttempts || 0) + 1;
+                    const updatePatch = { failedLoginAttempts: nextAttempts };
+                    if (nextAttempts >= 5) {
+                        updatePatch.lockoutUntil = new Date(Date.now() + 15 * 60 * 1000);
+                    }
+                    await userSecurityRecord.updateOne(updatePatch);
+                } catch {}
+            }
             await this.eventPublisher.publish({
                 type: 'UserLoginFailed',
                 source: 'AuthService',
                 payload: { identifier: rawLogin, reason: 'Invalid password', ip }
             });
             throw new Error('Invalid credentials');
+        }
+
+        if (userSecurityRecord && (userSecurityRecord.failedLoginAttempts > 0 || userSecurityRecord.lockoutUntil)) {
+            try {
+                await userSecurityRecord.updateOne({ failedLoginAttempts: 0, lockoutUntil: null });
+            } catch {}
         }
 
         // Generate session ID and tokens

@@ -221,7 +221,7 @@ export default function HomePage() {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         background: 'var(--cyber-bg, #020814)',
         fontFamily: '"JetBrains Mono", "Courier New", monospace',
         color: '#e0e6ff',
@@ -270,7 +270,7 @@ export default function HomePage() {
         style={{
           position: 'relative',
           zIndex: 2,
-          minHeight: '88vh',
+          minHeight: '88dvh',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -309,7 +309,7 @@ export default function HomePage() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.1 }}
             style={{
-              fontSize: 'clamp(28px, 6vw, 72px)',
+              fontSize: 'clamp(22px, 6vw, 72px)',
               fontWeight: 900,
               lineHeight: 1.1,
               margin: 0,
@@ -1211,7 +1211,7 @@ export default function HomePage() {
           background:
             'linear-gradient(180deg, rgba(2,8,20,0) 0%, rgba(2,8,20,0.95) 20%, #020814 100%)',
           borderTop: '1px solid rgba(0,191,255,0.1)',
-          padding: '30px 24px 20px',
+          padding: '30px 24px calc(24px + env(safe-area-inset-bottom))',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',

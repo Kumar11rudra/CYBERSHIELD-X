@@ -234,12 +234,12 @@ export default function SignupPage() {
   const passwordRules = getPasswordRequirements(form.password);
 
   return (
-    <div className="flex min-h-screen bg-cyber-bg overflow-hidden relative selection:bg-cyber-green/30">
+    <div className="flex min-h-[100dvh] bg-cyber-bg overflow-x-hidden relative selection:bg-cyber-green/30">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(0,255,136,0.1),_transparent_70%)] pointer-events-none opacity-55" />
 
       <AuthShowcasePanel
         variant="emerald"
-        badgeText="OPERATOR PROVISIONING • v64.2.0"
+        badgeText="OPERATOR PROVISIONING • v64.3.0"
         headingPrimary="OPERATOR"
         headingAccent="PROVISIONING"
         subtitle="Create your authenticated cryptographic identity to access CyberShield X threat feeds and 100+ security tools."
@@ -249,64 +249,97 @@ export default function SignupPage() {
         ]}
       />
 
-      {/* RIGHT HEMISPHERE: Registration Form */}
-      <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-6 relative z-10 bg-gradient-to-l from-black/80 to-transparent w-full overflow-y-auto">
+      {/* RIGHT HEMISPHERE: Compact Registration Form */}
+      <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] relative z-10 bg-gradient-to-l from-black/80 to-transparent w-full overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.45 }}
-          className="w-full max-w-[520px] relative my-auto py-4"
+          transition={{ duration: 0.4 }}
+          className="w-full max-w-[460px] relative my-auto py-2"
         >
-          <div className="text-center mb-4 lg:hidden">
-            <div className="inline-flex justify-center mb-1.5 relative">
+          <div className="text-center mb-3 lg:hidden">
+            <div className="inline-flex justify-center mb-1 relative">
               <div className="absolute inset-0 rounded-full bg-emerald-400/20 blur-xl pointer-events-none" />
-              <BrandLogo size={46} className="relative z-10" />
+              <BrandLogo size={40} className="relative z-10" />
             </div>
             <div className="flex items-center justify-center gap-2">
-              <h1 className="font-display text-lg font-bold text-white tracking-widest">CYBERSHIELD X</h1>
+              <h1 className="font-display text-base font-bold text-white tracking-widest">CYBERSHIELD X</h1>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyber-green/10 text-cyber-green border border-cyber-green/30">
-                v64.2.0
+                v64.3.0
               </span>
             </div>
           </div>
 
-          <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.1] p-5 md:p-7 rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.65)] space-y-4">
+          <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.1] p-4 sm:p-5 rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.65)] space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-xl font-bold text-white">Create Account</h2>
-                <p className="font-mono text-[11px] text-slate-400 mt-0.5">
-                  Instant operator clearance & CyberPass™ badge provisioning
+                <h2 className="font-display text-lg font-bold text-white leading-tight">Create Account</h2>
+                <p className="font-mono text-[10px] text-slate-400 mt-0.5">
+                  Instant operator clearance & CyberPass™ badge
                 </p>
               </div>
-              <ShieldCheck size={20} className="text-cyber-green shrink-0" />
+              <ShieldCheck size={18} className="text-cyber-green shrink-0" />
             </div>
 
             {/* Continue with Google Tab / CTA */}
             <GoogleSignInButton label="Continue with Google" contextMode="signup" onSuccess={handleGoogleSuccess} />
 
-            <div className="flex items-center gap-3 text-[10px] font-mono text-slate-500 uppercase">
+            <div className="flex items-center gap-2.5 text-[10px] font-mono text-slate-500 uppercase">
               <span className="h-px flex-1 bg-white/10" />
               <span>Or Register Manually</span>
               <span className="h-px flex-1 bg-white/10" />
             </div>
 
-            <form onSubmit={handleSignupSubmit} className="space-y-3.5">
-              <div>
-                <label className="block font-mono text-[10px] text-slate-400 uppercase tracking-wider mb-1">
-                  Full Name
-                </label>
-                <input
-                  value={form.fullName}
-                  onChange={(e) => updateForm('fullName', e.target.value)}
-                  className={`w-full bg-black/45 border ${
-                    errors.fullName ? 'border-red-500/60' : 'border-white/10'
-                  } rounded-xl px-3.5 py-2.5 font-mono text-xs sm:text-sm outline-none focus:border-cyber-green text-white`}
-                  placeholder="e.g. Anil Kumar"
-                />
-                {errors.fullName && <p className="text-red-400 text-[11px] font-mono mt-1">{errors.fullName}</p>}
+            <form onSubmit={handleSignupSubmit} className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-mono text-[10px] text-slate-400 uppercase tracking-wider mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    value={form.fullName}
+                    onChange={(e) => updateForm('fullName', e.target.value)}
+                    className={`w-full bg-black/45 border ${
+                      errors.fullName ? 'border-red-500/60' : 'border-white/10'
+                    } rounded-xl px-3 py-2 font-mono text-base sm:text-xs outline-none focus:border-cyber-green text-white`}
+                    placeholder="e.g. Anil Kumar"
+                  />
+                  {errors.fullName && <p className="text-red-400 text-[10px] font-mono mt-0.5">{errors.fullName}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] text-slate-400 uppercase tracking-wider mb-1">
+                    Mobile Number
+                  </label>
+                  <div className="flex gap-1.5">
+                    <select
+                      value={form.countryCode}
+                      onChange={(e) => updateForm('countryCode', e.target.value)}
+                      aria-label="Country code"
+                      className="w-[74px] shrink-0 bg-black/60 border border-white/10 rounded-xl px-1.5 py-2 font-mono text-xs outline-none text-white focus:border-cyber-green cursor-pointer"
+                    >
+                      {COUNTRY_CODES.map((c) => (
+                        <option key={`${c.flag}-${c.code}`} value={c.code} className="bg-slate-900">
+                          {c.flag} {c.code}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      value={form.mobileNumber}
+                      onChange={(e) => updateForm('mobileNumber', e.target.value)}
+                      className={`w-full min-w-0 bg-black/45 border ${
+                        errors.mobileNumber ? 'border-red-500/60' : 'border-white/10'
+                      } rounded-xl px-2.5 py-2 font-mono text-base sm:text-xs outline-none focus:border-cyber-green text-white`}
+                      placeholder="9876543210"
+                    />
+                  </div>
+                  {errors.mobileNumber && <p className="text-red-400 text-[10px] font-mono mt-0.5">{errors.mobileNumber}</p>}
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className="block font-mono text-[10px] text-slate-400 uppercase tracking-wider mb-1">
                     {t('auth.signup.username') || 'Username'}
@@ -317,28 +350,28 @@ export default function SignupPage() {
                       onChange={(e) => updateForm('username', e.target.value.toLowerCase())}
                       className={`w-full bg-black/45 border ${
                         errors.username ? 'border-red-500/60' : 'border-white/10'
-                      } rounded-xl px-3.5 py-2.5 font-mono text-xs sm:text-sm outline-none focus:border-cyber-green text-white`}
+                      } rounded-xl px-3 py-2 font-mono text-base sm:text-xs outline-none focus:border-cyber-green text-white`}
                       placeholder="cyber_operator"
                     />
                     {usernameChecking && (
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 border-2 border-cyber-green border-t-transparent rounded-full animate-spin" />
+                      <div className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 border-2 border-cyber-green border-t-transparent rounded-full animate-spin" />
                     )}
                   </div>
                   {usernameAvailable === false && usernameSuggestions.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-1">
+                    <div className="flex flex-wrap gap-1 mt-1">
                       {usernameSuggestions.map((s) => (
                         <button
                           key={s}
                           type="button"
                           onClick={() => updateForm('username', s)}
-                          className="px-2 py-0.5 bg-cyber-green/10 border border-cyber-green/25 rounded text-cyber-green font-mono text-[10px] cursor-pointer"
+                          className="px-1.5 py-0.5 bg-cyber-green/10 border border-cyber-green/25 rounded text-cyber-green font-mono text-[10px] cursor-pointer"
                         >
                           {s}
                         </button>
                       ))}
                     </div>
                   )}
-                  {errors.username && <p className="text-red-400 text-[11px] font-mono mt-1">{errors.username}</p>}
+                  {errors.username && <p className="text-red-400 text-[10px] font-mono mt-0.5">{errors.username}</p>}
                 </div>
 
                 <div>
@@ -351,14 +384,14 @@ export default function SignupPage() {
                     onChange={(e) => updateForm('email', e.target.value)}
                     className={`w-full bg-black/45 border ${
                       errors.email ? 'border-red-500/60' : 'border-white/10'
-                    } rounded-xl px-3.5 py-2.5 font-mono text-xs sm:text-sm outline-none focus:border-cyber-green text-white`}
+                    } rounded-xl px-3 py-2 font-mono text-base sm:text-xs outline-none focus:border-cyber-green text-white`}
                     placeholder="user@example.com"
                   />
-                  {errors.email && <p className="text-red-400 text-[11px] font-mono mt-1">{errors.email}</p>}
+                  {errors.email && <p className="text-red-400 text-[10px] font-mono mt-0.5">{errors.email}</p>}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className="block font-mono text-[10px] text-slate-400 uppercase tracking-wider mb-1">
                     Password
@@ -370,19 +403,19 @@ export default function SignupPage() {
                       onChange={(e) => updateForm('password', e.target.value)}
                       className={`w-full bg-black/45 border ${
                         errors.password ? 'border-red-500/60' : 'border-white/10'
-                      } rounded-xl px-3.5 pr-9 py-2.5 font-mono text-xs sm:text-sm outline-none focus:border-cyber-green text-white`}
+                      } rounded-xl px-3 pr-8 py-2 font-mono text-base sm:text-xs outline-none focus:border-cyber-green text-white`}
                       placeholder="••••••••"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
                     >
-                      {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                      {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
                   </div>
-                  {errors.password && <p className="text-red-400 text-[11px] font-mono mt-1">{errors.password}</p>}
+                  {errors.password && <p className="text-red-400 text-[10px] font-mono mt-0.5">{errors.password}</p>}
                 </div>
 
                 <div>
@@ -396,27 +429,27 @@ export default function SignupPage() {
                       onChange={(e) => updateForm('confirmPassword', e.target.value)}
                       className={`w-full bg-black/45 border ${
                         errors.confirmPassword ? 'border-red-500/60' : 'border-white/10'
-                      } rounded-xl px-3.5 pr-9 py-2.5 font-mono text-xs sm:text-sm outline-none focus:border-cyber-green text-white`}
+                      } rounded-xl px-3 pr-8 py-2 font-mono text-base sm:text-xs outline-none focus:border-cyber-green text-white`}
                       placeholder="••••••••"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
                     >
-                      {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                      {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
                   </div>
                   {errors.confirmPassword && (
-                    <p className="text-red-400 text-[11px] font-mono mt-1">{errors.confirmPassword}</p>
+                    <p className="text-red-400 text-[10px] font-mono mt-0.5">{errors.confirmPassword}</p>
                   )}
                 </div>
               </div>
 
               {/* Password Strength Checklist */}
               {form.password.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                <div className="flex flex-wrap gap-1 pt-0.5">
                   {passwordRules.map((rule) => (
                     <span
                       key={rule.label}
@@ -432,39 +465,10 @@ export default function SignupPage() {
                 </div>
               )}
 
-              <div>
-                <label className="block font-mono text-[10px] text-slate-400 uppercase tracking-wider mb-1">
-                  Mobile Number
-                </label>
-                <div className="flex gap-2">
-                  <select
-                    value={form.countryCode}
-                    onChange={(e) => updateForm('countryCode', e.target.value)}
-                    aria-label="Country code"
-                    className="w-24 bg-black/60 border border-white/10 rounded-xl px-2.5 py-2.5 font-mono text-xs outline-none text-white focus:border-cyber-green cursor-pointer"
-                  >
-                    {COUNTRY_CODES.map((c) => (
-                      <option key={`${c.flag}-${c.code}`} value={c.code} className="bg-slate-900">
-                        {c.flag} {c.code}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    value={form.mobileNumber}
-                    onChange={(e) => updateForm('mobileNumber', e.target.value)}
-                    className={`flex-1 bg-black/45 border ${
-                      errors.mobileNumber ? 'border-red-500/60' : 'border-white/10'
-                    } rounded-xl px-3.5 py-2.5 font-mono text-xs sm:text-sm outline-none focus:border-cyber-green text-white`}
-                    placeholder="9876543210"
-                  />
-                </div>
-                {errors.mobileNumber && <p className="text-red-400 text-[11px] font-mono mt-1">{errors.mobileNumber}</p>}
-              </div>
-
-              {/* Device-Aware Optional Hardware Biometric Enrollment + Skip */}
+              {/* Compact Device-Aware Optional Hardware Biometric Enrollment + Skip */}
               <div
                 data-testid="signup-biometric-card"
-                className={`rounded-xl border p-3 transition-all ${
+                className={`rounded-xl border px-3 py-2 transition-all ${
                   biometricDevice.platformSensorAvailable
                     ? enableFingerprint
                       ? 'border-cyan-500/35 bg-cyan-950/25'
@@ -473,8 +477,8 @@ export default function SignupPage() {
                 }`}
               >
                 {biometricDevice.platformSensorAvailable ? (
-                  <div className="space-y-2">
-                    <label className="flex items-start gap-3 cursor-pointer select-none">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label className="flex items-center gap-2 cursor-pointer select-none min-w-0">
                       <input
                         type="checkbox"
                         checked={enableFingerprint}
@@ -483,64 +487,50 @@ export default function SignupPage() {
                         className="sr-only"
                       />
                       <span
-                        className={`mt-0.5 w-4 h-4 shrink-0 border rounded flex items-center justify-center transition-all ${
+                        className={`w-4 h-4 shrink-0 border rounded flex items-center justify-center transition-all ${
                           enableFingerprint ? 'bg-cyan-400 border-cyan-400 text-slate-950' : 'border-white/25'
                         }`}
                       >
-                        {enableFingerprint && <Check size={12} strokeWidth={3} />}
+                        {enableFingerprint && <Check size={11} strokeWidth={3} />}
                       </span>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <Fingerprint size={13} className="text-cyan-400 shrink-0" />
-                          <span className="font-mono text-[11px] font-bold text-white">
-                            Add Fingerprint / Biometric Sign-In
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 font-mono text-[9px] text-emerald-300">
-                            {biometricDevice.deviceLabel}
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 font-mono text-[9px] text-slate-300 uppercase">
-                            Optional
-                          </span>
-                        </div>
-                        <p className="font-mono text-[10px] text-slate-300 mt-0.5">
-                          {enableFingerprint
-                            ? 'Sensor enabled by default — you can add fingerprint now or skip if you prefer Password/Google only.'
-                            : 'Fingerprint skipped — continuing with Password, Google, or CyberPass™. You can add it anytime later.'}
-                        </p>
-                      </div>
+                      <Fingerprint size={13} className="text-cyan-400 shrink-0" />
+                      <span className="font-mono text-[11px] font-bold text-white truncate">
+                        Add Fingerprint / Biometric Sign-In ({biometricDevice.deviceLabel})
+                      </span>
+                      <span className="px-1 py-0.5 rounded bg-white/10 font-mono text-[8px] text-slate-300 uppercase shrink-0">
+                        Optional
+                      </span>
                     </label>
 
-                    <div className="flex items-center justify-end gap-3 pt-1 border-t border-white/5">
-                      {enableFingerprint ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEnableFingerprint(false);
-                            toast('Fingerprint setup skipped for now — continuing with standard sign-in methods.');
-                          }}
-                          data-testid="signup-fingerprint-skip"
-                          className="font-mono text-[10px] text-slate-400 hover:text-cyan-300 underline underline-offset-2 cursor-pointer"
-                        >
-                          Skip for now (Don&apos;t add fingerprint) →
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setEnableFingerprint(true)}
-                          data-testid="signup-fingerprint-enable"
-                          className="font-mono text-[10px] text-cyan-400 hover:text-cyan-300 underline underline-offset-2 cursor-pointer"
-                        >
-                          Enable Fingerprint again
-                        </button>
-                      )}
-                    </div>
+                    {enableFingerprint ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEnableFingerprint(false);
+                          toast('Fingerprint setup skipped — continuing with standard sign-in methods.');
+                        }}
+                        data-testid="signup-fingerprint-skip"
+                        className="font-mono text-[10px] text-slate-400 hover:text-cyan-300 underline underline-offset-2 cursor-pointer shrink-0"
+                      >
+                        Skip →
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setEnableFingerprint(true)}
+                        data-testid="signup-fingerprint-enable"
+                        className="font-mono text-[10px] text-cyan-400 hover:text-cyan-300 underline underline-offset-2 cursor-pointer shrink-0"
+                      >
+                        Enable
+                      </button>
+                    )}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2.5 text-slate-400">
-                    <Fingerprint size={14} className="text-slate-500 shrink-0" />
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <Fingerprint size={13} className="text-slate-500 shrink-0" />
                     <p className="font-mono text-[10px]">
                       {biometricDevice.checked
-                        ? 'No built-in fingerprint/biometric sensor detected on this device — continue with Password, Google, or CyberPass™.'
+                        ? 'No device biometric sensor detected — continue with Password, Google, or CyberPass™.'
                         : 'Checking device biometric sensor availability...'}
                     </p>
                   </div>
@@ -548,7 +538,7 @@ export default function SignupPage() {
               </div>
 
               <div>
-                <label className="flex items-start gap-3 cursor-pointer select-none">
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={termsAccepted}
@@ -562,7 +552,7 @@ export default function SignupPage() {
                   >
                     {termsAccepted && <Check size={12} strokeWidth={3} />}
                   </span>
-                  <span className="font-mono text-[10px] text-slate-300 leading-relaxed">
+                  <span className="font-mono text-[10px] text-slate-300 leading-snug">
                     I agree to the{' '}
                     <Link to="/terms" className="text-cyber-green hover:underline">
                       Terms of Service
@@ -578,13 +568,13 @@ export default function SignupPage() {
                     .
                   </span>
                 </label>
-                {errors.terms && <p className="text-red-400 text-[11px] font-mono mt-1">{errors.terms}</p>}
+                {errors.terms && <p className="text-red-400 text-[10px] font-mono mt-0.5">{errors.terms}</p>}
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-cyber-green hover:bg-emerald-400 text-slate-950 font-mono font-black uppercase tracking-widest text-xs rounded-xl transition-all active:scale-[0.99] disabled:opacity-50 shadow-[0_0_20px_rgba(0,255,136,0.28)] flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 bg-cyber-green hover:bg-emerald-400 text-slate-950 font-mono font-black uppercase tracking-widest text-xs rounded-xl transition-all active:scale-[0.99] disabled:opacity-50 shadow-[0_0_20px_rgba(0,255,136,0.28)] flex items-center justify-center gap-2 cursor-pointer"
               >
                 {loading ? (
                   <span>Creating Account...</span>
@@ -596,7 +586,7 @@ export default function SignupPage() {
                 )}
               </button>
 
-              <div className="pt-3 border-t border-white/10 text-center">
+              <div className="pt-2 border-t border-white/10 text-center">
                 <p className="font-mono text-[11px] text-cyber-muted">
                   Already a member?{' '}
                   <Link

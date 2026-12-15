@@ -68,7 +68,7 @@ class AuthController {
             res.status(201).json({
                 success: true,
                 authenticated: true,
-                user: { id: user.id, username: user.username, email: user.email, role: user.role, status: user.status, passkeyCount: 0, biometricEnabled: false },
+                user: { id: user.id, username: user.username, email: user.email, fullName: user.fullName || fullName || user.username, role: user.role, status: user.status, passkeyCount: 0, biometricEnabled: false },
                 token: accessToken,
                 refreshToken: refreshToken,
                 cyberPassBadge
@@ -315,12 +315,22 @@ class AuthController {
 
     checkUsername = async (req, res) => {
         try {
-            const { username } = req.body;
-            if (!username) return res.status(400).json({ success: false, error: 'Username is required' });
+            const { username } = req.body || {};
+            if (!username || typeof username !== 'string') {
+                return res.status(400).json({ success: false, error: 'Username is required' });
+            }
             const normalized = username.trim().toLowerCase();
-            
-            // Check if user exists using the user repo
-            const exists = await this.authService.userRepo.exists({ username: normalized });
+            if (normalized.length < 3 || normalized.length > 30 || !/^[a-z0-9_]+$/.test(normalized)) {
+                return res.status(400).json({ success: false, error: 'Username must be 3-30 lowercase letters, numbers, or underscores' });
+            }
+
+            let exists = false;
+            if (typeof this.authService?.userRepo?.exists === 'function') {
+                exists = await this.authService.userRepo.exists({ username: normalized });
+            } else {
+                const found = await this.authService?.userRepo?.findOne({ username: normalized });
+                exists = Boolean(found);
+            }
             if (exists) {
                 const suggestions = [
                     `${normalized}${Math.floor(10 + Math.random() * 90)}`,
@@ -331,7 +341,7 @@ class AuthController {
             }
             return res.json({ success: true, available: true });
         } catch (err) {
-            return res.status(400).json({ success: false, error: err.message });
+            return res.status(500).json({ success: false, error: 'Unable to verify username availability right now.' });
         }
     }
 

@@ -636,7 +636,7 @@ export default function ExternalAlternativesModal({
 
             <span className="font-mono text-[11px]">
 
-              CyberShield X Security Registry v64.2.0
+              CyberShield X Security Registry v64.3.0
 
             </span>
 

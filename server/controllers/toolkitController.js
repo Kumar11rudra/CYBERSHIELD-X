@@ -75,7 +75,7 @@ const ACTIVE_TOOLS = new Set([
   'malwarebazaar-lookup', 'urlscan-sandbox', 'osv-dependency-audit', 'alienvault-otx-workspace',
   'lakera-gandalf', 'promptfoo-redteam', 'huntr-ai-bounty', 'enoki-ai-agent-guard',
   'zerothreat-ai-dast', 'protectai-radar', 'mozilla-observatory', 'hybrid-analysis',
-  'mitre-attack-navigator', 'exploit-db-search', 'gtfobins-lookup', 'crackstation-hash', 'regex101-sec'
+  'mitre-attack-navigator', 'exploit-db-search', 'gtfobins-lookup', 'crackstation-hash', 'regex101-sec', 'robots-audit'
 ]);
 
 const parseDnsFromResponse = (resData) => {
@@ -662,6 +662,49 @@ const executeTool = async (req, res) => {
           commercialPortal: vendorUrl,
           summary: `${toolId === 'nessus-pro' ? 'Tenable Nessus' : 'Qualys VMDR'} operates as a licensed commercial enterprise scanner at ${vendorUrl}.`
         }
+      });
+    }
+
+    if (toolId === 'robots-audit') {
+      const hostInput = cleanTarget.replace(/^https?:\/\//i, '').split('/')[0];
+      if (!isValidDomain(hostInput) && !isValidURL(cleanTarget)) {
+        return res.status(400).json({ error: 'Enter a valid public domain or URL for robots/sitemap audit.' });
+      }
+      const isPrivate = await toolsController.isPrivateOrLoopback(cleanTarget);
+      if (isPrivate) return res.status(400).json({ error: 'Private or loopback targets are not permitted.' });
+      const baseOrigin = /^https?:\/\//i.test(cleanTarget) ? new URL(cleanTarget).origin : `https://${hostInput}`;
+      const fetchText = async (u) => {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 5000);
+          const r = await fetch(u, { redirect: 'follow', signal: ctrl.signal });
+          clearTimeout(timer);
+          return r.ok ? (await r.text()).slice(0, 2000) : null;
+        } catch {
+          return null;
+        }
+      };
+      const [robotsTxt, sitemapTxt] = await Promise.all([
+        fetchText(`${baseOrigin}/robots.txt`),
+        fetchText(`${baseOrigin}/sitemap.xml`),
+      ]);
+      const disallowedPaths = (robotsTxt || '')
+        .split('\n')
+        .filter((l) => /^disallow:/i.test(l.trim()))
+        .map((l) => l.trim())
+        .slice(0, 15);
+      return res.json({
+        success: true,
+        results: {
+          origin: baseOrigin,
+          robotsFound: Boolean(robotsTxt),
+          sitemapFound: Boolean(sitemapTxt),
+          disallowedCount: disallowedPaths.length,
+          disallowedSample: disallowedPaths,
+          summary: robotsTxt
+            ? `robots.txt found on ${baseOrigin} (${disallowedPaths.length} Disallow rules); sitemap.xml ${sitemapTxt ? 'present' : 'not detected'}.`
+            : `No robots.txt returned on ${baseOrigin}; sitemap.xml ${sitemapTxt ? 'present' : 'not detected'}.`,
+        },
       });
     }
 

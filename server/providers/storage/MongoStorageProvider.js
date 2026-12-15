@@ -132,6 +132,25 @@ class MongoStorageProvider {
     await Model.findByIdAndDelete(id);
     return true;
   }
+
+  async exists(collection, query = {}) {
+    const Model = MODEL_MAP[collection];
+    if (!Model) {
+      const found = await this.findOne(collection, query);
+      return Boolean(found);
+    }
+    const res = await Model.exists(query);
+    return Boolean(res);
+  }
+
+  async count(collection, query = {}) {
+    const Model = MODEL_MAP[collection];
+    if (!Model) {
+      const rows = await this.findMany(collection, query);
+      return rows.length;
+    }
+    return await Model.countDocuments(query);
+  }
 }
 
 module.exports = MongoStorageProvider;

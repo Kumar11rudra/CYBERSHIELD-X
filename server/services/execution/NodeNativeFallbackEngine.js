@@ -69,18 +69,36 @@ function checkTcpPort(host, port, timeoutMs = 1300) {
   });
 }
 
+function isLoopbackHost(host) {
+  const s = String(host || '').toLowerCase();
+  return s === '127.0.0.1' || s === '::1' || s === 'localhost' || s === '0.0.0.0';
+}
+
 async function resolvePublicTargetIp(host) {
+  const isProd = process.env.NODE_ENV === 'production';
+  if (isLoopbackHost(host) && isProd) {
+    throw new Error('Loopback addresses are blocked by production SSRF policy.');
+  }
   if (net.isIP(host)) {
-    if (isPrivateIpOrMetadata(host) && host !== '127.0.0.1' && host !== '::1') {
+    if (isPrivateIpOrMetadata(host) && (isProd || (host !== '127.0.0.1' && host !== '::1'))) {
       throw new Error('Private or internal network ranges are blocked by SSRF policy.');
     }
     return host;
   }
   const res = await dns.lookup(host);
-  if (isPrivateIpOrMetadata(res.address) && res.address !== '127.0.0.1') {
+  if (isPrivateIpOrMetadata(res.address) && (isProd || res.address !== '127.0.0.1')) {
     throw new Error(`Resolved target ${res.address} violates SSRF private-network boundary.`);
   }
   return res.address;
+}
+
+async function assertHostAllowedForWhois(host) {
+  if (isLoopbackHost(host) && process.env.NODE_ENV === 'production') {
+    throw new Error('Loopback addresses are blocked by production SSRF policy.');
+  }
+  if (net.isIP(host) && isPrivateIpOrMetadata(host)) {
+    throw new Error('Private or internal network ranges are blocked by SSRF policy.');
+  }
 }
 
 async function runPortScan(cleanTarget) {
@@ -134,6 +152,7 @@ function queryRawWhoisServer(server, query, timeoutMs = 4500) {
 
 async function runWhoisLookup(cleanTarget) {
   const host = extractHost(cleanTarget);
+  await assertHostAllowedForWhois(host);
   const isIp = Boolean(net.isIP(host));
 
   try {

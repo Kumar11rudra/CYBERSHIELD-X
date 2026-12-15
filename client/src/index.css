@@ -4,6 +4,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Android & iOS Safe-Area + Mobile Ergonomics */
+html,
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
 /* --- Cyber Utility Animations --- */
 @keyframes cyber-scanline {
   0% {

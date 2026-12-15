@@ -59,6 +59,22 @@ export async function executeToolkitCommand(toolId, target) {
 }
 
 /**
+ * Fetch live platform status & health telemetry for terminal status commands
+ */
+export async function fetchPlatformStatusSummary() {
+  const [statusRes, detailsRes, toolHealthRes] = await Promise.allSettled([
+    api.get('/status'),
+    api.get('/health/details'),
+    api.get('/terminal/tool-health'),
+  ]);
+  return {
+    status: statusRes.status === 'fulfilled' ? statusRes.value.data : null,
+    health: detailsRes.status === 'fulfilled' ? detailsRes.value.data : null,
+    toolHealth: toolHealthRes.status === 'fulfilled' ? toolHealthRes.value.data?.data : null,
+  };
+}
+
+/**
  * Cancel active native process execution
  */
 export async function cancelTerminalExecution(executionId) {

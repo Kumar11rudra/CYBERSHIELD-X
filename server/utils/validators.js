@@ -142,8 +142,8 @@ const authValidationRules = {
     body('password')
       .isLength({ min: 8 })
       .withMessage('Password must be at least 8 characters')
-      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/)
-      .withMessage('Password must contain uppercase, lowercase, a number, and a special character (@$!%*?&)'),
+      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])/)
+      .withMessage('Password must contain uppercase, lowercase, a number, and a special character'),
     body('fullName')
       .trim()
       .notEmpty()
@@ -218,8 +218,8 @@ const authValidationRules = {
     body('password')
       .isLength({ min: 8 })
       .withMessage('Password must be at least 8 characters')
-      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/)
-      .withMessage('Password must contain uppercase, lowercase, a number, and a special character (@$!%*?&)'),
+      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])/)
+      .withMessage('Password must contain uppercase, lowercase, a number, and a special character'),
   ],
 };
 

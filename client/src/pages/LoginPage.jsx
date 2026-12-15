@@ -156,14 +156,9 @@ export default function LoginPage() {
     } catch (err) {
       const d = err.response?.data;
       if (d?.otpRequired || d?.totpRequired) {
-        if (d?.otpRequired) {
-          try {
-            await api.post('/auth/2fa/send-otp', { email: identity });
-          } catch {}
-          toast(t('auth.validation.emailOtpSent') || 'Email verification code sent.');
-        } else {
-          toast(t('auth.validation.authCodeRequired') || 'Authenticator code required.');
-        }
+        toast(d?.otpRequired
+          ? 'Enter the verification code sent to your registered contact.'
+          : (t('auth.validation.authCodeRequired') || 'Authenticator code required.'));
         setStep('otp');
       } else {
         const errorMsg =
@@ -240,7 +235,7 @@ export default function LoginPage() {
   const isAdminTab = activeTab === TAB_IDS.ADMIN;
 
   return (
-    <div className="flex min-h-screen bg-cyber-bg overflow-hidden relative">
+    <div className="flex min-h-[100dvh] bg-cyber-bg overflow-x-hidden relative">
       <div
         className={`absolute inset-0 pointer-events-none opacity-60 transition-colors duration-300 ${
           isAdminTab
@@ -251,7 +246,7 @@ export default function LoginPage() {
 
       <AuthShowcasePanel
         variant={isAdminTab ? 'crimson' : 'emerald'}
-        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v64.2.0'}
+        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v64.3.0'}
         headingPrimary={isAdminTab ? 'COMMAND' : 'SECURE'}
         headingAccent={isAdminTab ? 'CONTROL' : 'ACCESS'}
         subtitle={
@@ -264,25 +259,25 @@ export default function LoginPage() {
       />
 
       {/* RIGHT HEMISPHERE: Unified Auth Card */}
-      <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-6 relative z-10 bg-gradient-to-l from-black/80 to-transparent w-full overflow-y-auto">
+      <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] relative z-10 bg-gradient-to-l from-black/80 to-transparent w-full overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.45 }}
-          className="w-full max-w-[460px] relative my-auto py-4"
+          className="w-full max-w-[460px] relative my-auto py-3"
         >
           {/* Mobile Header Logo */}
-          <div className="text-center mb-5 lg:hidden">
-            <div className="inline-flex justify-center mb-2 relative">
+          <div className="text-center mb-4 lg:hidden">
+            <div className="inline-flex justify-center mb-1.5 relative">
               <div
                 className={`absolute inset-0 rounded-full blur-xl pointer-events-none ${
                   isAdminTab ? 'bg-red-500/25' : 'bg-emerald-400/20'
                 }`}
               />
-              <BrandLogo size={48} className="relative z-10" />
+              <BrandLogo size={44} className="relative z-10" />
             </div>
             <div className="flex items-center justify-center gap-2">
-              <h1 className="font-display text-lg font-bold text-white tracking-widest">CYBERSHIELD X</h1>
+              <h1 className="font-display text-base font-bold text-white tracking-widest">CYBERSHIELD X</h1>
               <span
                 className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${
                   isAdminTab
@@ -290,13 +285,13 @@ export default function LoginPage() {
                     : 'bg-cyber-green/10 text-cyber-green border-cyber-green/30'
                 }`}
               >
-                v64.2.0
+                v64.3.0
               </span>
             </div>
           </div>
 
           <div
-            className={`bg-white/[0.03] backdrop-blur-2xl border p-6 md:p-7 rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.65)] relative overflow-hidden transition-colors duration-300 ${
+            className={`bg-white/[0.03] backdrop-blur-2xl border p-4 sm:p-6 rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.65)] relative overflow-hidden transition-colors duration-300 ${
               isAdminTab ? 'border-red-500/25' : 'border-white/[0.1]'
             }`}
           >
@@ -401,7 +396,7 @@ export default function LoginPage() {
                             type="text"
                             value={identity}
                             onChange={(e) => setIdentity(e.target.value)}
-                            className="w-full bg-black/45 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white font-mono text-sm focus:outline-none focus:border-cyber-green focus:ring-1 focus:ring-cyber-green transition-all placeholder:text-white/30"
+                            className="w-full bg-black/45 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white font-mono text-base sm:text-sm focus:outline-none focus:border-cyber-green focus:ring-1 focus:ring-cyber-green transition-all placeholder:text-white/30"
                             placeholder="username / email / +919876543210"
                             required
                             autoFocus
@@ -427,7 +422,7 @@ export default function LoginPage() {
                             type={showPw ? 'text' : 'password'}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full bg-black/45 border border-white/10 rounded-xl pl-10 pr-10 py-2.5 text-white font-mono text-sm focus:outline-none focus:border-cyber-green focus:ring-1 focus:ring-cyber-green transition-all placeholder:text-white/20"
+                            className="w-full bg-black/45 border border-white/10 rounded-xl pl-10 pr-10 py-2.5 text-white font-mono text-base sm:text-sm focus:outline-none focus:border-cyber-green focus:ring-1 focus:ring-cyber-green transition-all placeholder:text-white/20"
                             placeholder="••••••••••••"
                             required
                           />

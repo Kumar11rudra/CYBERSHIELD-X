@@ -591,6 +591,12 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 2. **Zero-Dependency Cloud Terminal Engine (`NodeNativeFallbackEngine.js`, `HostEnvironmentService.js`)**: Automatically executes pure-Node TCP port scanning (`nmap`), RDAP/port-43 `whois`, TCP RTT `ping`, ASN/route `traceroute`, `dns.promises` `dig`, TLS `openssl`, and `fetch` `curl` whenever host OS binaries are absent in cloud containers, upgrading all 7 core capabilities to `AVAILABLE` without loosening injection/SSRF checks.
 3. **Workstation Built-ins & API CLI Router (`terminalWorkstationCommands.js`, `NativeTerminalConsole.jsx`)**: Adds 30+ POSIX/workstation shell built-ins (`ls`, `pwd`, `whoami`, `neofetch`, `ifconfig`, `base64`, `hash`, `jwt`) and 40+ API security commands (`subfinder`, `geoip`, `subnet`, `cve`, `kev`, `ai-*`, `prompt-guard`) inside `/terminal` while preserving `RESTRICTED COMMAND` guards on `bash`/`rm`/`sudo`/`sqlmap`.
 
+## 23. v64.3.0 — Zero-Trust Audit Remediation, Universal CMD/Mac/Pentest Terminal & Android/iOS Hardening
+
+1. **Storage & Brute-Force Hardening (`MongoStorageProvider.js`, `MockStorageProvider.js`, `AuthService.js`, `validators.js`)**: Implements missing `exists()` / `count()` repository provider contracts fixing live `/api/auth/check-username`, enforces `isBanned` + 5-attempt/15-min `lockoutUntil` in `AuthService.login()`, supports standard password symbols (`[^A-Za-z0-9\s]`), enables `camera=(self)` in `_headers` for CyberPass™ Live QR scan, and closes production loopback/WHOIS SSRF bypasses in `NodeNativeFallbackEngine.js`.
+2. **Universal Virtual Workstation + 110+ Security CLI Router (`terminalWorkstationCommands.js`, `NativeTerminalConsole.jsx`, `toolkitController.js`)**: Fixes 8 mismatched API tool IDs, adds `robots-audit`, expands to 110+ active backend CLI commands + Windows CMD / macOS / Linux stateful virtual filesystem, pipes (`|`, `>`, `>>`), safe package installers (`brew`, `apt`, `pip`, `npm`, `winget`), and live platform health diagnostics (`health`, `readiness`, `tool-health`).
+3. **Compact Auth & Mobile `dvh`/Safe-Area Polish (`SignupPage.jsx`, `LoginPage.jsx`, `Layout.jsx`, `TerminalPage.jsx`, `HomePage.jsx`, `DashboardPage.jsx`)**: Compacts `SignupPage` to `max-w-[460px]`, fixes iOS input zoom thresholds, applies `100dvh` + `env(safe-area-inset-*)`, and optimizes 360px phone wrapping across hero & terminal controls.
+
 
 
 

@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
     successVerify: 'OTP verified! Now set your new password.',
     successReset: 'Password reset successful! Please login.',
     failed: 'Operation failed',
-    passwordNeeds: 'Use 12+ characters with uppercase, lowercase, number, and special character.',
+    passwordNeeds: 'Use 8+ characters with uppercase, lowercase, number, and special character.',
     back: 'Back to Login',
   };
 

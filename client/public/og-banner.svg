@@ -247,7 +247,7 @@
       <g transform="translate(235, 0)">
         <rect width="130" height="38" rx="10" fill="rgba(0, 212, 255, 0.12)" stroke="rgba(0, 212, 255, 0.4)" stroke-width="1.2"/>
         <text x="20" y="24" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="13" fill="#00d4ff" letter-spacing="1">
-          v64.2.0
+          v64.3.0
         </text>
       </g>
 

@@ -65,6 +65,16 @@ class MockStorageProvider extends IStorageProvider {
         const key = this._getKey(collection, id);
         return this.store.delete(key);
     }
+
+    async exists(collection, query = {}) {
+        const found = await this.findOne(collection, query);
+        return Boolean(found);
+    }
+
+    async count(collection, query = {}) {
+        const results = await this.findMany(collection, query);
+        return results.length;
+    }
 }
 
 module.exports = MockStorageProvider;

@@ -288,7 +288,7 @@ export default function DashboardPage() {
       <BinaryMatrixRain className="fixed inset-0 z-0 pointer-events-none opacity-20" />
 
       {/* ── Clean Top Header (Dark Cyber Header) ── */}
-      <header className="w-full bg-[#020814]/90 backdrop-blur-md border-b border-cyan-500/20 sticky top-0 z-30 shadow-lg">
+      <header className="w-full bg-[#020814]/90 backdrop-blur-md border-b border-cyan-500/20 sticky top-0 z-30 shadow-lg pt-[env(safe-area-inset-top)]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-4">
           {/* LEFT: CyberShield X Logo */}
           <Link
@@ -361,7 +361,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4 relative z-10">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4 relative z-10">
         {/* ── Keyframe Style for Typewriter Cursor ── */}
         <style>{`
           @keyframes cursorBlink {

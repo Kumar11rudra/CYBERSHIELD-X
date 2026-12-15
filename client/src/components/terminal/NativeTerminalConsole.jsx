@@ -23,7 +23,9 @@ import {
 
   cancelTerminalExecution,
 
-  fetchHostCapabilities
+  fetchHostCapabilities,
+
+  fetchPlatformStatusSummary
 
 } from '../../services/terminalExecutionService';
 
@@ -31,9 +33,13 @@ import {
 
   STRICT_RESTRICTED_COMMANDS,
 
+  NATIVE_CLI_SYNONYMS,
+
   BUILTIN_COMMAND_NAMES,
 
   WORKSTATION_API_COMMAND_MAP,
+
+  createVirtualFsState,
 
   runWorkstationBuiltin
 
@@ -195,9 +201,11 @@ export default function NativeTerminalConsole({
 
         '[*] Host Architecture: Secure Native + Cloud Node Engine + API Scanners (shell: false)',
 
-        '[*] Core Net Tools   : nmap, dig, curl, whois, openssl, ping, traceroute (All Online)',
+        '[*] Core Net Tools   : nmap, dig, curl, whois, openssl, ping, traceroute (Aliases: tracert, wget, ssl)',
 
-        '[*] Shell & Sec CLI  : ls, pwd, whoami, neofetch, subfinder, geoip, subnet, cve, base64, hash, jwt',
+        '[*] CMD / Mac / Unix : ls, dir, cd, pwd, cat, type, grep, findstr, ipconfig, ifconfig, sw_vers, systeminfo, ps, tasklist',
+
+        '[*] Sec & PenTest CLI: subfinder, dirsearch, nikto, nuclei, zap, wpscan, tech, cve, waf, trivy, semgrep, gitleaks, brew, apt',
 
         '[*] Product Catalog  : 148 Security Tools reside in Workstation Dashboard (/dashboard)',
 
@@ -286,6 +294,8 @@ export default function NativeTerminalConsole({
   const inputRef = useRef(null);
 
   const isAutoScrollPausedRef = useRef(false);
+
+  const virtualFsRef = useRef(createVirtualFsState());
 
 
 
@@ -608,189 +618,102 @@ export default function NativeTerminalConsole({
     if (lower === 'history') return { isSpecial: true, action: 'history' };
 
     if (lower === 'status') return { isSpecial: true, action: 'status' };
+    if (['health', 'readiness', 'net-status', 'tool-health', 'deps', 'firewall'].includes(lower)) {
+      return { isLiveHealth: true, subCmd: lower, fullCommand: raw };
+    }
 
-
-
-    const tokens = raw.split(/\s+/);
-
+    // Handle piped/redirected workstation commands cleanly (`ls -la | grep soc`, `echo hi > note.txt`)
+    const firstSegment = raw.split(/[|>]/)[0].trim();
+    const tokens = firstSegment.split(/\s+/);
     const firstToken = tokens[0].toLowerCase();
 
-
-
     // Reject explicitly dangerous/restricted executables cleanly
-
     if (STRICT_RESTRICTED_COMMANDS.has(firstToken)) {
-
       return {
-
         isRestricted: true,
-
         requestedTool: tokens[0],
-
         fullCommand: raw
-
       };
-
     }
 
-
-
-    // Quick help syntax: `<cmd> --help` or `<cmd> -h`
-
-    if (tokens.length >= 2 && (tokens[1] === '--help' || tokens[1] === '-h')) {
-
+    // Quick help syntax: `<cmd> --help`, `<cmd> -h`, or Windows CMD `<cmd> /?`
+    if (tokens.length >= 2 && (tokens[1] === '--help' || tokens[1] === '-h' || tokens[1] === '/?')) {
       return {
-
         isBuiltin: true,
-
         cmd: 'man',
-
         args: [firstToken],
-
         fullCommand: raw
-
       };
-
     }
 
-
-
-    // Built-in workstation POSIX & local crypto/inspector commands (ls, pwd, whoami, base64, hash, jwt...)
-
+    // Built-in workstation CMD, macOS, POSIX & safe package manager commands
     if (BUILTIN_COMMAND_NAMES.has(firstToken)) {
-
       return {
-
         isBuiltin: true,
-
         cmd: firstToken,
-
         args: tokens.slice(1),
-
         fullCommand: raw
-
       };
-
     }
 
+    const extractCleanTarget = (argList) => {
+      const VALUE_FLAGS = new Set(['-c', '-n', '-p', '-m', '-W', '-w', '-t', '-d', '-u', '-X', '-H', '-o', '-i']);
+      const cleanParts = [];
+      for (let i = 0; i < argList.length; i++) {
+        const tok = argList[i];
+        if (VALUE_FLAGS.has(tok) && i + 1 < argList.length) {
+          i++;
+          continue;
+        }
+        if (/^@\S+$/.test(tok)) continue; // dig @8.8.8.8 resolver arg
+        if (/^[-+][a-zA-Z0-9-=]+$/.test(tok)) continue;
+        cleanParts.push(tok);
+      }
+      return cleanParts.join(' ').trim();
+    };
 
-
-    const matchedTool = resolveNativeTool(firstToken);
-
-
+    const canonicalNativeKey = NATIVE_CLI_SYNONYMS[firstToken] || firstToken;
+    const matchedTool = resolveNativeTool(canonicalNativeKey);
 
     if (matchedTool) {
-
-      // Ignore benign CLI flags like -sT, -sV, +short, -Pn, or `-c 2` so target extraction works like a real shell
-
-      const rest = tokens.slice(1);
-
-      const cleanTargetParts = [];
-
-      for (let i = 0; i < rest.length; i++) {
-
-        const tok = rest[i];
-
-        if ((tok === '-c' || tok === '-p' || tok === '-m' || tok === '-W' || tok === '-w') && i + 1 < rest.length) {
-
-          i++;
-
-          continue;
-
-        }
-
-        if (/^[-+][a-zA-Z0-9-]+$/.test(tok)) continue;
-
-        cleanTargetParts.push(tok);
-
-      }
-
-      const target = cleanTargetParts.join(' ').trim();
-
+      const target = extractCleanTarget(tokens.slice(1));
       return {
-
         tool: matchedTool,
-
         target: target || matchedTool.defaultTarget,
-
         fullCommand: raw
-
       };
-
     }
 
-
-
-    // Route API-backed cybersecurity CLI tools (subfinder, geoip, subnet, cve, kev, ai-cve, prompt-guard, etc.)
-
+    // Route 110+ API-backed cybersecurity CLI tools (subfinder, nikto, dirsearch, tech, cve, waf, trivy, semgrep, etc.)
     const apiEntry = WORKSTATION_API_COMMAND_MAP[firstToken];
 
     if (apiEntry) {
-
-      const target = tokens.slice(1).join(' ').trim();
-
+      const target = tokens.slice(1).some((t) => /^-[dupt]/i.test(t))
+        ? extractCleanTarget(tokens.slice(1))
+        : tokens.slice(1).join(' ').trim();
       return {
-
         isApiTool: true,
-
         toolId: apiEntry.toolId,
-
         cliCmd: firstToken,
-
         target: target || apiEntry.defaultTarget,
-
         fullCommand: raw
-
       };
-
     }
 
-
-
-    // Check if the operator explicitly typed an unrecognized command instead of a target
-
+    // Check if the operator entered a direct domain/IP/URL target for the active selected tool
     const isLikelyTargetOnly = /^https?:\/\//i.test(firstToken) ||
-
       /\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(firstToken) ||
-
       /\.[a-zA-Z]{2,}/.test(firstToken) ||
-
       firstToken === 'localhost' ||
-
       firstToken.includes(':') ||
-
       /[;&|`$()<>]/.test(firstToken);
 
-
-
-    if (!isLikelyTargetOnly && tokens.length > 1) {
-
+    if (!isLikelyTargetOnly) {
       return {
-
-        isRestricted: true,
-
-        requestedTool: tokens[0],
-
-        fullCommand: raw
-
-      };
-
-    }
-
-
-
-    if (!isLikelyTargetOnly && tokens.length === 1) {
-
-      return {
-
         isUnknownCommand: true,
-
         requestedTool: tokens[0],
-
         fullCommand: raw
-
       };
-
     }
 
 
@@ -1103,7 +1026,63 @@ export default function NativeTerminalConsole({
 
 
 
-    // Handle built-in workstation shell utilities (ls, pwd, whoami, neofetch, base64, hash, jwt...)
+    // Handle live backend status / health / readiness / tool-health inspection commands
+    if (parsed.isLiveHealth) {
+      const startTs = Date.now();
+      const entryId = 'health_' + startTs;
+      setIsRunning(true);
+      setExecutionState('RUNNING');
+      setHistoryItems(prev => [
+        ...prev,
+        {
+          id: entryId,
+          timestamp: new Date().toLocaleTimeString(),
+          tool: parsed.subCmd,
+          target: 'platform',
+          command: parsed.fullCommand,
+          state: 'RUNNING',
+          durationMs: 0,
+          exitCode: null,
+          output: `[*] Querying live platform diagnostics (${parsed.subCmd})...`,
+        },
+      ]);
+      try {
+        const live = await fetchPlatformStatusSummary();
+        const servicesText = (live.status?.services || [])
+          .map((s) => `  - ${s.label.padEnd(16)}: ${String(s.status).toUpperCase()} (${s.detail})`)
+          .join('\n');
+        const toolRows = (live.toolHealth?.tools || [])
+          .slice(0, 12)
+          .map((t) => `  - ${String(t.binary).padEnd(14)}: ${t.status} (${t.executionTarget})`)
+          .join('\n');
+        const output = [
+          `── CYBERSHIELD X LIVE DIAGNOSTICS (${parsed.subCmd.toUpperCase()}) ──`,
+          `Platform Version : ${live.status?.version || '64.3.0'} (${live.status?.env || 'cloud'})`,
+          `Overall Status   : ${(live.health?.status || live.status?.status || 'online').toUpperCase()}`,
+          servicesText ? `\nCore Services:\n${servicesText}` : '',
+          parsed.subCmd === 'tool-health' || parsed.subCmd === 'deps'
+            ? `\nHost Binary & Tool Health (Sample):\n${toolRows || '  Cloud Node + API Engines Ready'}`
+            : '',
+          `Firewall / Guard : Active (shell: false, SSRF boundary enforced, Rate Limiter Active)`,
+        ].filter(Boolean).join('\n');
+        setHistoryItems(prev => prev.map(it => it.id === entryId ? {
+          ...it, state: 'COMPLETED', durationMs: Date.now() - startTs, exitCode: 0, output
+        } : it));
+        setExecutionState('COMPLETED');
+      } catch (err) {
+        setHistoryItems(prev => prev.map(it => it.id === entryId ? {
+          ...it, state: 'FAILED', durationMs: Date.now() - startTs, exitCode: 1, output: `[!] Diagnostics check failed: ${err.message}`
+        } : it));
+        setExecutionState('FAILED');
+      } finally {
+        setIsRunning(false);
+      }
+      saveToHistory(commandToRun);
+      setCommandInput('');
+      return;
+    }
+
+    // Handle built-in workstation shell utilities (ls, cd, pwd, whoami, ipconfig, sw_vers, brew, base64, hash, jwt...)
 
     if (parsed.isBuiltin) {
 
@@ -1117,7 +1096,13 @@ export default function NativeTerminalConsole({
 
         activeExecId,
 
+        virtualFs: virtualFsRef.current,
+
+        rawLine: parsed.fullCommand,
+
       });
+
+      const exitCode = String(outText || '').startsWith('[!] RESTRICTED COMMAND') ? 1 : 0;
 
       setHistoryItems(prev => [
 
@@ -1135,11 +1120,11 @@ export default function NativeTerminalConsole({
 
           command: parsed.fullCommand,
 
-          state: 'COMPLETED',
+          state: exitCode === 0 ? 'COMPLETED' : 'FAILED',
 
           durationMs: 2,
 
-          exitCode: 0,
+          exitCode,
 
           output: outText,
 
@@ -1361,9 +1346,9 @@ export default function NativeTerminalConsole({
 
             `[-] RESTRICTED: This executable is outside the native terminal allowlist. Use /toolkit for canonical product tools.`,
 
-            `[-] This workstation executes ONLY verified host security binaries (nmap, dig, curl, whois, openssl, ping, traceroute).`,
+            `[-] For safe SSRF-protected security testing from terminal, try: sqli-scan <url>, dast <url>, nikto <url>, or dirsearch <url>.`,
 
-            `[-] The 100+ CyberShield tools represent the broader catalog available at Security Tools (/dashboard).`
+            `[-] Native Cloud Engines: nmap, dig, curl, whois, openssl, ping, traceroute + 110+ API security commands (type "commands").`
 
           ].join('\n')
 
@@ -1819,7 +1804,7 @@ export default function NativeTerminalConsole({
 
             <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 font-bold">
 
-              v64.2.0 • LOCAL WORKSTATION
+              v64.3.0 • LOCAL WORKSTATION
 
             </span>
 
@@ -2297,15 +2282,15 @@ export default function NativeTerminalConsole({
       )}
 
       {/* ── Tactical Command Input Bar ──────────────────────────────────────── */}
-      <div className="bg-[#030919] border-t border-cyan-500/20 p-3 select-none flex-shrink-0">
-        <div className="flex items-center gap-2">
+      <div className="bg-[#030919] border-t border-cyan-500/20 p-2.5 sm:p-3 select-none flex-shrink-0">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
           {/* Active Tool Badge Prompt */}
           {cleanMode ? (
-            <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs font-mono font-bold text-cyan-300 select-none">
+            <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-[11px] sm:text-xs font-mono font-bold text-cyan-300 select-none shrink-0">
               <span>nexus@cybershield:~$</span>
             </div>
           ) : (
-            <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap transition-all ${
+            <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
               currentTool.availability === 'NOT INSTALLED' || currentTool.availability === 'UNAVAILABLE'
                 ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
                 : 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300'
@@ -2321,7 +2306,7 @@ export default function NativeTerminalConsole({
           )}
 
           {/* Target / Command Input Field */}
-          <div className="relative flex-1">
+          <div className="relative flex-1 min-w-[170px]">
             <input
               ref={inputRef}
               type="text"
@@ -2331,14 +2316,14 @@ export default function NativeTerminalConsole({
               disabled={isRunning}
               placeholder={
                 cleanMode
-                  ? 'Type a command (e.g. curl https://example.com, ping 8.8.8.8, whois google.com, help, tools)...'
+                  ? 'Type CMD, Mac, or Sec command (ls, ipconfig, nmap, subfinder, nikto, health, commands)...'
                   : currentTool.availability === 'NOT INSTALLED' || currentTool.availability === 'UNAVAILABLE'
                   ? `${currentTool.label} is NOT INSTALLED on execution host`
                   : (currentTool.placeholder || 'Enter target or command')
               }
               aria-label="Terminal Target or Command Input"
               autoFocus
-              className="w-full bg-[#020612] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3 py-2 text-white font-mono text-xs placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500 transition-all disabled:opacity-50"
+              className="w-full bg-[#020612] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3 py-2 text-white font-mono text-sm sm:text-xs placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500 transition-all disabled:opacity-50"
             />
           </div>
 

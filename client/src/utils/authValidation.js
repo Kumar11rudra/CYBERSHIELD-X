@@ -18,7 +18,7 @@ export const getPasswordRequirements = (password = '', t) => {
     },
     {
       key: 'specialChar',
-      test: (pw) => /[@$!%*?&]/.test(pw),
+      test: (pw) => /[^A-Za-z0-9\s]/.test(pw),
     },
   ];
 
@@ -34,7 +34,7 @@ export const isPasswordStrongEnough = (password = '') => {
     (pw) => /[A-Z]/.test(pw),
     (pw) => /[a-z]/.test(pw),
     (pw) => /\d/.test(pw),
-    (pw) => /[@$!%*?&]/.test(pw),
+    (pw) => /[^A-Za-z0-9\s]/.test(pw),
   ];
   return tests.every(test => test(password));
 };

@@ -18,9 +18,9 @@ export default function TerminalPage() {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#020814] text-white flex flex-col">
+    <div className="min-h-[100dvh] bg-[#020814] text-white flex flex-col">
       {/* ── Standalone Dedicated Terminal Header ── */}
-      <header className="border-b border-cyan-500/20 bg-[#030c22]/90 backdrop-blur-md px-4 sm:px-6 py-3 flex items-center justify-between z-10 select-none">
+      <header className="border-b border-cyan-500/20 bg-[#030c22]/90 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 pt-[max(0.625rem,env(safe-area-inset-top))] flex items-center justify-between z-10 select-none">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -56,8 +56,8 @@ export default function TerminalPage() {
       </header>
 
       {/* ── Standalone Clean Terminal Screen ── */}
-      <main className="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-6 flex flex-col min-h-0">
-        <div className="flex-1 h-[calc(100vh-5.5rem)] min-h-[580px] w-full">
+      <main className="flex-1 w-full max-w-7xl mx-auto p-2 sm:p-6 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex flex-col min-h-0">
+        <div className="flex-1 h-[calc(100dvh-4.75rem-env(safe-area-inset-bottom))] min-h-[420px] sm:min-h-[560px] w-full">
           <NativeTerminalConsole
             cleanMode={true}
             initialTool={initialToolParam ? { id: initialToolParam } : null}
