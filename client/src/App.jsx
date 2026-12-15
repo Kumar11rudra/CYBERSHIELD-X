@@ -111,7 +111,7 @@ const CyberSuspense = ({ children }) => (
   </Suspense>
 );
 
-const AppRoutes = () => (
+export const AppRoutes = () => (
   <Routes>
     {/* Public Static Pages */}
     <Route path="/" element={<HomePage />} />
@@ -130,7 +130,18 @@ const AppRoutes = () => (
     {/* Standalone Clean Core Team Page (Disconnected from legacy sidebar) */}
     <Route path="/team" element={<TeamPage />} />
 
-    {/* Protected App Shell */}
+    <Route path="/shared-scan/:id" element={<SharedScanPage />} />
+    <Route path="/toolkit" element={<Navigate replace to="/dashboard" />} />
+    <Route path="/toolkit/:toolId" element={<PrivateRoute><ToolDetailPage /></PrivateRoute>} />
+    <Route path="/privacy" element={<PrivacyPolicyPage />} />
+    <Route path="/terms" element={<TermsOfServicePage />} />
+    <Route path="/cookie-policy" element={<CookiePolicyPage />} />
+    <Route path="/cookies" element={<Navigate replace to="/cookie-policy" />} />
+    <Route path="/acceptable-use" element={<AcceptableUsePolicyPage />} />
+    <Route path="/security-info" element={<SecurityInformationPage />} />
+    <Route path="/contact" element={<ContactPage />} />
+
+    {/* Legacy SOC Sub-Routes Shell */}
     <Route path="/" element={<Layout />}>
       <Route path="scan" element={<PrivateRoute><ScanPage /></PrivateRoute>} />
       <Route path="bulk-scan" element={<PrivateRoute><BulkScannerPage /></PrivateRoute>} />
@@ -145,7 +156,6 @@ const AppRoutes = () => (
       <Route path="api-limits" element={<PrivateRoute><ApiLimitsPage /></PrivateRoute>} />
       <Route path="history" element={<PrivateRoute><HistoryPage /></PrivateRoute>} />
       <Route path="history/:id" element={<PrivateRoute><ScanDetailPage /></PrivateRoute>} />
-      <Route path="shared-scan/:id" element={<SharedScanPage />} />
       <Route path="settings" element={<PrivateRoute><SettingsPage /></PrivateRoute>} />
       <Route path="membership" element={<PrivateRoute><MembershipPage /></PrivateRoute>} />
       <Route path="assets" element={<PrivateRoute><AssetsPage /></PrivateRoute>} />
@@ -165,24 +175,11 @@ const AppRoutes = () => (
       <Route path="investigation" element={<PrivateRoute><InvestigationGraphPage /></PrivateRoute>} />
       <Route path="intelligence" element={<PrivateRoute><DecisionIntelligencePage /></PrivateRoute>} />
 
-
       <Route path="vulnerabilities" element={<PrivateRoute><VulnerabilityPage /></PrivateRoute>} />
       <Route path="integrations" element={<PrivateRoute><IntegrationsPage /></PrivateRoute>} />
       <Route path="remediation" element={<PrivateRoute><RemediationPage /></PrivateRoute>} />
       <Route path="system-health" element={<PrivateRoute><SystemHealthPage /></PrivateRoute>} />
-      <Route path="toolkit" element={<Navigate replace to="/dashboard" />} />
       <Route path="threat-intel" element={<PrivateRoute><ThreatIntelligencePage /></PrivateRoute>} />
-      <Route path="privacy" element={<PrivacyPolicyPage />} />
-      <Route path="terms" element={<TermsOfServicePage />} />
-      <Route path="cookie-policy" element={<CookiePolicyPage />} />
-      <Route path="cookies" element={<Navigate replace to="/cookie-policy" />} />
-      <Route path="acceptable-use" element={<AcceptableUsePolicyPage />} />
-      <Route path="security-info" element={<SecurityInformationPage />} />
-      <Route path="contact" element={<ContactPage />} />
-
-
-      {/* ─── Toolkit — all tool pages share the same Layout shell ─────── */}
-      <Route path="toolkit/:toolId" element={<PrivateRoute><ToolDetailPage /></PrivateRoute>} />
 
       {/* ─── Legacy deep-link support (redirect old bookmarks) ────────── */}
       <Route path="email-intel" element={<Navigate replace to="/message-analyzer" />} />

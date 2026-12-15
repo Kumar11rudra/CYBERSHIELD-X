@@ -1,9 +1,9 @@
 # CyberShield X - Project State
 
 ## Current Status
-- **Architecture Version**: v64.3.0 (Zero-Trust Audit Remediation, Universal CMD/Mac/Unix/Pentest CyberSOC Terminal, Compact Auth & Android/iOS Hardening)
-- **Phase**: PHASE 99 — ZERO-TRUST AUDIT REMEDIATION, UNIVERSAL WORKSTATION TERMINAL & MOBILE POLISH (ACTIVE)
-- **Status**: 🚀 **CYBERSHIELD X v64.3.0 FIXES LIVE `/api/auth/check-username`, HARDENS BRUTE-FORCE & SSRF GUARDS, ENABLES `camera=(self)` CYBERPASS QR SCANNING, UPGRADES `/terminal` WITH 110+ SECURITY CLIS + CMD/MAC/UNIX VFS/PIPES/STATUS, COMPACTS `SignupPage`, AND APPLIES `100dvh` + SAFE-AREA INSETS FOR ANDROID & iOS.**
+- **Architecture Version**: v64.4.0 (Standalone Public/Legal/Toolkit Routing & Normal-Website Typography)
+- **Phase**: PHASE 100 — LEGACY SIDEBAR DECOUPLING ON PUBLIC/LEGAL/TOOLKIT PAGES & READABLE TYPOGRAPHY (ACTIVE)
+- **Status**: 🚀 **CYBERSHIELD X v64.4.0 DECOUPLES `/terms`, `/privacy`, `/cookie-policy`, `/acceptable-use`, `/security-info`, `/contact`, `/shared-scan/:id`, AND `/toolkit/:toolId` FROM LEGACY `Layout.jsx`, ADDS CLEAN `PublicPageShell`, FIXES `ToolPageLayout` BACK LINKS TO `/dashboard`, AND REWRITES LEGAL/SUPPORT/POSTURE PAGES IN CLEAN NORMAL-WEBSITE TYPOGRAPHY.**
   - **3D Core Team Showpieces (`CyberOperative3D.jsx`, `TeamPage.jsx`)**: Founder Anil Kumar stands on the left with his right arm resting atop the adjacent 3D Founder Dossier card (`resting-on-card`), while all 5 specialists stand atop holographic display pedestals above their tilted 3D details cards (`standing`).
   - **In-Place 3D Tilt & Zero Scroll Lag (`Tilt3DCard.jsx`, `HomePage.jsx`, `NexusCategoryGrid.jsx`, `BinaryMatrixRain.jsx`, `CyberToolCard.jsx`)**: Eliminated `opacity: 0` `whileInView` blank scroll cracks and heavy 25x `backdrop-blur-xl` repaints over `BinaryMatrixRain`; added smooth pointer/tap `rotateX`/`rotateY` perspective tilt without shifting card positions.
   - **148 Tools Across 25 Domains (`toolConfig.js`, `externalAlternatives.js`, `toolkitController.js`)**: `97 Free & Working` (`81` Free Web Portals + `16` Native Free), `46 Tool Repositories`, and `5 Pro & Account`.
@@ -18,10 +18,10 @@
 
 # CyberShield-X — Single Source of Truth (SSOT)
 
-> **Platform Version**: `v64.3.0`
-> **AI Architecture Version**: `v64.3.0`
-> **Status**: `V64_3_0_CERTIFIED` | `ZERO_TRUST_AUDIT_REMEDIATED` | `UNIVERSAL_CMD_MAC_UNIX_TERMINAL` | `COMPACT_AUTH_UI` | `ANDROID_IOS_DVH_HARDENED` | `148_TOOLS_25_DOMAINS_ACTIVE` | `CLOUDFLARE_PAGES_LIVE` | `RENDER_BACKEND_LIVE` | `ALL_TESTS_GREEN`
-> **Last Synchronized & Audited**: 2026-12-16 (Phase 99 — Full Blind Zero-Trust Audit, Storage/Auth/SSRF Fixes, Universal Terminal CLI & Android/iOS Hardening)
+> **Platform Version**: `v64.4.0`
+> **AI Architecture Version**: `v64.4.0`
+> **Status**: `V64_4_0_CERTIFIED` | `STANDALONE_PUBLIC_LEGAL_TOOL_SHELL` | `NORMAL_WEBSITE_LEGAL_TYPOGRAPHY` | `ZERO_TRUST_AUDIT_REMEDIATED` | `UNIVERSAL_CMD_MAC_UNIX_TERMINAL` | `148_TOOLS_25_DOMAINS_ACTIVE` | `CLOUDFLARE_PAGES_LIVE` | `RENDER_BACKEND_LIVE` | `ALL_TESTS_GREEN`
+> **Last Synchronized & Audited**: 2026-12-16 (Phase 100 — Standalone `PublicPageShell` Route Decoupling & Simple Readable Legal/Contact Typography)
 > **Lead Architect**: Lead Architect (ChatGPT)
 > **Implementation Engineer**: AntiGravity
 ---
@@ -785,7 +785,7 @@
   - **Phase 80 (Required)**: Enterprise Cloud Telemetry & Multi-Cloud Ingestion Connectors (`v62.3.0`) — AWS CloudTrail, Azure Activity Log, GCP Cloud Audit webhook ingestion normalizing into Phase 78 Data Fabric. (COMPLETED)
   - **Phase 81 (Required)**: Enterprise External Workflow, Bidirectional Ticketing & SOAR Webhooks (`v62.4.0`) — Jira, ServiceNow, PagerDuty bi-directional incident synchronization, inbound webhook security, approval callbacks, real-time Socket.IO approval push. (COMPLETED / RELEASE-GATE CLEARED)
   - **Phase 82 (Required)**: Final Enterprise Production Certification, Platform Seal & Exit Gate (`v63.0.0`) — Outbound durable queue migration (`OutboundDispatchJob`), worker clustering, full platform regression seal, 100+ tools catalog seal, documentation freeze, and project exit.
-- **Last Audit Date**: 2026-12-16 (Phase 99 Blind Zero-Trust Audit across Auth, Storage, SSRF, Terminal CLI & Android/iOS Layouts — AntiGravity)
-- **Last Modified Date**: 2026-12-16 (Phase 99 `v64.3.0`: Live `/api/auth/check-username` + `AuthService` lockout fix, `_headers` `camera=(self)`, production SSRF guards, 110+ CLI & CMD/Mac/Unix VFS terminal, compact `SignupPage` & `100dvh` mobile hardening)
+- **Last Audit Date**: 2026-12-16 (Phase 100 Legacy Layout Leakage & Legal Page Typography Audit — AntiGravity)
+- **Last Modified Date**: 2026-12-16 (Phase 100 `v64.4.0`: Added `PublicPageShell` & `LegalDocumentView`, decoupled `/terms`, `/privacy`, `/cookie-policy`, `/acceptable-use`, `/security-info`, `/contact`, `/shared-scan/:id`, and `/toolkit/:toolId` from `Layout.jsx`, fixed `ToolPageLayout` back links to `/dashboard`, and rewrote legal/contact/posture pages in readable `font-sans`)
 
 

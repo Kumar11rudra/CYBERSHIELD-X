@@ -11,6 +11,7 @@ import CommunityNotesPanel from '../components/community/CommunityNotesPanel';
 import AISummary from '../components/scan/AISummary';
 import { motion, AnimatePresence } from 'framer-motion';
 import WAFRulesGenerator from '../components/scan/WAFRulesGenerator';
+import PublicPageShell from '../components/common/PublicPageShell';
 
 const ThreatTopology = ({ target, riskLevel, threatScore }) => {
   const isDangerous = riskLevel === 'dangerous';
@@ -153,6 +154,7 @@ export default function SharedScanPage() {
   const isDangerous = scan.riskLevel === 'dangerous';
 
   return (
+    <PublicPageShell>
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
       {/* Nav */}
       <div className="flex items-center gap-2 font-mono text-xs text-cyber-muted">
@@ -469,5 +471,6 @@ export default function SharedScanPage() {
 
       <CommunityNotesPanel target={scan.target} targetType={scan.targetType} />
     </div>
+    </PublicPageShell>
   );
 }

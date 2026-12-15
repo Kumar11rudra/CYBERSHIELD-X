@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v64.4.0] - 2026-12-16
+### Standalone Public/Legal/Toolkit Routing & Normal-Website Legal/Contact Typography
+- **Legacy Dashboard (`Layout.jsx`) Decoupling (`App.jsx`, `PublicPageShell.jsx`, `ToolPageLayout.jsx`, `SharedScanPage.jsx`)**:
+  - Moved `/privacy`, `/terms`, `/cookie-policy`, `/cookies`, `/acceptable-use`, `/security-info`, `/contact`, `/shared-scan/:id`, `/toolkit`, and `/toolkit/:toolId` outside `<Route path="/" element={<Layout />}>` so signed-in users never see the legacy sidebar/topbar/status footer on public legal, contact, shared scan, or standalone tool pages.
+  - Added clean, auth-aware `PublicPageShell.jsx` header/footer and updated `ToolPageLayout.jsx` back link target from `/toolkit` to `/dashboard`.
+- **Normal-Website Simple Readable Typography (`LegalDocumentView.jsx`, `TermsOfServicePage.jsx`, `PrivacyPolicyPage.jsx`, `CookiePolicyPage.jsx`, `AcceptableUsePolicyPage.jsx`, `SecurityInformationPage.jsx`, `ContactPage.jsx`, `SecurityPosturePage.jsx`)**:
+  - Replaced collapsed bold/uppercase monospace accordion boxes with clean, standard `font-sans` prose, directly visible document sections, table-of-contents links, and simplified support contact & security posture pages.
+- **Verification (`PublicPagesAndRoutes.test.jsx`)**:
+  - Added automated route & typography tests verifying zero legacy `Layout` rendering on `/terms`, `/privacy`, `/contact`, `/cookie-policy`, `/acceptable-use`, `/security-info`, `/security`, and `/toolkit/dns` while authenticated.
+
 ## [v64.3.0] - 2026-12-16
 ### Zero-Trust Blind Audit Fixes, Universal CMD/Mac/Unix/Pentest CyberSOC Terminal, Compact Auth & Android/iOS Hardening
 - **Live Auth & Security Remediation (`MongoStorageProvider.js`, `MockStorageProvider.js`, `AuthService.js`, `authController.js`, `validators.js`, `NodeNativeFallbackEngine.js`, `_headers`)**:

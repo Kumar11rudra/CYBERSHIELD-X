@@ -50,9 +50,9 @@ export default function ToolPageLayout({ toolId: toolIdProp, children }) {
 
   const backTarget = location.state?.fromCategory
 
-    ? `/toolkit?category=${encodeURIComponent(location.state.fromCategory)}`
+    ? `/dashboard?category=${encodeURIComponent(location.state.fromCategory)}`
 
-    : '/toolkit';
+    : '/dashboard';
 
 
 

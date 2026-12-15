@@ -597,6 +597,11 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 2. **Universal Virtual Workstation + 110+ Security CLI Router (`terminalWorkstationCommands.js`, `NativeTerminalConsole.jsx`, `toolkitController.js`)**: Fixes 8 mismatched API tool IDs, adds `robots-audit`, expands to 110+ active backend CLI commands + Windows CMD / macOS / Linux stateful virtual filesystem, pipes (`|`, `>`, `>>`), safe package installers (`brew`, `apt`, `pip`, `npm`, `winget`), and live platform health diagnostics (`health`, `readiness`, `tool-health`).
 3. **Compact Auth & Mobile `dvh`/Safe-Area Polish (`SignupPage.jsx`, `LoginPage.jsx`, `Layout.jsx`, `TerminalPage.jsx`, `HomePage.jsx`, `DashboardPage.jsx`)**: Compacts `SignupPage` to `max-w-[460px]`, fixes iOS input zoom thresholds, applies `100dvh` + `env(safe-area-inset-*)`, and optimizes 360px phone wrapping across hero & terminal controls.
 
+## 24. v64.4.0 — Standalone Public/Legal/Toolkit Shell & Normal-Website Typography
+
+1. **Standalone Routing Boundary (`App.jsx`, `PublicPageShell.jsx`, `ToolPageLayout.jsx`, `SharedScanPage.jsx`)**: Extracts `/privacy`, `/terms`, `/cookie-policy`, `/cookies`, `/acceptable-use`, `/security-info`, `/contact`, `/shared-scan/:id`, `/toolkit`, and `/toolkit/:toolId` from `<Route path="/" element={<Layout />}>` into standalone `PublicPageShell` / `ToolPageLayout` wrappers, eliminating unwanted legacy sidebar leakage for authenticated operators and pointing tool back-links directly to `/dashboard`.
+2. **Readable Document Architecture (`LegalDocumentView.jsx`, Legal/Contact/Posture Pages)**: Replaces monospace/uppercase accordion walls with clean `font-sans` structured sections visible directly on page load.
+
 
 
 
