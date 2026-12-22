@@ -602,6 +602,11 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 1. **Standalone Routing Boundary (`App.jsx`, `PublicPageShell.jsx`, `ToolPageLayout.jsx`, `SharedScanPage.jsx`)**: Extracts `/privacy`, `/terms`, `/cookie-policy`, `/cookies`, `/acceptable-use`, `/security-info`, `/contact`, `/shared-scan/:id`, `/toolkit`, and `/toolkit/:toolId` from `<Route path="/" element={<Layout />}>` into standalone `PublicPageShell` / `ToolPageLayout` wrappers, eliminating unwanted legacy sidebar leakage for authenticated operators and pointing tool back-links directly to `/dashboard`.
 2. **Readable Document Architecture (`LegalDocumentView.jsx`, Legal/Contact/Posture Pages)**: Replaces monospace/uppercase accordion walls with clean `font-sans` structured sections visible directly on page load.
 
+## 25. v64.4.1 — Auth Identity Lookup & Lockout Response Patch
+
+1. **Shared Identity Lookup Helper (`server/utils/identityLookup.js`)**: Centralizes `escapeRegex()` and `getMobileHashCandidates()` (`10-digit`, `91 + 10-digit`, leading-`0` variants) used by both `AuthService._findUserByIdentity()` and `WebAuthnService.findUserByIdentity()` so encrypted `mobileNumber` records and legacy uppercase usernames match reliably.
+2. **Accurate Lockout Semantics (`server/controllers/authController.js`)**: Returns HTTP `429 AUTH_RATE_LIMITED` for temporary 15-minute brute-force lockouts on both `login` and `adminLogin` while retaining `401 AUTH_ACCOUNT_DISABLED` for suspensions and `401 AUTH_INVALID_CREDENTIALS` for invalid credentials.
+
 
 
 

@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v64.4.1] - 2026-12-22
+### Backend Auth Credential Lookup & Lockout Response Fixes
+- **Case-Insensitive Username & Encrypted Mobile Variants (`server/utils/identityLookup.js`, `AuthService.js`, `WebAuthnService.js`)**:
+  - Added shared `escapeRegex()` and `getMobileHashCandidates()` helpers covering raw 10-digit, `91`/country-code, and leading-`0` mobile hash candidates so encrypted `enc2:...` production records match consistently across login and WebAuthn passkey lookups.
+  - Resolved legacy mixed/uppercase username accounts (e.g., `ANIL2000`) regardless of input case during both password login and biometric enrollment checks.
+- **Lockout Error Code Mapping (`authController.js`)**:
+  - Mapped 15-minute brute-force lockout errors in both `login` and `adminLogin` to HTTP `429` with `code: 'AUTH_RATE_LIMITED'` instead of `401 AUTH_INVALID_CREDENTIALS`.
+- **Verification (`server/tests/auth_credential_fixes.test.js`)**:
+  - Added 6 targeted unit tests covering regex escaping, mobile hash variants, uppercase username matching, WebAuthn query construction, and `429 AUTH_RATE_LIMITED` responses.
+
 ## [v64.4.0] - 2026-12-16
 ### Standalone Public/Legal/Toolkit Routing & Normal-Website Legal/Contact Typography
 - **Legacy Dashboard (`Layout.jsx`) Decoupling (`App.jsx`, `PublicPageShell.jsx`, `ToolPageLayout.jsx`, `SharedScanPage.jsx`)**:

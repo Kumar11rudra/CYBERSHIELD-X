@@ -109,13 +109,20 @@ class AuthController {
                 refreshToken: refreshToken
             });
         } catch (err) {
-            const isSuspended = err.message && err.message.includes('suspended');
-            const code = isSuspended ? 'AUTH_ACCOUNT_DISABLED' : 'AUTH_INVALID_CREDENTIALS';
-            res.status(401).json({
+            const message = err?.message || 'Authentication failed';
+            const isLocked = message.includes('temporarily locked');
+            const isSuspended = message.includes('suspended');
+            const status = isLocked ? 429 : 401;
+            const code = isLocked
+                ? 'AUTH_RATE_LIMITED'
+                : isSuspended
+                    ? 'AUTH_ACCOUNT_DISABLED'
+                    : 'AUTH_INVALID_CREDENTIALS';
+            res.status(status).json({
                 success: false,
-                error: err.message,
+                error: message,
                 code,
-                errorDetails: { code, message: err.message }
+                errorDetails: { code, message }
             });
         }
     }
@@ -149,13 +156,20 @@ class AuthController {
                 refreshToken: refreshToken
             });
         } catch (err) {
-            const isSuspended = err.message && err.message.includes('suspended');
-            const code = isSuspended ? 'AUTH_ACCOUNT_DISABLED' : 'AUTH_INVALID_CREDENTIALS';
-            res.status(401).json({
+            const message = err?.message || 'Authentication failed';
+            const isLocked = message.includes('temporarily locked');
+            const isSuspended = message.includes('suspended');
+            const status = isLocked ? 429 : 401;
+            const code = isLocked
+                ? 'AUTH_RATE_LIMITED'
+                : isSuspended
+                    ? 'AUTH_ACCOUNT_DISABLED'
+                    : 'AUTH_INVALID_CREDENTIALS';
+            res.status(status).json({
                 success: false,
-                error: err.message,
+                error: message,
                 code,
-                errorDetails: { code, message: err.message }
+                errorDetails: { code, message }
             });
         }
     }

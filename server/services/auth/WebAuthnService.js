@@ -13,6 +13,7 @@ const Session = require('../../models/Session');
 const sessionService = require('../sessionService');
 const { generateToken, generateRefreshToken } = require('../../utils/jwt');
 const logger = require('../../utils/logger');
+const { escapeRegex, getMobileHashCandidates } = require('../../utils/identityLookup');
 
 const RP_NAME = 'CyberShield X Security';
 const CHALLENGE_TTL_MS = 5 * 60 * 1000; // 5 minutes single-use TTL
@@ -132,10 +133,13 @@ const findUserByIdentity = async ({ identity, scope = 'user', select = '_id isBa
     { emailHash },
     { email: trimmed.toLowerCase() },
     { username: trimmed },
+    { username: new RegExp(`^${escapeRegex(trimmed)}$`, 'i') },
   ];
-  if (digits) {
-    const mobileHash = crypto.createHash('sha256').update(digits).digest('hex');
-    orClauses.push({ mobileHash }, { mobileNumber: trimmed });
+  if (digits.length >= 7) {
+    for (const mobileHash of getMobileHashCandidates(digits)) {
+      orClauses.push({ mobileHash });
+    }
+    orClauses.push({ mobileNumber: trimmed });
   }
 
   const query = scope === 'admin' ? { role: 'admin', $or: orClauses } : { $or: orClauses };

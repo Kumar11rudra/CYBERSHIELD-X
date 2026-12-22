@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { generateToken, generateRefreshToken, verifyRefreshToken } = require('../../utils/jwt');
+const { escapeRegex, getMobileHashCandidates } = require('../../utils/identityLookup');
 const crypto = require('crypto');
 
 /**
@@ -128,9 +129,16 @@ class AuthService {
         let user = await this.userRepo.findOne({ emailHash });
         if (!user) user = await this.userRepo.findOne({ email: normalized });
         if (!user) user = await this.userRepo.findOne({ username: normalized });
+        if (!user && raw !== normalized) user = await this.userRepo.findOne({ username: raw });
+        if (!user) {
+            user = await this.userRepo.findOne({ username: new RegExp(`^${escapeRegex(raw)}$`, 'i') });
+        }
         if (!user && digits.length >= 7) {
-            const mobileHash = crypto.createHash('sha256').update(digits).digest('hex');
-            user = await this.userRepo.findOne({ mobileHash });
+            const hashCandidates = getMobileHashCandidates(digits);
+            for (const mobileHash of hashCandidates) {
+                user = await this.userRepo.findOne({ mobileHash });
+                if (user) break;
+            }
             if (!user) user = await this.userRepo.findOne({ mobileNumber: new RegExp(digits + '$') });
         }
         return user;
