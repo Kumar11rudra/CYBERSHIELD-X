@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
+import { getFriendlyAuthError, NETWORK_UNREACHABLE_MESSAGE } from '../../utils/authError';
 
 let gsiScriptPromise = null;
 
@@ -72,29 +73,67 @@ export default function GoogleSignInButton({
   const [gsiReady, setGsiReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [clientId, setClientId] = useState(() => (process.env.REACT_APP_GOOGLE_CLIENT_ID || '').trim());
+  const [configStatus, setConfigStatus] = useState(() =>
+    (process.env.REACT_APP_GOOGLE_CLIENT_ID || '').trim() ? 'ready' : 'loading'
+  );
 
   // Always keep latest callback without tearing down & re-rendering the GSI iframe on typing
   useEffect(() => {
     onSuccessRef.current = onSuccess;
   }, [onSuccess]);
 
-  // Resolve public Google Client ID from backend runtime config if not baked into build env
+  const fetchGoogleConfig = useCallback(async () => {
+    const res = await api.get('/auth/google/config');
+    const enabled = res?.data?.enabled;
+    const fetchedId = res?.data?.clientId;
+    if (typeof fetchedId === 'string' && fetchedId.trim()) {
+      const clean = fetchedId.trim();
+      setClientId(clean);
+      setConfigStatus('ready');
+      return { status: 'ready', clientId: clean };
+    }
+    if (enabled === false) {
+      setConfigStatus('disabled');
+      return { status: 'disabled', clientId: '' };
+    }
+    setConfigStatus('unreachable');
+    return { status: 'unreachable', clientId: '' };
+  }, []);
+
+  // Resolve public Google Client ID from backend runtime config with automatic backoff retry
   useEffect(() => {
-    if (clientId) return undefined;
+    if (clientId) {
+      setConfigStatus('ready');
+      return undefined;
+    }
+
     let cancelled = false;
-    api
-      .get('/auth/google/config')
-      .then((res) => {
-        const fetchedId = res?.data?.clientId;
-        if (!cancelled && typeof fetchedId === 'string' && fetchedId.trim()) {
-          setClientId(fetchedId.trim());
-        }
-      })
-      .catch(() => {});
+    let retryTimer = null;
+    const retryDelays = [1500, 3000, 6000];
+
+    const loadWithRetry = async (attempt = 0) => {
+      if (cancelled) return;
+      if (attempt === 0) setConfigStatus('loading');
+      try {
+        const result = await fetchGoogleConfig();
+        if (cancelled) return;
+        if (result.status === 'ready' || result.status === 'disabled') return;
+      } catch {
+        if (cancelled) return;
+        setConfigStatus('unreachable');
+      }
+
+      if (attempt < retryDelays.length && !cancelled) {
+        retryTimer = setTimeout(() => loadWithRetry(attempt + 1), retryDelays[attempt]);
+      }
+    };
+
+    loadWithRetry(0);
     return () => {
       cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [clientId]);
+  }, [clientId, fetchGoogleConfig]);
 
   useEffect(() => {
     if (!clientId || !containerRef.current) return undefined;
@@ -142,7 +181,7 @@ export default function GoogleSignInButton({
               const res = await api.post('/auth/google', { credential: response.credential });
               await onSuccessRef.current?.(res.data);
             } catch (err) {
-              toast.error(err.response?.data?.error || 'Google Sign-In failed.');
+              toast.error(getFriendlyAuthError(err, 'Google Sign-In failed.'));
             } finally {
               setSubmitting(false);
             }
@@ -168,12 +207,34 @@ export default function GoogleSignInButton({
     };
   }, [clientId, contextMode]);
 
-  const handleFallbackClick = () => {
+  const handleFallbackClick = async () => {
     if (disabled || submitting) return;
     if (!clientId) {
-      toast('Google Sign-In is not configured yet on this server. Please use Password, Biometrics, or CyberPass™.', {
-        icon: '🔐',
-      });
+      if (configStatus === 'disabled') {
+        toast('Google Sign-In is not configured yet on this server. Please use Password, Biometrics, or CyberPass™.', {
+          icon: '🔐',
+        });
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        const result = await fetchGoogleConfig();
+        if (result.status === 'disabled') {
+          toast('Google Sign-In is not configured yet on this server. Please use Password, Biometrics, or CyberPass™.', {
+            icon: '🔐',
+          });
+        } else if (result.status === 'ready') {
+          toast.success('Google Sign-In connected. Tap Continue with Google again.');
+        } else {
+          toast.error(NETWORK_UNREACHABLE_MESSAGE);
+        }
+      } catch {
+        setConfigStatus('unreachable');
+        toast.error(NETWORK_UNREACHABLE_MESSAGE);
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
     if (window.google?.accounts?.id?.prompt) {

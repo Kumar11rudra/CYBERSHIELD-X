@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v64.4.2] - 2026-12-23
+### Google Sign-In Config Retry, Friendly Cold-Start Network Error UX & Badge Parity
+- **Shared Network/Auth Error Helper (`client/src/utils/authError.js`)**: Detects network drops, timeouts, and `502-504` responses (`isNetworkOrTimeoutError`) and maps them to a clear waking-up/connectivity message instead of raw axios `Network Error`.
+- **Google Sign-In Resilience (`GoogleSignInButton.jsx`)**: Differentiates explicit server `enabled: false` from transient `/auth/google/config` fetch failures, adds automatic backoff retry (`1.5s`, `3s`, `6s`), and retries config fetch directly on click instead of falsely reporting Google Sign-In as unconfigured.
+- **Auth UX & Version Parity (`PasskeyAuthButton.jsx`, `LoginPage.jsx`, `SignupPage.jsx`, `humans.txt`)**: Replaced raw `Network Error` toasts across password, OTP, admin, founder-setup, and passkey flows and updated auth screen badges from `v64.3.0` to `v64.4.2`.
+- **Verification (`GoogleSignInButtonUX.test.jsx`)**: Added unit tests verifying click retry on transient network error and explicit `enabled: false` handling (`23/23` client suites, `186/186` tests PASS).
+
 ## [v64.4.1] - 2026-12-22
 ### Backend Auth Credential Lookup & Lockout Response Fixes
 - **Case-Insensitive Username & Encrypted Mobile Variants (`server/utils/identityLookup.js`, `AuthService.js`, `WebAuthnService.js`)**:

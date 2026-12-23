@@ -23,6 +23,7 @@ import CyberPassScanner from '../components/auth/CyberPassScanner';
 import GoogleSignInButton from '../components/auth/GoogleSignInButton';
 import PasskeyAuthButton from '../components/auth/PasskeyAuthButton';
 import AuthShowcasePanel from '../components/auth/AuthShowcasePanel';
+import { getFriendlyAuthError, isNetworkOrTimeoutError } from '../utils/authError';
 
 const TAB_IDS = {
   SIGNIN: 'signin',
@@ -161,12 +162,13 @@ export default function LoginPage() {
           : (t('auth.validation.authCodeRequired') || 'Authenticator code required.'));
         setStep('otp');
       } else {
-        const errorMsg =
-          d?.code === 'AUTH_ACCOUNT_DISABLED'
+        const errorMsg = isNetworkOrTimeoutError(err)
+          ? getFriendlyAuthError(err)
+          : d?.code === 'AUTH_ACCOUNT_DISABLED'
             ? 'Account is suspended or locked. Please contact support.'
             : d?.code === 'AUTH_RATE_LIMITED'
-            ? 'Too many login attempts. Please wait a few minutes before retrying.'
-            : d?.error || t('auth.login.failed') || 'Invalid credentials.';
+              ? d?.error || 'Too many login attempts. Please wait a few minutes before retrying.'
+              : d?.error || t('auth.login.failed') || 'Invalid credentials.';
         toast.error(errorMsg);
       }
     } finally {
@@ -183,7 +185,7 @@ export default function LoginPage() {
       toast.success(t('auth.validation.verified') || 'Authentication verified.');
       navigate(getSafeReturnUrl(returnTo), { replace: true });
     } catch (err) {
-      toast.error(err.response?.data?.error || t('auth.validation.invalidOtp') || 'Invalid verification code.');
+      toast.error(getFriendlyAuthError(err, t('auth.validation.invalidOtp') || 'Invalid verification code.'));
     } finally {
       setOtpLoad(false);
     }
@@ -198,7 +200,7 @@ export default function LoginPage() {
       toast.success('Admin clearance verified.');
       navigate('/nexus-admin/dashboard', { replace: true });
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Admin authentication failed.');
+      toast.error(getFriendlyAuthError(err, 'Admin authentication failed.'));
     } finally {
       setAdminLoading(false);
     }
@@ -226,7 +228,7 @@ export default function LoginPage() {
       toast.success('Founder Admin credentials initialized.');
       navigate(res.redirectTo || '/nexus-admin/dashboard', { replace: true });
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to initialize Founder Admin');
+      toast.error(getFriendlyAuthError(err, 'Failed to initialize Founder Admin'));
     } finally {
       setSetupLoading(false);
     }
@@ -246,7 +248,7 @@ export default function LoginPage() {
 
       <AuthShowcasePanel
         variant={isAdminTab ? 'crimson' : 'emerald'}
-        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v64.3.0'}
+        badgeText={isAdminTab ? 'ADMIN PORTAL • ZERO-TRUST' : 'CYBERSHIELD X v64.4.2'}
         headingPrimary={isAdminTab ? 'COMMAND' : 'SECURE'}
         headingAccent={isAdminTab ? 'CONTROL' : 'ACCESS'}
         subtitle={
@@ -285,7 +287,7 @@ export default function LoginPage() {
                     : 'bg-cyber-green/10 text-cyber-green border-cyber-green/30'
                 }`}
               >
-                v64.3.0
+                v64.4.2
               </span>
             </div>
           </div>

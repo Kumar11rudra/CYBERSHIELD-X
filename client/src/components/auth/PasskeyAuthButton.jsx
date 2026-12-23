@@ -4,6 +4,7 @@ import { Fingerprint, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { detectPlatformBiometrics } from '../../utils/biometricDevice';
+import { getFriendlyAuthError } from '../../utils/authError';
 
 export default function PasskeyAuthButton({
   scope = 'user',
@@ -116,10 +117,10 @@ export default function PasskeyAuthButton({
       if (err?.name === 'NotAllowedError') {
         toast.error('Biometric prompt was cancelled or timed out.');
       } else {
-        const msg =
-          err?.response?.data?.error ||
-          err?.message ||
-          'Fingerprint sign-in unavailable for this account. Sign in with Password, Google, or CyberPass™ to add it.';
+        const msg = getFriendlyAuthError(
+          err,
+          'Fingerprint sign-in unavailable for this account. Sign in with Password, Google, or CyberPass™ to add it.'
+        );
         toast.error(msg);
       }
     } finally {

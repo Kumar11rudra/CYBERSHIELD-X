@@ -102,4 +102,56 @@ describe('GoogleSignInButton UI/UX & Popup Stability', () => {
     expect(initializeMock).toHaveBeenCalledTimes(1);
     expect(renderButtonMock).toHaveBeenCalledTimes(1);
   });
+
+  test('shows waking-up message and retries config on click instead of claiming unconfigured when server is unreachable', async () => {
+    const toast = require('react-hot-toast').default;
+    const netErr = new Error('Network Error');
+    netErr.code = 'ERR_NETWORK';
+    api.get.mockRejectedValueOnce(netErr).mockResolvedValueOnce({
+      data: { enabled: true, clientId: 'recovered-client.apps.googleusercontent.com' },
+    });
+
+    await act(async () => {
+      root.render(<GoogleSignInButton label="Continue with Google" contextMode="signin" onSuccess={jest.fn()} />);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const btn = container.querySelector('[data-testid="google-signin-button"]');
+    expect(btn).not.toBeNull();
+
+    await act(async () => {
+      btn.click();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(toast).not.toHaveBeenCalledWith(expect.stringContaining('not configured yet'), expect.anything());
+    expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Google Sign-In connected'));
+  });
+
+  test('shows not configured message only when server explicitly returns enabled: false', async () => {
+    const toast = require('react-hot-toast').default;
+    api.get.mockResolvedValue({ data: { enabled: false, clientId: null } });
+
+    await act(async () => {
+      root.render(<GoogleSignInButton label="Continue with Google" contextMode="signin" onSuccess={jest.fn()} />);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const btn = container.querySelector('[data-testid="google-signin-button"]');
+    expect(btn).not.toBeNull();
+
+    await act(async () => {
+      btn.click();
+      await Promise.resolve();
+    });
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.stringContaining('not configured yet'),
+      expect.anything()
+    );
+  });
 });

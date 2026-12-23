@@ -607,6 +607,11 @@ Phase 18 implements a full attack-surface audit, mitigating critical network vul
 1. **Shared Identity Lookup Helper (`server/utils/identityLookup.js`)**: Centralizes `escapeRegex()` and `getMobileHashCandidates()` (`10-digit`, `91 + 10-digit`, leading-`0` variants) used by both `AuthService._findUserByIdentity()` and `WebAuthnService.findUserByIdentity()` so encrypted `mobileNumber` records and legacy uppercase usernames match reliably.
 2. **Accurate Lockout Semantics (`server/controllers/authController.js`)**: Returns HTTP `429 AUTH_RATE_LIMITED` for temporary 15-minute brute-force lockouts on both `login` and `adminLogin` while retaining `401 AUTH_ACCOUNT_DISABLED` for suspensions and `401 AUTH_INVALID_CREDENTIALS` for invalid credentials.
 
+## 26. v64.4.2 — Auth Cold-Start Retry & Friendly Network Error UX
+
+1. **Network Error Normalization (`client/src/utils/authError.js`)**: Translates missing-response, timeout, and `502-504` errors across `LoginPage.jsx`, `PasskeyAuthButton.jsx`, and `GoogleSignInButton.jsx` into actionable waking-up/connectivity guidance instead of raw axios `Network Error`.
+2. **Google OAuth Config Resilience (`client/src/components/auth/GoogleSignInButton.jsx`)**: Adds explicit `configStatus` state (`ready | loading | disabled | unreachable`), automatic backoff retries (`1.5s`, `3s`, `6s`), and on-click config retry so transient backend wake-up delays never display a false `"not configured"` message.
+
 
 
 
